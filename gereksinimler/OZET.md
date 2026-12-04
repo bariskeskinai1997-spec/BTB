@@ -1,0 +1,2648 @@
+# DERIVA teslim özeti
+
+## Nasıl okunur
+
+- Bu dosya teslimin tek sayfalık özetidir; alan başına durum dağılımını, alarmları ve açık maddeleri gösterir.
+- Teslim: RUN-20261129T183707Z-d67b-D01.
+- Mimari fotoğrafı: SNAP-RUN-20261129T183707Z-d67b (27 belge; kaynak girdi).
+- Önceki teslime göre: Önceki teslim RUN-20261129T071415Z-f4a8-D01; bu teslimin kayıtlarında 1 değişiklik talebi ve 609 aday veya uygulanmayan öneri var; ayrıntılar CHANGE_REPORT.md içindedir.
+- Durum kodları `KOD — Etiket` biçimindedir; bütün etiketler Sözlük bölümündedir.
+
+## Sözlük
+
+**Alan kodları**
+
+- ADR — Adresleme ve namespace: Adres birimlerini, namespace yapısını, sabit telemetry penceresini, register görünümünü, byte düzenini ve RAM yerleşimini kapsar. Belgeler: 00_GENEL_MIMARI/adresleme_ve_namespace_mimarisi.md.
+- ALG — Algoritma BRAM erişimi: ALGORITHM_BRAM_ACCESS_CONTROLLER modülünün komut kabulünü, RAM okuma ve yazma akışlarını, Engine bağlantısını ve RAM quiescence sınırını kapsar. Belgeler: 02_RTL_MODULES/algorithm_bram_access_controller.md.
+- CRC — CRC ve referans örnekler: CRC parametrelerini ve kapsamını, bağımsız örnek algoritmasını ve ICD'de yer alması gereken byte düzeyindeki DEMO referans frame'lerini kapsar. Belgeler: 03_PROTOCOL_ICD/crc_and_examples_spec.md.
+- DSP — RX transaction dispatcher: RX_TRANSACTION_DISPATCHER modülünün route seçimini, yerel reti, SET_REG iletimini, teklif ve borç korumasını ve SET-stream fault davranışını kapsar. Belgeler: 02_RTL_MODULES/rx_transaction_dispatcher.md.
+- DUP — GET_RAM tekrar koruması: GET_RAM_DUPLICATE_GUARD modülünün alias bazlı GET_RAM key'ini, seen listesini, query işlemeyi ve epoch temizlemeyi kapsar. Belgeler: 02_RTL_MODULES/get_ram_duplicate_guard.md.
+- ENG — Transaction engine: COMM_TRANSACTION_ENGINE modülünün iş kabulünü, SET_RAM, GET_RAM ve GET_REG yollarını, telemetry oturumunu, iptal, commit ve diagnostic sahipliğini kapsar. Belgeler: 02_RTL_MODULES/comm_transaction_engine.md.
+- GEN — Tek kaynak ve artifact üretimi: Tek kaynaklı yapılandırmadan package, host JSON ve ICD çıktılarının deterministik üretimini, statik doğrulamasını ve yayın reddini kapsar. Belgeler: 00_GENEL_MIMARI/source_of_truth_ve_artifact_uretimi.md, 01_GENERATOR/communication_artifact_generator.md.
+- INT — communication entegrasyonu: communication üst entity'sindeki instance'ları, bağlantıları, slot eşlemesini, entegrasyon kurallarını ve uçtan uca kabul koşullarını kapsar. Belgeler: 02_RTL_MODULES/communication.md.
+- PKG — Ortak RTL package'ları: COMM_PKG, REG_MAP_PKG, COMM_ENGINE_PKG ve yapılandırma package'larının sahipliğini, adapter'larını, servis tavanı bağlarını ve bağımlılık sırasını kapsar. Belgeler: 02_RTL_MODULES/ortak_rtl_package_sozlesmesi.md.
+- PRT — Paket ve komut protokolü: Kullanıcıya yönelik paket biçimini, komut kataloğunu, geçerlilik kurallarını, yanıtları, host decoder'ını, timeout ve toparlanma prosedürlerini kapsar. Belgeler: 03_PROTOCOL_ICD/packet_and_command_spec.md.
+- PSB — Paket hazırlama tamponu: PACKET_STAGING_BUFFER modülünün bank modelini, yazma ve okuma yollarını, commit kuyruğunu, taşma ve paket atma davranışını kapsar. Belgeler: 02_RTL_MODULES/packet_staging_buffer.md.
+- PTF — Paket transaction FIFO'su: PACKET_TRANSACTION_FIFO modülünün header doğrulamasını, kaynak rezervasyonunu, SET payload aktarımı ve rollback'ini, metadata FIFO'sunu ve çıkış handshake'lerini kapsar. Belgeler: 02_RTL_MODULES/packet_transaction_fifo.md.
+- REG — Register haritası: REG_MAP modülünün cell kataloğunu, SET alımı ve shadow'dan LIVE'a commit'i, native okuma yaşam döngüsünü, ERROR_STATUS temizlemeyi ve diagnostic snapshot'ını kapsar. Belgeler: 02_RTL_MODULES/reg_map.md.
+- RGI — Register erişim arayüzü: Host açısından register haritasını, MODE ve ERROR_STATUS davranışını, descriptor tablosunu ve diagnostic sayaç snapshot'ını kapsar. Belgeler: 03_PROTOCOL_ICD/register_interface_spec.md.
+- RMI — RAM erişim arayüzü: Host açısından region ve alias kataloglarını, GET_RAM ve SET_RAM işlemlerini, telemetry kaynak adresini ve veri sırasını kapsar. Belgeler: 03_PROTOCOL_ICD/ram_interface_spec.md.
+- RXC — RX kontrolcüsü: RX_CONTROLLER modülünün alım FIFO'sunu, taşma davranışını, okuma yöneticisini ve parser'a yönelik VALID/READY/DATA arayüzünü kapsar. Belgeler: 02_RTL_MODULES/rx_controller.md.
+- RXP — RX parser: RX_PARSER modülünün frame alımını, CRC kontrolünü, normalize çıkış üretimini, RAM ve REG istek kabulünü, ret sınıflarını ve timeout davranışını kapsar. Belgeler: 02_RTL_MODULES/rx_parser.md.
+- SCH — Scheduler: COMM_SCHEDULER modülünün telemetry periyodu ve epoch sayaçlarını, PREPARE, SUMMARY ve CANCEL akışını, mode geçişlerini, RAM korumasını ve admission bütçesini kapsar. Belgeler: 02_RTL_MODULES/scheduler.md.
+- SYS — Sistem mimarisi ve veri akışı: Haberleşme sisteminin sınırını, bileşenlerini, modül hiyerarşisini, modüller arası handshake ve aktarım kurallarını ve genel hata, reset ve tamamlanma davranışını kapsar. Belgeler: 00_GENEL_MIMARI/haberlesme_sistemi_genel_mimarisi.md, 00_GENEL_MIMARI/veri_akisi_ve_modul_iliskileri.md.
+- TLM — Telemetry modülü: TELEMETRY_MODULE modülünün prepare, sıralı descriptor yürütme, tamamlanma yolları ve prepared CANCEL davranışını kapsar. Belgeler: 02_RTL_MODULES/telemetry_module.md.
+- TMI — Telemetry arayüzü: Host açısından telemetry descriptor kurulumunu, yazma geçerliliğini, payload düzenini, profil değiştirme prosedürünü ve mesaj çözümlemeyi kapsar. Belgeler: 03_PROTOCOL_ICD/telemetry_interface_spec.md.
+- TXD — UART verici sürücüsü: TX_DRIVER modülünün kesirli yarım-bit zaman tabanını, byte kabulünü, karakter FSM'ini, parity ve stop üretimini ve fiziksel çıkış kısıtlarını kapsar. Belgeler: 02_RTL_MODULES/tx_driver.md.
+- TXP — TX parser: TX_PARSER modülünün commit edilmiş paketten wire frame üretimini, GET_RAM reverse scan'i, backpressure'ı, CRC'yi ve wire öncesi ve ortasında iptali kapsar. Belgeler: 02_RTL_MODULES/tx_parser.md.
+- TXW — TX mesaj yazıcısı: GENERIC_TX_MESSAGE_WRITER modülünün mesaj açma, başlık serileştirme, payload kabulü, COMMIT ve mesaj iptali davranışını kapsar. Belgeler: 02_RTL_MODULES/generic_tx_message_writer.md.
+- URX — UART alıcı sürücüsü: UART_RX_DRIVER modülünün senkronizer, kesirli 16× örnekleme, çoğunluk kararı, start, data, parity, stop ve framing kurtarma davranışını kapsar. Belgeler: 02_RTL_MODULES/uart_rx_driver.md.
+
+**Kimlik önekleri**
+
+- `SYS-<ALAN>-<NNN>`: Sistem seviyesi gereksinim.
+- `SUB-<ALAN>-<NNN>`: Alt sistem seviyesi gereksinim.
+- `MOD-<ALAN>-<NNN>`: Modül seviyesi gereksinim.
+- `CR-`: Değişiklik talebi.
+- `DEC-`: Karar.
+- `VP-`: Doğrulama prosedürü veya faaliyeti.
+- `EV-`: Kanıt.
+- `FND-`: Diğer araçlara verilen bulgu.
+- `REQ-`: Talep dosyası veya gereksinim belgesi.
+
+**Seviyeler**
+
+- SYS — Sistem
+- SUB — Alt sistem
+- MOD — Modül
+
+**Kısaltmalar**
+
+- RTM: Requirements Traceability Matrix — izlenebilirlik matrisi.
+- RCM: Requirements Compliance Matrix — belgesel karşılama matrisi.
+- RVM: Requirements Verification Matrix — doğrulama matrisi.
+
+**Durum etiketleri**
+
+- COVERED — Karşılanıyor
+- PARTIALLY_COVERED — Kısmen karşılanıyor
+- NOT_COVERED — Karşılanmıyor
+- UNKNOWN — Belirlenemedi
+- NOT_VERIFIED — Henüz doğrulanmadı
+- PASS — Geçti
+- FAIL — Kaldı
+- BLOCKED — Engellendi
+- CURRENT — Güncel
+- STALE — Eskimiş
+- REVIEW_REQUIRED — İnceleme gerekli
+- INVALID — Geçersiz
+- DRAFT — Taslak
+- PROPOSED — Önerildi
+- APPROVED — Onaylı
+- REJECTED — Reddedildi
+- WITHDRAWN — Geri çekildi
+- RETIRED — Emekliye ayrıldı
+- SUPERSEDED — Yerine başkası geçti
+- NOT_REVIEWED — İncelenmedi
+- ACCEPTABLE — Uygun
+- ISSUES_FOUND — Sorun bulundu
+- PROTECTED — Korunan
+- TRACKING — İzleyen
+- DOCUMENTED_SUPPORT — Belgesel dayanak var
+- DOCUMENTED_GAP — Belgesel boşluk
+- EXPLICIT_CONFLICT — Açık çelişki
+- INSUFFICIENT_EVIDENCE — Yetersiz kanıt
+- I — İnceleme
+- A — Analiz
+- D — Gösterim
+- T — Sınama
+- COMPLETED — Tamamlandı
+- PAUSED — Duraklatıldı
+- FAILED — Başarısız
+- CANDIDATE — Aday
+- APPROVED_CHANGE — Onaylı değişiklik
+- ASSESSMENT_ONLY — Yalnız değerlendirme
+- INTERIM — Kısmi teslim
+- NOT_REQUESTED — Yayım istenmedi
+- PREPARED — Hazırlandı
+- PUBLISHED — Yayımlandı
+- CONFLICT — Çakışma
+- COMPLETE_IN_SCOPE — Kapsamda tam
+- PARTIAL — Kısmi
+- NOT_RUN — Çalıştırılmadı
+- PENDING — Beklemede
+- AREA_GROUP — Alan grubu
+- AREA_CODE_TABLE — Alan kodu tablosu
+- AREA_CODE_PROPOSAL — Yeni alan kodu önerisi
+- PROTECTED_ALARM — Korunan gereksinim alarmı
+- CHANGE_REQUEST — Değişiklik talebi
+- IDENTITY_TRANSITION — Kimlik geçişi
+- CLASS_PROMOTION — Sınıf yükseltme
+- CONTENT_REVIEW — İçerik incelemesi
+- INFORMATION — Bilgi sorusu
+- ACCEPT — Kabul et
+- CORRECT — Düzelt
+- REJECT — Reddet
+- APPROVE — Onayla
+- MODIFY — Değiştir
+- INTENTIONAL — Kasıtlı değişiklik
+- REGRESSION — Gerileme
+- ANSWER — Cevapla
+
+## Sonuç
+
+- Koşu: RUN-20261129T183707Z-d67b
+- Teslim: RUN-20261129T183707Z-d67b-D01
+- Önceki teslim: RUN-20261129T071415Z-f4a8-D01
+- Çalışma durumu: COMPLETED — Tamamlandı
+- Teslim türü: APPROVED_CHANGE — Onaylı değişiklik
+- Kayıt bütünlüğü: PASS — Geçti
+- Kaynak kapsamı: PARTIAL — Kısmi; eksik kaynak: haberlesme_mimari/02_RTL_MODULES/communication.md, haberlesme_mimari/02_RTL_MODULES/ortak_rtl_package_sozlesmesi.md, haberlesme_mimari/02_RTL_MODULES/scheduler.md
+- Kimlik politikası: PASS — Geçti
+- Yayım: PUBLISHED — Yayımlandı
+- RCM özeti: COVERED — Karşılanıyor 954, PARTIALLY_COVERED — Kısmen karşılanıyor 15, NOT_COVERED — Karşılanmıyor 1, UNKNOWN — Belirlenemedi 207
+- RVM özeti: NOT_VERIFIED — Henüz doğrulanmadı 1157, PASS — Geçti 0, FAIL — Kaldı 0, BLOCKED — Engellendi 0
+
+Yetki politikası: varsayılan (24.1) — proje sahibi proje-sahibi bütün madde türlerinde ve kapsamlarda onay verebilir; dış onay kaynağı tanınmaz.
+
+## Modeller
+
+- Yazar: claude-opus-5-5 (66 model çağrısı)
+- Gözden geçiren: gpt-6.2-sol (91 model çağrısı)
+
+## Alan başına durum
+
+| Alan | Gereksinimler | RCM | RVM |
+|---|---|---|---|
+| ADR — Adresleme ve namespace | 11 kayıt; durum dağılımı: APPROVED — Onaylı 11; açık madde: 20. | 11 kayıt; durum dağılımı: COVERED — Karşılanıyor 11; açık madde: 20. | 11 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 11; açık madde: 20. |
+| ALG — Algoritma BRAM erişimi | 8 kayıt; durum dağılımı: APPROVED — Onaylı 8; açık madde: 74. | 8 kayıt; durum dağılımı: COVERED — Karşılanıyor 8; açık madde: 74. | 9 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 9; açık madde: 74. |
+| CRC — CRC ve referans örnekler | 9 kayıt; durum dağılımı: APPROVED — Onaylı 9; açık madde: 10. | 9 kayıt; durum dağılımı: COVERED — Karşılanıyor 5, UNKNOWN — Belirlenemedi 4; açık madde: 10. | 9 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 9; açık madde: 10. |
+| DSP — RX transaction dispatcher | 11 kayıt; durum dağılımı: APPROVED — Onaylı 11; açık madde: 4. | 11 kayıt; durum dağılımı: COVERED — Karşılanıyor 10, PARTIALLY_COVERED — Kısmen karşılanıyor 1; açık madde: 4. | 11 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 11; açık madde: 4. |
+| DUP — GET_RAM tekrar koruması | 9 kayıt; durum dağılımı: APPROVED — Onaylı 9; açık madde: 3. | 9 kayıt; durum dağılımı: COVERED — Karşılanıyor 8, UNKNOWN — Belirlenemedi 1; açık madde: 3. | 9 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 9; açık madde: 3. |
+| ENG — Transaction engine | 26 kayıt; durum dağılımı: APPROVED — Onaylı 26; açık madde: 88. | 26 kayıt; durum dağılımı: COVERED — Karşılanıyor 25, UNKNOWN — Belirlenemedi 1; açık madde: 88. | 26 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 26; açık madde: 88. |
+| GEN — Tek kaynak ve artifact üretimi | 53 kayıt; durum dağılımı: APPROVED — Onaylı 53; açık madde: 224. | 53 kayıt; durum dağılımı: COVERED — Karşılanıyor 43, UNKNOWN — Belirlenemedi 10; açık madde: 224. | 53 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 53; açık madde: 224. |
+| INT — communication entegrasyonu | 38 kayıt; durum dağılımı: APPROVED — Onaylı 38; açık madde: 370. | 46 kayıt; durum dağılımı: COVERED — Karşılanıyor 39, UNKNOWN — Belirlenemedi 7; açık madde: 370. | 38 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 38; açık madde: 370. |
+| PKG — Ortak RTL package'ları | 42 kayıt; durum dağılımı: APPROVED — Onaylı 42; açık madde: 113. | 42 kayıt; durum dağılımı: COVERED — Karşılanıyor 36, UNKNOWN — Belirlenemedi 6; açık madde: 113. | 42 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 42; açık madde: 113. |
+| PRT — Paket ve komut protokolü | 9 kayıt; durum dağılımı: APPROVED — Onaylı 9; açık madde: 17. | 11 kayıt; durum dağılımı: COVERED — Karşılanıyor 5, UNKNOWN — Belirlenemedi 6; açık madde: 17. | 9 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 9; açık madde: 17. |
+| PSB — Paket hazırlama tamponu | 15 kayıt; durum dağılımı: APPROVED — Onaylı 15; açık madde: 19. | 15 kayıt; durum dağılımı: COVERED — Karşılanıyor 13, UNKNOWN — Belirlenemedi 2; açık madde: 19. | 17 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 17; açık madde: 19. |
+| PTF — Paket transaction FIFO'su | 19 kayıt; durum dağılımı: APPROVED — Onaylı 19; açık madde: 25. | 19 kayıt; durum dağılımı: COVERED — Karşılanıyor 17, UNKNOWN — Belirlenemedi 2; açık madde: 25. | 19 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 19; açık madde: 25. |
+| REG — Register haritası | 15 kayıt; durum dağılımı: APPROVED — Onaylı 15; açık madde: 28. | 15 kayıt; durum dağılımı: COVERED — Karşılanıyor 14, UNKNOWN — Belirlenemedi 1; açık madde: 28. | 15 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 15; açık madde: 28. |
+| RGI — Register erişim arayüzü | 20 kayıt; durum dağılımı: APPROVED — Onaylı 20; açık madde: 18. | 20 kayıt; durum dağılımı: COVERED — Karşılanıyor 18, UNKNOWN — Belirlenemedi 2; açık madde: 18. | 20 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 20; açık madde: 18. |
+| RMI — RAM erişim arayüzü | 11 kayıt; durum dağılımı: APPROVED — Onaylı 11; açık madde: 23. | 11 kayıt; durum dağılımı: COVERED — Karşılanıyor 10, UNKNOWN — Belirlenemedi 1; açık madde: 23. | 11 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 11; açık madde: 23. |
+| RXC — RX kontrolcüsü | 7 kayıt; durum dağılımı: APPROVED — Onaylı 7; açık madde: 6. | 7 kayıt; durum dağılımı: COVERED — Karşılanıyor 6, UNKNOWN — Belirlenemedi 1; açık madde: 6. | 7 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 7; açık madde: 6. |
+| RXP — RX parser | 11 kayıt; durum dağılımı: APPROVED — Onaylı 11; açık madde: 19. | 13 kayıt; durum dağılımı: COVERED — Karşılanıyor 12, UNKNOWN — Belirlenemedi 1; açık madde: 19. | 11 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 11; açık madde: 19. |
+| SCH — Scheduler | 25 kayıt; durum dağılımı: APPROVED — Onaylı 25; açık madde: 222. | 38 kayıt; durum dağılımı: COVERED — Karşılanıyor 36, UNKNOWN — Belirlenemedi 2; açık madde: 222. | 25 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 25; açık madde: 222. |
+| SYS — Sistem mimarisi ve veri akışı | 37 kayıt; durum dağılımı: APPROVED — Onaylı 37; açık madde: 113. | 40 kayıt; durum dağılımı: COVERED — Karşılanıyor 32, UNKNOWN — Belirlenemedi 8; açık madde: 113. | 37 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 37; açık madde: 113. |
+| TLM — Telemetry modülü | 12 kayıt; durum dağılımı: APPROVED — Onaylı 12; açık madde: 81. | 12 kayıt; durum dağılımı: COVERED — Karşılanıyor 11, UNKNOWN — Belirlenemedi 1; açık madde: 81. | 12 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 12; açık madde: 81. |
+| TMI — Telemetry arayüzü | 13 kayıt; durum dağılımı: APPROVED — Onaylı 13; açık madde: 25. | 17 kayıt; durum dağılımı: COVERED — Karşılanıyor 12, UNKNOWN — Belirlenemedi 5; açık madde: 25. | 13 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 13; açık madde: 25. |
+| TXD — UART verici sürücüsü | 10 kayıt; durum dağılımı: APPROVED — Onaylı 10; açık madde: 13. | 10 kayıt; durum dağılımı: COVERED — Karşılanıyor 10; açık madde: 13. | 10 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 10; açık madde: 13. |
+| TXP — TX parser | 8 kayıt; durum dağılımı: APPROVED — Onaylı 8; açık madde: 10. | 8 kayıt; durum dağılımı: COVERED — Karşılanıyor 7, UNKNOWN — Belirlenemedi 1; açık madde: 10. | 8 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 8; açık madde: 10. |
+| TXW — TX mesaj yazıcısı | 12 kayıt; durum dağılımı: APPROVED — Onaylı 12; açık madde: 19. | 12 kayıt; durum dağılımı: COVERED — Karşılanıyor 12; açık madde: 19. | 13 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 13; açık madde: 19. |
+| URX — UART alıcı sürücüsü | 13 kayıt; durum dağılımı: APPROVED — Onaylı 13; açık madde: 15. | 13 kayıt; durum dağılımı: COVERED — Karşılanıyor 10, UNKNOWN — Belirlenemedi 3; açık madde: 15. | 13 kayıt; durum dağılımı: NOT_VERIFIED — Henüz doğrulanmadı 13; açık madde: 15. |
+
+## Onay durumu
+
+- AREA_GROUP:ADR: APPROVED — Onaylı
+- AREA_GROUP:ALG: APPROVED — Onaylı
+- AREA_GROUP:CRC: APPROVED — Onaylı
+- AREA_GROUP:DSP: APPROVED — Onaylı
+- AREA_GROUP:DUP: APPROVED — Onaylı
+- AREA_GROUP:ENG: APPROVED — Onaylı
+- AREA_GROUP:GEN: APPROVED — Onaylı
+- AREA_GROUP:INT: APPROVED — Onaylı
+- AREA_GROUP:PKG: APPROVED — Onaylı
+- AREA_GROUP:PRT: APPROVED — Onaylı
+- AREA_GROUP:PSB: APPROVED — Onaylı
+- AREA_GROUP:PTF: APPROVED — Onaylı
+- AREA_GROUP:REG: APPROVED — Onaylı
+- AREA_GROUP:RGI: APPROVED — Onaylı
+- AREA_GROUP:RMI: APPROVED — Onaylı
+- AREA_GROUP:RXC: APPROVED — Onaylı
+- AREA_GROUP:RXP: APPROVED — Onaylı
+- AREA_GROUP:SCH: APPROVED — Onaylı
+- AREA_GROUP:SYS: APPROVED — Onaylı
+- AREA_GROUP:TLM: APPROVED — Onaylı
+- AREA_GROUP:TMI: APPROVED — Onaylı
+- AREA_GROUP:TXD: APPROVED — Onaylı
+- AREA_GROUP:TXP: APPROVED — Onaylı
+- AREA_GROUP:TXW: APPROVED — Onaylı
+- AREA_GROUP:URX: APPROVED — Onaylı
+- CANDIDATE:MOD-ALG-008: PENDING — Beklemede
+- CANDIDATE:MOD-ALG-010: PENDING — Beklemede
+- CANDIDATE:MOD-ALG-011: PENDING — Beklemede
+- CANDIDATE:MOD-ALG-012: PENDING — Beklemede
+- CANDIDATE:MOD-ALG-013: PENDING — Beklemede
+- CANDIDATE:MOD-ALG-014: PENDING — Beklemede
+- CANDIDATE:MOD-ALG-015: PENDING — Beklemede
+- CANDIDATE:MOD-ALG-016: PENDING — Beklemede
+- CANDIDATE:MOD-ALG-017: PENDING — Beklemede
+- CANDIDATE:MOD-ALG-018: PENDING — Beklemede
+- CANDIDATE:MOD-ALG-019: PENDING — Beklemede
+- CANDIDATE:MOD-ALG-020: PENDING — Beklemede
+- CANDIDATE:MOD-ALG-021: PENDING — Beklemede
+- CANDIDATE:MOD-ALG-022: PENDING — Beklemede
+- CANDIDATE:MOD-ALG-023: PENDING — Beklemede
+- CANDIDATE:MOD-ALG-024: PENDING — Beklemede
+- CANDIDATE:MOD-ALG-025: PENDING — Beklemede
+- CANDIDATE:MOD-ALG-026: PENDING — Beklemede
+- CANDIDATE:MOD-ALG-027: PENDING — Beklemede
+- CANDIDATE:MOD-ALG-028: PENDING — Beklemede
+- CANDIDATE:MOD-ALG-029: PENDING — Beklemede
+- CANDIDATE:MOD-DSP-001: PENDING — Beklemede
+- CANDIDATE:MOD-DSP-013: PENDING — Beklemede
+- CANDIDATE:MOD-DSP-014: PENDING — Beklemede
+- CANDIDATE:MOD-DSP-015: PENDING — Beklemede
+- CANDIDATE:MOD-DUP-002: PENDING — Beklemede
+- CANDIDATE:MOD-DUP-010: PENDING — Beklemede
+- CANDIDATE:MOD-DUP-012: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-007: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-008: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-021: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-022: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-026: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-029: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-032: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-033: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-034: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-035: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-036: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-037: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-038: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-039: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-040: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-041: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-042: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-043: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-044: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-045: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-046: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-047: APPROVED — Onaylı
+- CANDIDATE:MOD-ENG-048: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-049: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-050: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-051: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-052: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-053: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-054: PENDING — Beklemede
+- CANDIDATE:MOD-ENG-055: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-002: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-004: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-005: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-006: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-007: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-008: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-009: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-012: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-013: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-014: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-015: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-018: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-022: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-024: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-025: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-026: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-028: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-029: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-030: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-031: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-032: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-034: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-035: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-036: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-037: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-038: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-040: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-041: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-044: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-045: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-046: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-047: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-048: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-049: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-050: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-051: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-052: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-053: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-054: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-055: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-056: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-057: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-058: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-059: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-060: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-061: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-062: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-063: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-064: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-065: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-066: PENDING — Beklemede
+- CANDIDATE:MOD-GEN-067: PENDING — Beklemede
+- CANDIDATE:MOD-INT-001: PENDING — Beklemede
+- CANDIDATE:MOD-INT-002: PENDING — Beklemede
+- CANDIDATE:MOD-PKG-001: PENDING — Beklemede
+- CANDIDATE:MOD-PKG-002: PENDING — Beklemede
+- CANDIDATE:MOD-PKG-003: PENDING — Beklemede
+- CANDIDATE:MOD-PKG-004: APPROVED — Onaylı
+- CANDIDATE:MOD-PKG-005: APPROVED — Onaylı
+- CANDIDATE:MOD-PKG-006: APPROVED — Onaylı
+- CANDIDATE:MOD-PKG-007: PENDING — Beklemede
+- CANDIDATE:MOD-PKG-008: PENDING — Beklemede
+- CANDIDATE:MOD-PKG-009: PENDING — Beklemede
+- CANDIDATE:MOD-PKG-010: PENDING — Beklemede
+- CANDIDATE:MOD-PKG-011: PENDING — Beklemede
+- CANDIDATE:MOD-PKG-012: PENDING — Beklemede
+- CANDIDATE:MOD-PKG-013: PENDING — Beklemede
+- CANDIDATE:MOD-PKG-014: PENDING — Beklemede
+- CANDIDATE:MOD-PKG-015: APPROVED — Onaylı
+- CANDIDATE:MOD-PKG-016: APPROVED — Onaylı
+- CANDIDATE:MOD-PKG-017: APPROVED — Onaylı
+- CANDIDATE:MOD-PSB-010: PENDING — Beklemede
+- CANDIDATE:MOD-PSB-013: PENDING — Beklemede
+- CANDIDATE:MOD-PSB-014: PENDING — Beklemede
+- CANDIDATE:MOD-PSB-018: PENDING — Beklemede
+- CANDIDATE:MOD-PSB-019: PENDING — Beklemede
+- CANDIDATE:MOD-PSB-020: PENDING — Beklemede
+- CANDIDATE:MOD-PSB-021: PENDING — Beklemede
+- CANDIDATE:MOD-PSB-022: PENDING — Beklemede
+- CANDIDATE:MOD-PSB-023: PENDING — Beklemede
+- CANDIDATE:MOD-PSB-024: PENDING — Beklemede
+- CANDIDATE:MOD-PSB-025: PENDING — Beklemede
+- CANDIDATE:MOD-PSB-026: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-003: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-010: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-016: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-017: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-018: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-022: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-026: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-027: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-028: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-029: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-030: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-031: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-032: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-033: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-034: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-035: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-036: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-037: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-038: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-039: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-040: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-041: PENDING — Beklemede
+- CANDIDATE:MOD-PTF-042: PENDING — Beklemede
+- CANDIDATE:MOD-REG-004: PENDING — Beklemede
+- CANDIDATE:MOD-REG-006: PENDING — Beklemede
+- CANDIDATE:MOD-REG-011: PENDING — Beklemede
+- CANDIDATE:MOD-REG-012: PENDING — Beklemede
+- CANDIDATE:MOD-REG-016: PENDING — Beklemede
+- CANDIDATE:MOD-REG-019: PENDING — Beklemede
+- CANDIDATE:MOD-REG-021: PENDING — Beklemede
+- CANDIDATE:MOD-REG-023: PENDING — Beklemede
+- CANDIDATE:MOD-REG-024: PENDING — Beklemede
+- CANDIDATE:MOD-REG-025: PENDING — Beklemede
+- CANDIDATE:MOD-REG-027: PENDING — Beklemede
+- CANDIDATE:MOD-REG-028: PENDING — Beklemede
+- CANDIDATE:MOD-RXC-004: PENDING — Beklemede
+- CANDIDATE:MOD-RXC-009: PENDING — Beklemede
+- CANDIDATE:MOD-RXC-010: PENDING — Beklemede
+- CANDIDATE:MOD-RXC-011: PENDING — Beklemede
+- CANDIDATE:MOD-RXC-012: PENDING — Beklemede
+- CANDIDATE:MOD-RXC-013: PENDING — Beklemede
+- CANDIDATE:MOD-RXP-009: PENDING — Beklemede
+- CANDIDATE:MOD-RXP-013: PENDING — Beklemede
+- CANDIDATE:MOD-RXP-014: PENDING — Beklemede
+- CANDIDATE:MOD-RXP-015: PENDING — Beklemede
+- CANDIDATE:MOD-RXP-016: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-002: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-006: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-007: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-010: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-012: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-015: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-016: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-018: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-024: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-027: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-028: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-029: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-030: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-031: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-032: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-033: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-036: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-037: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-040: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-041: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-042: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-043: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-044: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-045: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-046: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-047: APPROVED — Onaylı
+- CANDIDATE:MOD-SCH-048: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-049: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-050: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-051: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-052: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-053: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-054: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-055: APPROVED — Onaylı
+- CANDIDATE:MOD-SCH-056: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-057: APPROVED — Onaylı
+- CANDIDATE:MOD-SCH-058: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-059: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-060: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-061: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-062: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-063: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-064: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-065: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-066: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-067: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-068: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-069: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-070: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-071: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-072: APPROVED — Onaylı
+- CANDIDATE:MOD-SCH-073: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-074: APPROVED — Onaylı
+- CANDIDATE:MOD-SCH-075: PENDING — Beklemede
+- CANDIDATE:MOD-SCH-076: PENDING — Beklemede
+- CANDIDATE:MOD-SYS-001: PENDING — Beklemede
+- CANDIDATE:MOD-SYS-002: PENDING — Beklemede
+- CANDIDATE:MOD-SYS-003: PENDING — Beklemede
+- CANDIDATE:MOD-SYS-004: PENDING — Beklemede
+- CANDIDATE:MOD-TLM-006: PENDING — Beklemede
+- CANDIDATE:MOD-TLM-007: PENDING — Beklemede
+- CANDIDATE:MOD-TLM-009: PENDING — Beklemede
+- CANDIDATE:MOD-TLM-016: PENDING — Beklemede
+- CANDIDATE:MOD-TLM-017: PENDING — Beklemede
+- CANDIDATE:MOD-TLM-018: PENDING — Beklemede
+- CANDIDATE:MOD-TLM-019: PENDING — Beklemede
+- CANDIDATE:MOD-TLM-020: PENDING — Beklemede
+- CANDIDATE:MOD-TLM-021: PENDING — Beklemede
+- CANDIDATE:MOD-TLM-022: PENDING — Beklemede
+- CANDIDATE:MOD-TLM-023: PENDING — Beklemede
+- CANDIDATE:MOD-TLM-024: PENDING — Beklemede
+- CANDIDATE:MOD-TLM-025: PENDING — Beklemede
+- CANDIDATE:MOD-TLM-026: PENDING — Beklemede
+- CANDIDATE:MOD-TLM-027: PENDING — Beklemede
+- CANDIDATE:MOD-TLM-028: PENDING — Beklemede
+- CANDIDATE:MOD-TLM-029: PENDING — Beklemede
+- CANDIDATE:MOD-TLM-030: PENDING — Beklemede
+- CANDIDATE:MOD-TLM-031: PENDING — Beklemede
+- CANDIDATE:MOD-TLM-032: PENDING — Beklemede
+- CANDIDATE:MOD-TXD-004: PENDING — Beklemede
+- CANDIDATE:MOD-TXD-008: PENDING — Beklemede
+- CANDIDATE:MOD-TXD-011: PENDING — Beklemede
+- CANDIDATE:MOD-TXD-012: PENDING — Beklemede
+- CANDIDATE:MOD-TXD-013: PENDING — Beklemede
+- CANDIDATE:MOD-TXD-014: PENDING — Beklemede
+- CANDIDATE:MOD-TXD-015: PENDING — Beklemede
+- CANDIDATE:MOD-TXD-016: PENDING — Beklemede
+- CANDIDATE:MOD-TXD-017: PENDING — Beklemede
+- CANDIDATE:MOD-TXD-018: PENDING — Beklemede
+- CANDIDATE:MOD-TXP-002: PENDING — Beklemede
+- CANDIDATE:MOD-TXP-005: PENDING — Beklemede
+- CANDIDATE:MOD-TXP-011: PENDING — Beklemede
+- CANDIDATE:MOD-TXP-012: PENDING — Beklemede
+- CANDIDATE:MOD-TXP-013: PENDING — Beklemede
+- CANDIDATE:MOD-TXP-014: PENDING — Beklemede
+- CANDIDATE:MOD-TXP-015: PENDING — Beklemede
+- CANDIDATE:MOD-TXP-016: PENDING — Beklemede
+- CANDIDATE:MOD-TXP-017: PENDING — Beklemede
+- CANDIDATE:MOD-TXW-006: PENDING — Beklemede
+- CANDIDATE:MOD-TXW-011: PENDING — Beklemede
+- CANDIDATE:MOD-TXW-012: PENDING — Beklemede
+- CANDIDATE:MOD-TXW-016: PENDING — Beklemede
+- CANDIDATE:MOD-TXW-017: PENDING — Beklemede
+- CANDIDATE:MOD-TXW-018: PENDING — Beklemede
+- CANDIDATE:MOD-TXW-019: PENDING — Beklemede
+- CANDIDATE:MOD-TXW-020: PENDING — Beklemede
+- CANDIDATE:MOD-TXW-021: PENDING — Beklemede
+- CANDIDATE:MOD-TXW-022: PENDING — Beklemede
+- CANDIDATE:MOD-TXW-023: PENDING — Beklemede
+- CANDIDATE:MOD-TXW-024: PENDING — Beklemede
+- CANDIDATE:MOD-TXW-025: PENDING — Beklemede
+- CANDIDATE:MOD-TXW-026: PENDING — Beklemede
+- CANDIDATE:MOD-URX-008: PENDING — Beklemede
+- CANDIDATE:MOD-URX-009: PENDING — Beklemede
+- CANDIDATE:MOD-URX-010: PENDING — Beklemede
+- CANDIDATE:MOD-URX-017: PENDING — Beklemede
+- CANDIDATE:MOD-URX-018: PENDING — Beklemede
+- CANDIDATE:MOD-URX-019: PENDING — Beklemede
+- CANDIDATE:MOD-URX-020: PENDING — Beklemede
+- CANDIDATE:MOD-URX-021: PENDING — Beklemede
+- CANDIDATE:MOD-URX-022: PENDING — Beklemede
+- CANDIDATE:MOD-URX-023: PENDING — Beklemede
+- CANDIDATE:MOD-URX-024: PENDING — Beklemede
+- CANDIDATE:MOD-URX-025: PENDING — Beklemede
+- CANDIDATE:MOD-URX-026: PENDING — Beklemede
+- CANDIDATE:MOD-URX-027: PENDING — Beklemede
+- CANDIDATE:MOD-URX-028: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-003: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-004: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-005: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-008: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-010: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-014: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-015: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-019: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-020: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-023: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-026: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-027: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-028: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-030: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-036: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-037: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-038: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-040: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-042: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-043: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-044: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-045: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-046: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-048: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-049: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-050: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-052: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-053: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-054: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-055: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-057: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-058: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-059: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-061: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-062: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-063: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-065: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-066: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-071: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-073: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-075: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-077: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-078: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-079: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-080: PENDING — Beklemede
+- CANDIDATE:SUB-GEN-082: PENDING — Beklemede
+- CANDIDATE:SUB-INT-001: PENDING — Beklemede
+- CANDIDATE:SUB-INT-003: PENDING — Beklemede
+- CANDIDATE:SUB-INT-006: PENDING — Beklemede
+- CANDIDATE:SUB-INT-009: PENDING — Beklemede
+- CANDIDATE:SUB-INT-013: PENDING — Beklemede
+- CANDIDATE:SUB-INT-018: PENDING — Beklemede
+- CANDIDATE:SUB-INT-019: PENDING — Beklemede
+- CANDIDATE:SUB-INT-020: PENDING — Beklemede
+- CANDIDATE:SUB-INT-022: PENDING — Beklemede
+- CANDIDATE:SUB-INT-027: PENDING — Beklemede
+- CANDIDATE:SUB-INT-028: PENDING — Beklemede
+- CANDIDATE:SUB-INT-029: PENDING — Beklemede
+- CANDIDATE:SUB-INT-030: PENDING — Beklemede
+- CANDIDATE:SUB-INT-031: PENDING — Beklemede
+- CANDIDATE:SUB-INT-032: PENDING — Beklemede
+- CANDIDATE:SUB-INT-034: PENDING — Beklemede
+- CANDIDATE:SUB-INT-035: PENDING — Beklemede
+- CANDIDATE:SUB-INT-039: PENDING — Beklemede
+- CANDIDATE:SUB-INT-040: PENDING — Beklemede
+- CANDIDATE:SUB-INT-042: PENDING — Beklemede
+- CANDIDATE:SUB-INT-044: PENDING — Beklemede
+- CANDIDATE:SUB-INT-045: PENDING — Beklemede
+- CANDIDATE:SUB-INT-046: PENDING — Beklemede
+- CANDIDATE:SUB-INT-047: PENDING — Beklemede
+- CANDIDATE:SUB-INT-048: PENDING — Beklemede
+- CANDIDATE:SUB-INT-049: PENDING — Beklemede
+- CANDIDATE:SUB-INT-050: PENDING — Beklemede
+- CANDIDATE:SUB-INT-051: PENDING — Beklemede
+- CANDIDATE:SUB-INT-053: PENDING — Beklemede
+- CANDIDATE:SUB-INT-054: PENDING — Beklemede
+- CANDIDATE:SUB-INT-055: PENDING — Beklemede
+- CANDIDATE:SUB-INT-056: PENDING — Beklemede
+- CANDIDATE:SUB-INT-057: PENDING — Beklemede
+- CANDIDATE:SUB-INT-060: PENDING — Beklemede
+- CANDIDATE:SUB-INT-061: PENDING — Beklemede
+- CANDIDATE:SUB-INT-062: PENDING — Beklemede
+- CANDIDATE:SUB-INT-063: PENDING — Beklemede
+- CANDIDATE:SUB-INT-064: PENDING — Beklemede
+- CANDIDATE:SUB-INT-065: PENDING — Beklemede
+- CANDIDATE:SUB-INT-066: PENDING — Beklemede
+- CANDIDATE:SUB-INT-067: PENDING — Beklemede
+- CANDIDATE:SUB-INT-068: PENDING — Beklemede
+- CANDIDATE:SUB-INT-069: PENDING — Beklemede
+- CANDIDATE:SUB-INT-070: PENDING — Beklemede
+- CANDIDATE:SUB-INT-071: PENDING — Beklemede
+- CANDIDATE:SUB-INT-072: PENDING — Beklemede
+- CANDIDATE:SUB-INT-073: PENDING — Beklemede
+- CANDIDATE:SUB-INT-074: PENDING — Beklemede
+- CANDIDATE:SUB-INT-075: PENDING — Beklemede
+- CANDIDATE:SUB-INT-076: PENDING — Beklemede
+- CANDIDATE:SUB-INT-077: PENDING — Beklemede
+- CANDIDATE:SUB-INT-078: PENDING — Beklemede
+- CANDIDATE:SUB-INT-079: PENDING — Beklemede
+- CANDIDATE:SUB-INT-080: PENDING — Beklemede
+- CANDIDATE:SUB-INT-081: PENDING — Beklemede
+- CANDIDATE:SUB-INT-082: PENDING — Beklemede
+- CANDIDATE:SUB-INT-083: PENDING — Beklemede
+- CANDIDATE:SUB-INT-084: APPROVED — Onaylı
+- CANDIDATE:SUB-INT-085: PENDING — Beklemede
+- CANDIDATE:SUB-INT-086: PENDING — Beklemede
+- CANDIDATE:SUB-INT-087: PENDING — Beklemede
+- CANDIDATE:SUB-INT-088: PENDING — Beklemede
+- CANDIDATE:SUB-INT-089: PENDING — Beklemede
+- CANDIDATE:SUB-INT-090: PENDING — Beklemede
+- CANDIDATE:SUB-INT-091: PENDING — Beklemede
+- CANDIDATE:SUB-INT-092: PENDING — Beklemede
+- CANDIDATE:SUB-INT-093: PENDING — Beklemede
+- CANDIDATE:SUB-INT-094: PENDING — Beklemede
+- CANDIDATE:SUB-INT-095: PENDING — Beklemede
+- CANDIDATE:SUB-INT-096: PENDING — Beklemede
+- CANDIDATE:SUB-INT-097: PENDING — Beklemede
+- CANDIDATE:SUB-INT-098: PENDING — Beklemede
+- CANDIDATE:SUB-INT-099: PENDING — Beklemede
+- CANDIDATE:SUB-INT-100: PENDING — Beklemede
+- CANDIDATE:SUB-INT-101: APPROVED — Onaylı
+- CANDIDATE:SUB-INT-102: APPROVED — Onaylı
+- CANDIDATE:SUB-INT-103: PENDING — Beklemede
+- CANDIDATE:SUB-INT-104: PENDING — Beklemede
+- CANDIDATE:SUB-INT-105: PENDING — Beklemede
+- CANDIDATE:SUB-INT-106: PENDING — Beklemede
+- CANDIDATE:SUB-INT-107: PENDING — Beklemede
+- CANDIDATE:SUB-INT-108: PENDING — Beklemede
+- CANDIDATE:SUB-INT-109: PENDING — Beklemede
+- CANDIDATE:SUB-INT-110: PENDING — Beklemede
+- CANDIDATE:SUB-INT-111: PENDING — Beklemede
+- CANDIDATE:SUB-INT-112: PENDING — Beklemede
+- CANDIDATE:SUB-INT-113: APPROVED — Onaylı
+- CANDIDATE:SUB-INT-114: PENDING — Beklemede
+- CANDIDATE:SUB-INT-115: PENDING — Beklemede
+- CANDIDATE:SUB-INT-116: PENDING — Beklemede
+- CANDIDATE:SUB-INT-117: PENDING — Beklemede
+- CANDIDATE:SUB-INT-118: PENDING — Beklemede
+- CANDIDATE:SUB-INT-119: APPROVED — Onaylı
+- CANDIDATE:SUB-INT-120: PENDING — Beklemede
+- CANDIDATE:SUB-INT-121: PENDING — Beklemede
+- CANDIDATE:SUB-INT-122: PENDING — Beklemede
+- CANDIDATE:SUB-INT-123: PENDING — Beklemede
+- CANDIDATE:SUB-INT-124: APPROVED — Onaylı
+- CANDIDATE:SUB-INT-125: PENDING — Beklemede
+- CANDIDATE:SUB-INT-126: PENDING — Beklemede
+- CANDIDATE:SUB-INT-127: PENDING — Beklemede
+- CANDIDATE:SUB-INT-128: PENDING — Beklemede
+- CANDIDATE:SUB-INT-129: APPROVED — Onaylı
+- CANDIDATE:SUB-INT-130: PENDING — Beklemede
+- CANDIDATE:SUB-INT-131: PENDING — Beklemede
+- CANDIDATE:SUB-INT-132: PENDING — Beklemede
+- CANDIDATE:SUB-INT-133: PENDING — Beklemede
+- CANDIDATE:SUB-INT-134: PENDING — Beklemede
+- CANDIDATE:SUB-INT-135: PENDING — Beklemede
+- CANDIDATE:SUB-INT-136: PENDING — Beklemede
+- CANDIDATE:SUB-INT-137: PENDING — Beklemede
+- CANDIDATE:SUB-PKG-008: PENDING — Beklemede
+- CANDIDATE:SUB-PKG-016: PENDING — Beklemede
+- CANDIDATE:SUB-PKG-018: PENDING — Beklemede
+- CANDIDATE:SUB-PKG-019: PENDING — Beklemede
+- CANDIDATE:SUB-PKG-027: PENDING — Beklemede
+- CANDIDATE:SUB-PKG-038: PENDING — Beklemede
+- CANDIDATE:SUB-PKG-040: PENDING — Beklemede
+- CANDIDATE:SUB-PKG-045: PENDING — Beklemede
+- CANDIDATE:SUB-PKG-046: PENDING — Beklemede
+- CANDIDATE:SUB-PKG-047: PENDING — Beklemede
+- CANDIDATE:SUB-PKG-048: PENDING — Beklemede
+- CANDIDATE:SUB-PKG-049: PENDING — Beklemede
+- CANDIDATE:SUB-PRT-001: PENDING — Beklemede
+- CANDIDATE:SUB-PTF-001: PENDING — Beklemede
+- CANDIDATE:SUB-PTF-002: PENDING — Beklemede
+- CANDIDATE:SUB-SCH-002: PENDING — Beklemede
+- CANDIDATE:SUB-SYS-001: PENDING — Beklemede
+- CANDIDATE:SUB-SYS-006: PENDING — Beklemede
+- CANDIDATE:SUB-SYS-014: PENDING — Beklemede
+- CANDIDATE:SUB-SYS-021: PENDING — Beklemede
+- CANDIDATE:SUB-SYS-024: PENDING — Beklemede
+- CANDIDATE:SUB-SYS-025: PENDING — Beklemede
+- CANDIDATE:SUB-SYS-028: PENDING — Beklemede
+- CANDIDATE:SUB-SYS-036: PENDING — Beklemede
+- CANDIDATE:SUB-SYS-040: PENDING — Beklemede
+- CANDIDATE:SUB-SYS-044: PENDING — Beklemede
+- CANDIDATE:SUB-SYS-046: PENDING — Beklemede
+- CANDIDATE:SUB-SYS-047: PENDING — Beklemede
+- CANDIDATE:SUB-SYS-048: PENDING — Beklemede
+- CANDIDATE:SUB-TXD-001: PENDING — Beklemede
+- CANDIDATE:SUB-TXD-004: PENDING — Beklemede
+- CANDIDATE:SUB-TXD-005: PENDING — Beklemede
+- CANDIDATE:SUB-TXP-001: PENDING — Beklemede
+- CANDIDATE:SYS-ADR-001: PENDING — Beklemede
+- CANDIDATE:SYS-ADR-002: PENDING — Beklemede
+- CANDIDATE:SYS-ADR-003: PENDING — Beklemede
+- CANDIDATE:SYS-ADR-005: PENDING — Beklemede
+- CANDIDATE:SYS-ADR-006: PENDING — Beklemede
+- CANDIDATE:SYS-ADR-007: PENDING — Beklemede
+- CANDIDATE:SYS-ADR-008: PENDING — Beklemede
+- CANDIDATE:SYS-ADR-009: PENDING — Beklemede
+- CANDIDATE:SYS-ADR-010: PENDING — Beklemede
+- CANDIDATE:SYS-ADR-011: PENDING — Beklemede
+- CANDIDATE:SYS-ADR-012: PENDING — Beklemede
+- CANDIDATE:SYS-ADR-015: PENDING — Beklemede
+- CANDIDATE:SYS-ADR-016: PENDING — Beklemede
+- CANDIDATE:SYS-ADR-018: PENDING — Beklemede
+- CANDIDATE:SYS-ADR-020: PENDING — Beklemede
+- CANDIDATE:SYS-ADR-021: PENDING — Beklemede
+- CANDIDATE:SYS-ADR-025: PENDING — Beklemede
+- CANDIDATE:SYS-ADR-026: PENDING — Beklemede
+- CANDIDATE:SYS-ADR-027: PENDING — Beklemede
+- CANDIDATE:SYS-ADR-028: PENDING — Beklemede
+- CANDIDATE:SYS-CRC-001: PENDING — Beklemede
+- CANDIDATE:SYS-CRC-002: PENDING — Beklemede
+- CANDIDATE:SYS-CRC-005: PENDING — Beklemede
+- CANDIDATE:SYS-CRC-006: PENDING — Beklemede
+- CANDIDATE:SYS-CRC-007: PENDING — Beklemede
+- CANDIDATE:SYS-CRC-008: PENDING — Beklemede
+- CANDIDATE:SYS-CRC-011: PENDING — Beklemede
+- CANDIDATE:SYS-CRC-014: PENDING — Beklemede
+- CANDIDATE:SYS-CRC-016: PENDING — Beklemede
+- CANDIDATE:SYS-CRC-017: PENDING — Beklemede
+- CANDIDATE:SYS-GEN-002: PENDING — Beklemede
+- CANDIDATE:SYS-GEN-003: PENDING — Beklemede
+- CANDIDATE:SYS-GEN-004: PENDING — Beklemede
+- CANDIDATE:SYS-GEN-005: PENDING — Beklemede
+- CANDIDATE:SYS-GEN-006: PENDING — Beklemede
+- CANDIDATE:SYS-GEN-007: PENDING — Beklemede
+- CANDIDATE:SYS-GEN-008: APPROVED — Onaylı
+- CANDIDATE:SYS-GEN-009: PENDING — Beklemede
+- CANDIDATE:SYS-GEN-010: PENDING — Beklemede
+- CANDIDATE:SYS-GEN-011: APPROVED — Onaylı
+- CANDIDATE:SYS-GEN-012: PENDING — Beklemede
+- CANDIDATE:SYS-GEN-013: PENDING — Beklemede
+- CANDIDATE:SYS-GEN-014: PENDING — Beklemede
+- CANDIDATE:SYS-GEN-015: PENDING — Beklemede
+- CANDIDATE:SYS-GEN-016: PENDING — Beklemede
+- CANDIDATE:SYS-GEN-017: APPROVED — Onaylı
+- CANDIDATE:SYS-GEN-018: APPROVED — Onaylı
+- CANDIDATE:SYS-GEN-019: APPROVED — Onaylı
+- CANDIDATE:SYS-GEN-020: PENDING — Beklemede
+- CANDIDATE:SYS-INT-002: PENDING — Beklemede
+- CANDIDATE:SYS-INT-004: PENDING — Beklemede
+- CANDIDATE:SYS-INT-005: PENDING — Beklemede
+- CANDIDATE:SYS-INT-010: PENDING — Beklemede
+- CANDIDATE:SYS-INT-011: PENDING — Beklemede
+- CANDIDATE:SYS-PRT-004: PENDING — Beklemede
+- CANDIDATE:SYS-PRT-005: PENDING — Beklemede
+- CANDIDATE:SYS-PRT-006: PENDING — Beklemede
+- CANDIDATE:SYS-PRT-007: PENDING — Beklemede
+- CANDIDATE:SYS-PRT-012: PENDING — Beklemede
+- CANDIDATE:SYS-PRT-013: PENDING — Beklemede
+- CANDIDATE:SYS-PRT-015: PENDING — Beklemede
+- CANDIDATE:SYS-PRT-017: PENDING — Beklemede
+- CANDIDATE:SYS-RGI-003: PENDING — Beklemede
+- CANDIDATE:SYS-RGI-005: PENDING — Beklemede
+- CANDIDATE:SYS-RGI-008: PENDING — Beklemede
+- CANDIDATE:SYS-RGI-009: PENDING — Beklemede
+- CANDIDATE:SYS-RGI-011: PENDING — Beklemede
+- CANDIDATE:SYS-RGI-016: PENDING — Beklemede
+- CANDIDATE:SYS-RGI-017: PENDING — Beklemede
+- CANDIDATE:SYS-RGI-019: PENDING — Beklemede
+- CANDIDATE:SYS-RGI-023: PENDING — Beklemede
+- CANDIDATE:SYS-RGI-025: PENDING — Beklemede
+- CANDIDATE:SYS-RGI-028: PENDING — Beklemede
+- CANDIDATE:SYS-RGI-029: PENDING — Beklemede
+- CANDIDATE:SYS-RGI-031: PENDING — Beklemede
+- CANDIDATE:SYS-RGI-034: PENDING — Beklemede
+- CANDIDATE:SYS-RGI-035: PENDING — Beklemede
+- CANDIDATE:SYS-RGI-036: PENDING — Beklemede
+- CANDIDATE:SYS-RGI-037: PENDING — Beklemede
+- CANDIDATE:SYS-RGI-038: PENDING — Beklemede
+- CANDIDATE:SYS-RMI-006: PENDING — Beklemede
+- CANDIDATE:SYS-RMI-007: PENDING — Beklemede
+- CANDIDATE:SYS-RMI-008: PENDING — Beklemede
+- CANDIDATE:SYS-RMI-013: PENDING — Beklemede
+- CANDIDATE:SYS-RMI-017: PENDING — Beklemede
+- CANDIDATE:SYS-RMI-018: PENDING — Beklemede
+- CANDIDATE:SYS-RMI-019: PENDING — Beklemede
+- CANDIDATE:SYS-RMI-020: PENDING — Beklemede
+- CANDIDATE:SYS-RMI-021: PENDING — Beklemede
+- CANDIDATE:SYS-RXP-001: PENDING — Beklemede
+- CANDIDATE:SYS-SYS-002: PENDING — Beklemede
+- CANDIDATE:SYS-SYS-003: PENDING — Beklemede
+- CANDIDATE:SYS-SYS-008: PENDING — Beklemede
+- CANDIDATE:SYS-SYS-009: PENDING — Beklemede
+- CANDIDATE:SYS-SYS-010: PENDING — Beklemede
+- CANDIDATE:SYS-SYS-011: PENDING — Beklemede
+- CANDIDATE:SYS-SYS-012: PENDING — Beklemede
+- CANDIDATE:SYS-SYS-013: PENDING — Beklemede
+- CANDIDATE:SYS-SYS-014: PENDING — Beklemede
+- CANDIDATE:SYS-SYS-015: PENDING — Beklemede
+- CANDIDATE:SYS-SYS-016: PENDING — Beklemede
+- CANDIDATE:SYS-SYS-017: PENDING — Beklemede
+- CANDIDATE:SYS-SYS-018: PENDING — Beklemede
+- CANDIDATE:SYS-SYS-019: PENDING — Beklemede
+- CANDIDATE:SYS-SYS-020: PENDING — Beklemede
+- CANDIDATE:SYS-SYS-021: PENDING — Beklemede
+- CANDIDATE:SYS-SYS-022: PENDING — Beklemede
+- CANDIDATE:SYS-TMI-007: PENDING — Beklemede
+- CANDIDATE:SYS-TMI-011: PENDING — Beklemede
+- CANDIDATE:SYS-TMI-012: PENDING — Beklemede
+- CANDIDATE:SYS-TMI-015: PENDING — Beklemede
+- CANDIDATE:SYS-TMI-016: PENDING — Beklemede
+- CANDIDATE:SYS-TMI-017: PENDING — Beklemede
+- CANDIDATE:SYS-TMI-020: PENDING — Beklemede
+- CANDIDATE:SYS-TMI-021: PENDING — Beklemede
+- CANDIDATE:SYS-TMI-022: PENDING — Beklemede
+
+## Korunan gereksinim alarmları
+
+- Yok.
+
+## Açık maddeler
+
+- UNLINKED_CHANGE: C140 — C140 (haberlesme_mimari/02_RTL_MODULES/communication.md › Scheduler production kapısı, rezerv ve host servis hedefi): karar kaydına bağlanamayan değişiklik; teslim: bilinmiyor; verilen teslimler: —; etkilenen gereksinimler: SUB-INT-059.
+- UNLINKED_CHANGE: C141 — C141 (haberlesme_mimari/02_RTL_MODULES/communication.md › Doğrulama): karar kaydına bağlanamayan değişiklik; teslim: bilinmiyor; verilen teslimler: —; etkilenen gereksinimler: SUB-SYS-032, SUB-INT-007, SUB-INT-008, SUB-INT-011, SUB-INT-026, SUB-INT-033, SUB-INT-036, SUB-INT-037, SUB-INT-038, SUB-INT-041, SUB-INT-043, SYS-INT-003, SUB-INT-052, SUB-INT-058, SUB-INT-059, SYS-SYS-005, SUB-SYS-023, SYS-INT-001, SUB-SYS-030, SUB-INT-005, SUB-INT-012, SUB-INT-017, SUB-INT-021, SUB-INT-023, SUB-INT-024, SUB-INT-025, MOD-RXP-007, MOD-RXP-012.
+- UNLINKED_CHANGE: C174 — C174 (haberlesme_mimari/02_RTL_MODULES/ortak_rtl_package_sozlesmesi.md › REG_MAP_PKG ve COMM_ENGINE_PKG): karar kaydına bağlanamayan değişiklik; teslim: bilinmiyor; verilen teslimler: —; etkilenen gereksinimler: SUB-PKG-004, SUB-PKG-012, SUB-PKG-013, SUB-PKG-014, SUB-PKG-015.
+- UNLINKED_CHANGE: C177 — C177 (haberlesme_mimari/02_RTL_MODULES/ortak_rtl_package_sozlesmesi.md › COMM_ENGINE_CONFIG_PKG ve Scheduler profil bağları): karar kaydına bağlanamayan değişiklik; teslim: bilinmiyor; verilen teslimler: —; etkilenen gereksinimler: SUB-PKG-020, SUB-PKG-022, SUB-PKG-023, SUB-PKG-024, SUB-PKG-025, SUB-PKG-026, SUB-PKG-028, SUB-PKG-029.
+- UNLINKED_CHANGE: C178 — C178 (haberlesme_mimari/02_RTL_MODULES/ortak_rtl_package_sozlesmesi.md › Tutarlılık ve kapasite sınırları): karar kaydına bağlanamayan değişiklik; teslim: bilinmiyor; verilen teslimler: —; etkilenen gereksinimler: SUB-PKG-030, SUB-PKG-031, SUB-PKG-032, SUB-PKG-033, SUB-PKG-035, SUB-PKG-036, SUB-PKG-037.
+- UNLINKED_CHANGE: C347 — C347 (haberlesme_mimari/02_RTL_MODULES/scheduler.md › Yapılandırma ve entity arayüzü): karar kaydına bağlanamayan değişiklik; teslim: bilinmiyor; verilen teslimler: —; etkilenen gereksinimler: MOD-SCH-009, MOD-SCH-022, MOD-SCH-025, MOD-SCH-001, MOD-SCH-003.
+- UNLINKED_CHANGE: C353 — C353 (haberlesme_mimari/02_RTL_MODULES/scheduler.md › Mode geçişleri, FREE turları ve kontrol fazları): karar kaydına bağlanamayan değişiklik; teslim: bilinmiyor; verilen teslimler: —; etkilenen gereksinimler: MOD-SCH-020, MOD-SCH-021, MOD-SCH-014, SYS-TMI-004.
+- UNLINKED_CHANGE: C362 — C362 (haberlesme_mimari/02_RTL_MODULES/scheduler.md › Zamanlama ve fiziksel kısıtlar): karar kaydına bağlanamayan değişiklik; teslim: bilinmiyor; verilen teslimler: —; etkilenen gereksinimler: MOD-SCH-025, MOD-SCH-001, MOD-SCH-009, SYS-TMI-003.
+- UNLINKED_CHANGE: C363 — C363 (haberlesme_mimari/02_RTL_MODULES/scheduler.md › Doğrulama): karar kaydına bağlanamayan değişiklik; teslim: bilinmiyor; verilen teslimler: —; etkilenen gereksinimler: MOD-SCH-009, MOD-SCH-013, MOD-SCH-014, MOD-SCH-021, MOD-SCH-023, MOD-SCH-025, MOD-SCH-034, MOD-SCH-005, MOD-SCH-008, MOD-SCH-011, MOD-SCH-017, MOD-SCH-019, MOD-SCH-020, MOD-SCH-022, MOD-SCH-026, SYS-PRT-008, SYS-PRT-014, SYS-TMI-003, SYS-TMI-004, SYS-TMI-006, MOD-SCH-035, SYS-TMI-019.
+- DRIFT_NOT_ASSESSED: SUB-INT-059 — C140 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-SYS-032 — C141 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-INT-007 — C141 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-INT-008 — C141 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-INT-011 — C141 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-INT-026 — C141 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-INT-033 — C141 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-INT-036 — C141 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-INT-037 — C141 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-INT-038 — C141 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-INT-041 — C141 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-INT-043 — C141 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SYS-INT-003 — C141 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-INT-052 — C141 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-INT-058 — C141 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-INT-059 — C141 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-PKG-004 — C174 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-PKG-012 — C174 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-PKG-013 — C174 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-PKG-014 — C174 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-PKG-015 — C174 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-PKG-020 — C177 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-PKG-022 — C177 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-PKG-023 — C177 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-PKG-025 — C177 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-PKG-026 — C177 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-PKG-028 — C177 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-PKG-029 — C177 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-PKG-030 — C178 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-PKG-031 — C178 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-PKG-032 — C178 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-PKG-033 — C178 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-PKG-035 — C178 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-PKG-036 — C178 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: SUB-PKG-037 — C178 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: MOD-SCH-009 — C347 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: MOD-SCH-022 — C347 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: MOD-SCH-025 — C347 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: MOD-SCH-020 — C353 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: MOD-SCH-021 — C353 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: MOD-SCH-025 — C362 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: MOD-SCH-009 — C363 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: MOD-SCH-013 — C363 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: MOD-SCH-014 — C363 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: MOD-SCH-021 — C363 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: MOD-SCH-023 — C363 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: MOD-SCH-025 — C363 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- DRIFT_NOT_ASSESSED: MOD-SCH-034 — C363 değişikliği için anlam eşdeğerliği değerlendirmesi yok; etkilenen gereksinimlere dokunulmadı.
+- CONTRACT_VIOLATION: C141 — MEANING_EQUIVALENCE yanıtındaki kayıt sözleşmeye uymadığı için kullanılmadı: rederived: missing field requirement_id
+- CONTRACT_VIOLATION: C347 — MEANING_EQUIVALENCE yanıtındaki kayıt sözleşmeye uymadığı için kullanılmadı: rederived: missing field requirement_id
+- MEANING_REVIEW_FINDING: C141 — C141: bağımsız inceleme bulgusu giderilmedi; değişiklik eşdeğer veya karar kaydına bağlı sayılmadı (MEANING_CHANGED: SUB-INT-059 R1, seçili Scheduler profilinde iki yeterlilik şartından biri ihlal edildiğinde COMM_SCHEDULER_CONFIG_PKG elaboration'ının `severity failure` ile durmasını gerektirir. Yeni doğrulama ölçütü fonksiyon profilinde aynı ihlal için `severity warning` bekleyerek durma zorunluluğuna istisna getirir.).
+- MEANING_REVIEW_FINDING: C347 — C347: bağımsız inceleme bulgusu giderilmedi; değişiklik eşdeğer veya karar kaydına bağlı sayılmadı (MEANING_CHANGED: SUB-INT-059 R1, iki yeterlilik şartından herhangi biri ihlal edildiğinde COMM_SCHEDULER_CONFIG_PKG elaboration'ının `severity failure` ile durmasını zorunlu kılar. Yeni yapılandırma kuralı ihlalin sonucunu `COMM_SCHEDULER_CONFIG_PKG.C_PRODUCTION_TIMING_PROFILE` seçimine bağlayarak bu yükümlülüğün kapsamını değiştirir.).
+- REDERIVATION_NOT_ACCEPTED: SUB-INT-059 — SUB-INT-059 için C140 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: SUB-INT-059 — SUB-INT-059 için C140 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: SUB-INT-059 — SUB-INT-059 için C140 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: SUB-PKG-012 — SUB-PKG-012 için C174 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: SUB-PKG-012 — SUB-PKG-012 için C174 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: SUB-PKG-012 — SUB-PKG-012 için C174 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: SUB-PKG-012 — SUB-PKG-012 için C174 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: SUB-PKG-012 — SUB-PKG-012 için C174 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: SUB-PKG-012 — SUB-PKG-012 için C174 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: SUB-PKG-012 — SUB-PKG-012 için C174 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: SUB-PKG-012 — SUB-PKG-012 için C174 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: SUB-PKG-012 — SUB-PKG-012 için C174 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: SUB-PKG-012 — SUB-PKG-012 için C174 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: SUB-PKG-013 — SUB-PKG-013 için C174 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: SUB-PKG-013 — SUB-PKG-013 için C174 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: SUB-PKG-014 — SUB-PKG-014 için C174 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: SUB-PKG-014 — SUB-PKG-014 için C174 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: SUB-PKG-036 — SUB-PKG-036 için C178 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: SUB-PKG-036 — SUB-PKG-036 için C178 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: MOD-SCH-020 — MOD-SCH-020 için C353 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: MOD-SCH-020 — MOD-SCH-020 için C353 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: MOD-SCH-020 — MOD-SCH-020 için C353 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: MOD-SCH-025 — MOD-SCH-025 için C362 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: MOD-SCH-025 — MOD-SCH-025 için C362 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- REDERIVATION_NOT_ACCEPTED: MOD-SCH-025 — MOD-SCH-025 için C362 değişikliğinden yeniden türetilen ifade kabul süzgecinden geçmedi; kayıt değişmedi.
+- CANDIDATE_BASIS_LOST: SYS-SYS-006 — SYS-SYS-006 adayının alıntısı yeni mimari fotoğrafında bulunamadı; aday reddedildi (13.7, 7.6). (NO_QUOTE, VALUE_NOT_IN_QUOTES)
+- CANDIDATE_BASIS_LOST: SUB-SYS-022 — SUB-SYS-022 adayının alıntısı yeni mimari fotoğrafında bulunamadı; aday reddedildi (13.7, 7.6). (NO_QUOTE)
+- CANDIDATE_BASIS_LOST: SUB-GEN-002 — SUB-GEN-002 adayının alıntısı yeni mimari fotoğrafında bulunamadı; aday reddedildi (13.7, 7.6). (VALUE_NOT_IN_QUOTES)
+- CANDIDATE_BASIS_LOST: SUB-GEN-006 — SUB-GEN-006 adayının alıntısı yeni mimari fotoğrafında bulunamadı; aday reddedildi (13.7, 7.6). (NO_QUOTE, VALUE_NOT_IN_QUOTES)
+- CANDIDATE_BASIS_LOST: SUB-GEN-033 — SUB-GEN-033 adayının alıntısı yeni mimari fotoğrafında bulunamadı; aday reddedildi (13.7, 7.6). (NO_QUOTE, VALUE_NOT_IN_QUOTES)
+- CANDIDATE_BASIS_LOST: SUB-PKG-034 — SUB-PKG-034 adayının alıntısı yeni mimari fotoğrafında bulunamadı; aday reddedildi (13.7, 7.6). (NO_QUOTE, VALUE_NOT_IN_QUOTES)
+- CANDIDATE_BASIS_LOST: SYS-RMI-005 — SYS-RMI-005 adayının alıntısı yeni mimari fotoğrafında bulunamadı; aday reddedildi (13.7, 7.6). (VALUE_NOT_IN_QUOTES, UNIT_NOT_IN_QUOTES)
+- CANDIDATE_BASIS_LOST: SYS-INT-009 — SYS-INT-009 adayının alıntısı yeni mimari fotoğrafında bulunamadı; aday reddedildi (13.7, 7.6). (VALUE_NOT_IN_QUOTES)
+- CANDIDATE_BASIS_LOST: SYS-SYS-007 — SYS-SYS-007 adayının alıntısı yeni mimari fotoğrafında bulunamadı; aday reddedildi (13.7, 7.6). (VALUE_NOT_IN_QUOTES)
+- CANDIDATE_BASIS_LOST: SUB-GEN-081 — SUB-GEN-081 adayının alıntısı yeni mimari fotoğrafında bulunamadı; aday reddedildi (13.7, 7.6). (VALUE_NOT_IN_QUOTES)
+- CANDIDATE_BASIS_LOST: MOD-REG-026 — MOD-REG-026 adayının alıntısı yeni mimari fotoğrafında bulunamadı; aday reddedildi (13.7, 7.6). (VALUE_NOT_IN_QUOTES)
+- CANDIDATE_BASIS_LOST: MOD-SCH-038 — MOD-SCH-038 adayının alıntısı yeni mimari fotoğrafında bulunamadı; aday reddedildi (13.7, 7.6). (VALUE_NOT_IN_QUOTES)
+- CANDIDATE_BASIS_LOST: MOD-SCH-039 — MOD-SCH-039 adayının alıntısı yeni mimari fotoğrafında bulunamadı; aday reddedildi (13.7, 7.6). (NO_QUOTE, VALUE_NOT_IN_QUOTES)
+- CANDIDATE_REVIEW_FINDING: SUB-SYS-001 — SUB-SYS-001 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SUB-SYS-021 — SUB-SYS-021 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SUB-SYS-024 — SUB-SYS-024 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-PKG-001 — MOD-PKG-001 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SUB-GEN-030 — SUB-GEN-030 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SUB-GEN-037 — SUB-GEN-037 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SUB-GEN-038 — SUB-GEN-038 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-ENG-026 — MOD-ENG-026 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SUB-INT-018 — SUB-INT-018 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SUB-INT-019 — SUB-INT-019 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SUB-INT-020 — SUB-INT-020 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SUB-INT-022 — SUB-INT-022 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SUB-PKG-027 — SUB-PKG-027 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-REG-012 — MOD-REG-012 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-REG-023 — MOD-REG-023 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SYS-RXP-001 — SYS-RXP-001 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-SCH-007 — MOD-SCH-007 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-SCH-012 — MOD-SCH-012 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-SCH-015 — MOD-SCH-015 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-SCH-018 — MOD-SCH-018 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-SCH-027 — MOD-SCH-027 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-TLM-009 — MOD-TLM-009 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SYS-PRT-017 — SYS-PRT-017 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SYS-TMI-017 — SYS-TMI-017 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SUB-INT-053 — SUB-INT-053 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-SCH-030 — MOD-SCH-030 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-SCH-031 — MOD-SCH-031 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SUB-INT-060 — SUB-INT-060 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-ALG-010 — MOD-ALG-010 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-ALG-011 — MOD-ALG-011 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-ALG-012 — MOD-ALG-012 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-ALG-013 — MOD-ALG-013 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-ENG-032 — MOD-ENG-032 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-ENG-034 — MOD-ENG-034 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-ENG-036 — MOD-ENG-036 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-ENG-039 — MOD-ENG-039 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SUB-INT-063 — SUB-INT-063 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SUB-INT-067 — SUB-INT-067 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SUB-INT-068 — SUB-INT-068 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SUB-INT-069 — SUB-INT-069 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-REG-025 — MOD-REG-025 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-RXP-013 — MOD-RXP-013 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-SCH-037 — MOD-SCH-037 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-TLM-017 — MOD-TLM-017 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-TLM-020 — MOD-TLM-020 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SUB-INT-072 — SUB-INT-072 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SUB-INT-073 — SUB-INT-073 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SUB-INT-074 — SUB-INT-074 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: SUB-INT-075 — SUB-INT-075 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-SCH-041 — MOD-SCH-041 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-SCH-042 — MOD-SCH-042 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- CANDIDATE_REVIEW_FINDING: MOD-SCH-043 — MOD-SCH-043 adayının dayanağı değişti; yeniden yapılan bağımsız incelemede bulgu kaldığı için aday DRAFT oldu ve düzeltilmeden kabul edilemez.
+- DUPLICATE_OF_EXISTING: G2-P12 — Öneri mevcut SUB-GEN-010 gereksiniminin ifadesiyle aynı; yeni aday üretilmedi.
+- DUPLICATE_OF_EXISTING: G7-P14 — Öneri mevcut SUB-PKG-024 gereksiniminin ifadesiyle aynı; yeni aday üretilmedi.
+- DUPLICATE_OF_EXISTING: G7-P16 — Öneri mevcut SUB-PKG-025 gereksiniminin ifadesiyle aynı; yeni aday üretilmedi.
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Çalışma zamanı sınırlarının hedef bağlantının garantili gecikmelerinden türetilmesi hiçbir öneride belirtilmemiş. Dayanak: "| Çalışma zamanı sınırları | Hedef bağlantının garantili gecikmelerinden türetilir |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Production profil kapısının değerlendirdiği iki somut yeterlilik şartı hiçbir öneride belirtilmemiş. Seçili 512 byte profilde `fixed(8)` yürütme bütçesinden byte maliyeti çıkarıldığında kalan 98464 clock sınırını aşmamalı. Tam boy telemetry için yürütme, TX, host rezervleri ve guard dahil toplam da başlangıç deadline'ı çıkarıldığında window'da kalan 700000 clock sınırını aşmamalı. Dayanak: "Production profil kapısı: `COMM_SCHEDULER_CONFIG_PKG` elaboration'ı seçili production profilinde iki şartı birlikte değerlendirir:
+
+1. (a) `fixed(8)=C_J_TLM+ACCESS_COST(8) <= execution_budget−byte_cost×structural_max`. Seçili 512 byte'lık profilde sağ taraf `100000−3×512=98464` clock'tur.
+2. (b) `L="
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Production profil kapısındaki denetimler sırasında bütçe, payload veya LIMIT değerlerinin iki profilde de sessizce küçültülmemesi güvencesi eksik. G2-P8 yalnız ölçülen Engine sınırlarına göre yapılan değişiklikleri kapsıyor. Dayanak: "Her iki şartta eşitlik kabul edilir. Sabit byte çarpımı ve guard dahil toplamlar güvenli genişlikte hesaplanır. Çıkarmalardan önce `execution_budget >= byte_cost×structural_max` ve `window_cycles >= start_deadline` doğrulanır. Önkoşullardan biri sağlanmazsa elaboration iki zamanlama profilinde de `s"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Generated package'ların tüketici entity'ye veya scheduler config'ine geri bağımlı olmaması hiçbir öneride belirtilmemiş. Dayanak: "Generated package'lar tüketici entity'ye veya scheduler config'ine geri bağımlı olmaz. Cycle hesabı ve admission hesabı (Scheduler'ın bir işi Engine'e teklif etmeden önceki kabul denetimi) generator'a verilmez."
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Her production kodunun tek bir printable ASCII karakteri olması ve kendi kümesi içinde benzersiz olması, varsayılan katalog değerlerinden bağımsız girdi kurallarıdır. Hiçbir öneri bu kuralları açıkça belirtmiyor. Dayanak: "Production kodları açıkça verilen USER CONFIG girdileridir ve otomatik atanmaz. Her kod tek bir printable ASCII karakteridir ve kendi kümesi içinde benzersizdir."
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Alias boyutunun `word_count×8` ile türetilmesi ve bütün alias'ların 64-bit word count, size bytes, fiziksel yerleşim ve telemetry source base değerlerinin generator modelinden yayımlanması tam olarak kapsanmıyor. Fiziksel yerleşim ve telemetry source base değerlerinin girdi olmaması da eksik. Dayanak: "Word count değerleri varsayılan USER CONFIG ALIASES profilinin açıkça yazılan girdileridir ve düzenlenebilir. Kaynak: UK-11 — RAM region ve alias boyutları (varsayılan profil); karar veren: kullanıcı; tarih: 2026-09-25; kaynak dosya `memcfg(1).py`. Size bytes `word_count×8` türetilmiş değeridir. Bu "
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): GET_RAM veya GET_REG için PTF TAKE öncesinde MESSAGE_ERROR_P geldiğinde native veya child istek ve native yükümlülük oluşmaması, kopyalanmış baş için tam bir PTF_META_FIRE olması, eski başın yeniden seçilmemesi ve sonraki başın cleanup sırasında tüketilmemesi hiçbir öneride belirtilmemiş. Kabul edilmiş mantıksal OPEN'ın ARMED beklenmeden gerçek ABORT handshake'i ve ABORTED_P ile kapanması da eksik. Dayanak: "| İş ve hata matrisi | GET_RAM ve GET_REG ayrı koşumlarda sınanır. Her işte PTF TAKE fazından önce mesaj yazıcısında MESSAGE_ERROR_P oluşturulur. ARMED'ın gelmediği, fiziksel bank oluşmadan geçersiz OPEN yolu ile desteklenen başlık veya storage hata yolu ayrı kapsanır. [GET hata kapanışı](#iptal-ve-"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): PTF okuyucusunda önceden var olan sonraki başın kesintisiz sunulması ve tek commit edilmiş baş tüketilirken aynı kenarda yapılan commit'in geçersiz bir boşluk çevrimi oluşturması hiçbir öneride belirtilmemiş. Dayanak: "| Kopyası alınmış kuyruk başı ve sonraki kuyruk başı | Kopyası alınmış kuyruk başı için tam bir `PTF_META_FIRE` gerçekleştiği ve eski kuyruk başının yeniden seçilmediği doğrulanır. [PTF okuyucu (okuma tarafı)](packet_transaction_fifo.md#okuyucu) ve [registered metadata verme modeli](packet_transacti"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): TAKE öncesi mesaj yazıcısı hatasında bekleyen OPEN teklifinin kararlılığı hiçbir öneride açıkça belirtilmemiştir. Kabul edilmemiş OPEN için kapanış kuralına yapılan gönderme, teklifin beklerken kararlı kalacağı güvencesini ifade etmiyor. Dayanak: "| Mesaj yazıcısı yükümlülüğü | OPEN teklifinin kararlılığı ve kabul durumu denetlenir. Kabul edilmiş mantıksal OPEN, ARMED beklenmeden gerçek `ABORT` handshake'i ve ABORTED_P ile kapanmalıdır. ARMED beklenmeden kapanış yalnız bu hata yoluna aittir; host defensive yerel ret yolu ayrı matriste sınanır"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Engine sınırında her JOB, META ve native kabulünün tam bir kez gerçekleşmesi güvencesi genel olarak hiçbir öneride belirtilmemiştir. Diğer öneriler tek kabulü belirli hata ve iptal yollarında kapsıyor. Dayanak: "| JOB, META ve native kabulü | Her kabul tam bir kez gerçekleşir. |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Normal REG snapshot yenilemesinde seçili context ile DATA_VALID, DATA ve LAST değerlerinin stall boyunca kararlı kalması ve READY açıldığında her byte'ın kaynak ile mesaj yazıcısında aynı kenarda tam bir kez kabul edilmesi güvencesi eksiktir. Dayanak: "| Normal REG snapshot yenilemesi ve stall | [REG_MAP'in sonraki snapshot bankı yenilemesi ve stall kontrolü](reg_map.md#doğrulama), GET_REG (`HOST`) ve REG telemetry (`INTERNAL_TELEMETRY`) yollarında uygulanır. Seçili context ile byte teklifinin `DATA_VALID`, `DATA` ve `LAST` değerleri stall boyunca"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): REG RD_ERROR_P açık bir PAYLOAD teklifiyle çakıştığında teklif ve seçili context'in faz geçişi boyunca kararlı kalması, erken native atma yapılmaması ve son kabulün ACCESS_DONE üretmemesi güvenceleri eksiktir. JOB_CANCEL için belirtilen teklif kararlılığı, native hata yolunu kapsamıyor. Dayanak: "| İş, byte ve READY matrisi | GET_REG ve REG kaynaklı telemetry için son olmayan byte, access'in son byte'ı ve mesajın son byte'ı ayrı sınanır; GET_REG'de çakışan iki son-byte sınırı birlikte kaydedilir. PAYLOAD_VALID=1 ve PAYLOAD_READY=0 iken RD_ERROR_P verilir ve READY birkaç clock düşük tutulur. "
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): WINDOWED→FREE geçişinin aktif window sonunda veya window başlamamışsa prepared borcun gerçek RELEASED_P ile kapanmasından sonraki güvenli noktada yapılması ve MODE değişikliğinin kabul edilmiş job'u kesmemesi güvenceleri eksiktir. Dayanak: "| WINDOWED→FREE | Aktif window sonunda yapılır. Window başlamamışsa prepared borç kapatılarak güvenli noktada geçilebilir. Güvenli nokta, prepared borcun gerçek `RELEASED_P` ile kapanmasından sonra ve ilk PREPARE veya `o_JOB_VALID` teklifinden öncedir; bu nokta [`o_MODE_COMMIT_ALLOWED` izin tablosun"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): FREE turunda descriptor apply → SET_RAM → GET_REG → GET_RAM → MODE poll sırasının sınırlı sınıf kotasıyla izlenmesi ve yeni telemetry başlatılmaması güvenceleri eksiktir. Dayanak: "| FREE turu | Sınırlı sınıf kotasıyla descriptor apply → SET_RAM → GET_REG → GET_RAM → MODE poll sırasını izler. Sınıf kotası yalnız sınırlıdır; değeri gerçeklemeye bırakılmıştır. |
+| FREE'de telemetry | Yeni telemetry başlatılmaz. Eski prepared context, [genel CANCEL sahiplik sözleşmesine](telemetr"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): FREE'deki eski prepared context için CANCEL'ın tamamlanmış SUMMARY kabulünden sonra ve JOB_FIRE öncesinde verilmesi ve gerçek RELEASED_P'nin beklenmesi güvencesi eksiktir. PREPARE_ERROR istisnasında SUMMARY ve CANCEL olmadan gerçek RELEASED_P beklenmesi de hiçbir öneride belirtilmemiştir. Dayanak: "| FREE'de telemetry | Yeni telemetry başlatılmaz. Eski prepared context, [genel CANCEL sahiplik sözleşmesine](telemetry_module.md#yapılandırma-ve-entity-arayüzü) göre tamamlanmış SUMMARY kabulünden sonra ve JOB_FIRE öncesinde üretilen CANCEL ve gerçek `RELEASED_P` ile kapatılır. FREE geçişi PREP evr"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Seçilebilir çevrimlerle değerlendirilen watchdog eşiğinde tek timeout üretilmesi güvencesi eksiktir. Öneriler watchdog ayarının değerini ve aktarımını kapsıyor. Dayanak: "| Production RX watchdog | [COMM_CONFIG_PKG production tanımında](ortak_rtl_package_sozlesmesi.md#comm_pkg-ve-comm_config_pkg-adapterları) seçilen `C_RX_INTERBYTE_TIMEOUT_CYCLES` değerinin RX_PARSER `G_INTERBYTE_TIMEOUT_CYCLES` actual değerine eşit olduğu doğrulanır. Büyütme gerekmeyen başlangıç pro"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Fonksiyon profilinde kapının her şartın hesaplanan toplamını kendi sınırıyla birlikte raporlaması ve iki profilde de bütçenin, payload'ın veya LIMIT'in sessizce küçültülmemesi güvenceleri eksiktir. Dayanak: "Her iki şartta eşitlik kabul edilir. Sabit byte çarpımı ve guard dahil toplamlar güvenli genişlikte hesaplanır. Çıkarmalardan önce `execution_budget >= byte_cost×structural_max` ve `window_cycles >= start_deadline` doğrulanır. Önkoşullardan biri sağlanmazsa elaboration iki zamanlama profilinde de `s"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): WINDOWED GET_REG'in mevcut Scheduler sırası ve admission koşulları altında desteklenmesi güvencesi eksiktir. Öneri GET_REG'in host servis hedefinin kapsamına etkisini belirtmekle sınırlı kalıyor. Dayanak: "Host servis hedefi izinli trafiğe, paketin ve kuyruk başı kaydının zamanında hazır olmasına, kuyruk başı boyutuna, `ram_safe` aralığına ve sonlu peer koşullarına bağlıdır. Hedef yalnız sayılan bir SET_REG, bir 8-byte SET_RAM ve bir 8-byte GET_RAM işini kapsar; aynı WINDOWED window'undaki GET_REG hos"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Mesaj yazıcısının gerçek cleanup'ından sonra tek ABORTED gözlenmesi güvencesi eksiktir. Diğer öneriler gerçek ABORTED veya ABORTED_P'nin sırasını ve önkoşullarını kapsıyor. Dayanak: "| Ledger | Bağımsız terminallerin ve commit edilmemiş rezervasyonun muhasebesi denetlenir. [Scheduler due/cleanup matrisi](scheduler.md#doğrulama), mesaj yazıcısının son olmayan holding'i ve FINAL_HOLD kontrolleri ile gerçek cleanup sonrasında tek `ABORTED` kontrolüyle birlikte uygulanır. Committed "
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): SUMMARY teklifinin backpressure boyunca kararlı kalması güvencesi eksiktir. Tamamlanmış SUMMARY değerleriyle admission hesabı ve iptal sırasında SUMMARY_READY'nin 1 olması ayrı davranışlardır. Dayanak: "| Telemetry | [Telemetry hazırlık, yürütme ve serbest bırakma](#telemetry-hazırlık-yürütme-ve-serbest-bırakma) koşulları denetlenir. [Scheduler due/cleanup matrisinde](scheduler.md#doğrulama) tek ve çoklu due yüklemeleri, borç sürerken yeni S ve PREPARE açılmaması, son gerekli gözlemle due aynı kena"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Prepared ret kapanışından sonraki yeni fırsatın sonraki due'da açılması ve bitmiş window için iş kabulü garantisi bulunmaması eksiktir. Dayanak: "| WINDOWED telemetry host rezervi | [Scheduler due/cleanup matrisine](scheduler.md#doğrulama) göre cleanup sonrasında yalnız mevcut window'un kalan süresi kullanılır. Süresi dolan ya da sonraki due tarafından geride bırakılan, hâlâ açık her S'siz fırsat diagnostic'siz tek bir skip üretir; birikme ol"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Aynı kenardaki LAST/DROP, DONE/yeni byte, terminal/deadline ve commit/istek olay çiftlerinin ilgili child sıralama kurallarına uyması güvencesi eksiktir. Dayanak: "| Aynı kenardaki olaylar | LAST/DROP, DONE/yeni byte, terminal/deadline ve commit/istek sıraları child kurallarına uyar. |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Diagnostic alias'larının değer, register veya adres eklememesi ve slot ya da adres literal'ini tekrarlamaması güvencesi eksiktir. Dayanak: "- Diagnostic alias'ları değer, register veya adres eklemez ve slot ya da adres literal'ini tekrarlamaz. Generator çıktısına yeni ad dayatılmaz."
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): BRAM controller isteğinde READ ve WRITE seçiminin mevcut port bit ve tip sözleşmesini koruması ve Engine'in doğrudan native okuma ve yazma isteklerinin yalnız RAM ile REG hedeflerine gitmesi güvenceleri eksiktir. Dayanak: "- BRAM controller isteğindeki `READ` ve `WRITE` seçimi mevcut port bit ve tip sözleşmesini korur.
+- Engine'in doğrudan okuma ve yazma isteği verdiği native hedefler yalnız RAM ve REG'dir; dinamik backend-ID sistemi yoktur."
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Diagnostic slot tablosundaki her C_DIAG_IDX_* adının REG_MAP_PKG üzerinden ilgili REG_ADDRESS_MAP_PKG üyesinin tek generated slot indeks sembolüne bağlanması belirtilmemiş. Öneri yalnız ad çözümleme hatasının sonucunu düzenliyor. Dayanak: "|C_DIAG_IDX_*|REG_MAP_PKG|REG_MAP_PKG, [diagnostic slot tablosundaki](communication.md#slot-eşlemesi-ve-canonical-indeksler) her adı bir adapter alias'ı ile ilgili REG_ADDRESS_MAP_PKG registry üyesinin tek generated slot indeks sembolüne bağlar. Kuralın sahibi [generator REG_ADDRESS_MAP_PKG](../01_G"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Diagnostic vektörünün 26 slot içermesi, reserved slot 7 girişinin 0 olması ve generated C_DIAG_SLOT_COUNT ile uzunluk uyuşmazlığının REG_MAP_PKG elaboration aşamasında severity failure üretmesi belirtilmemiş. Dayanak: "|t_diag_event_vector / C_DIAG_SLOT_COUNT|REG_MAP_PKG|Boyu 26'dır; slot 7 reserved'dir ve girişi 0'dır. Bu sabit bir RTL kataloğudur. Generated C_DIAG_SLOT_COUNT ile uzunluk eşitliğini REG_MAP_PKG içindeki package düzeyi elaboration assertion'ı `severity failure` ile zorlar; communication'da ayrı den"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Sayaç ve üye adlarının generated registry'den gelmesi ile MODE varsayılanının, sürümün ve descriptor reset değerlerinin generated reset modeline bağlanması belirtilmemiş. Dayanak: "|Sayaç ve üye adları|REG_MAP_PKG|Generated registry'den gelir.|
+|MODE varsayılanı, sürüm, descriptor reset değerleri|REG_MAP_PKG|Generated reset modeline bağlanır; literal tekrarlanmaz.|"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Ortak tip ve sabitlerin tabloda belirtilen package'a ait tek tanımı, C_TELEMETRY_DESCRIPTOR_COUNT alias'ı, descriptor indeksi ve enabled_count aralıkları, descriptor alanları, reserved depolama okumasının 0 dönmesi ve t_reg_read_context değerleri belirtilmemiş. Dayanak: "Her satırın tek sahibi Sahibi sütunundaki package'tır; diğer package o tipi veya sabiti yeniden tanımlamaz.
+
+|Tip, alan veya sabit|Sahibi|Sözleşme|
+|---|---|---|
+|C_TELEMETRY_DESCRIPTOR_COUNT|REG_MAP_PKG|Generated REG_ADDRESS_MAP_PKG'deki descriptor sayısının alias'ıdır.|
+|Descriptor indeksi, enable"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Ortak package arayüzündeki t_engine_job_type değer kümesi, t_tx_payload_length tipinin unsigned(15 downto 0) olması ve C_TX_MESSAGE_HEADER_BYTES sabitinin COMM_ENGINE_PKG'de tek tanımlı olup COMM_CONFIG_PKG'de yalnız selected-name alias olarak görünmesi belirtilmemiş. Dayanak: "|t_engine_job_type|COMM_ENGINE_PKG|(JOB_SET_RAM, JOB_GET_RAM, JOB_GET_REG, JOB_TELEMETRY); wire literal'i değil, iç enum arayüzüdür.|
+|t_tx_payload_length|COMM_ENGINE_PKG|unsigned(15 downto 0).|
+|C_TX_MESSAGE_HEADER_BYTES|COMM_ENGINE_PKG|Sabit TX mesaj header biçimi gereği 5 byte'tır. Tek tanımı COM"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): COMM_SCHEDULER_PKG arayüzünün yalnız Scheduler'a özgü tipleri ve saf yardımcı fonksiyonları içermesi belirtilmemiş. Dayanak: "- COMM_SCHEDULER_PKG yalnız Scheduler'a özgü tipleri ve saf yardımcı fonksiyonları (genişletilmiş ve denetimli aritmetik, ACCESS_COST ve LIMIT tablo üreticileri) içerir."
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Seçilmiş periyot, bütçe, deadline ve garantili işlem boylarının ölçülen sınırlara göre sessizce değiştirilmemesi belirtilmemiş. Dayanak: "- Seçilmiş periyot, bütçe, deadline ve boy gereksinimleri [Scheduler production profilinde](scheduler.md#yapılandırma-ve-entity-arayüzü) taşınır; ölçülen sınırlara göre sessizce değiştirilmez."
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Scheduler'ın bir işi Engine'e teklif etmeden önce o andaki koşullarla admission denetimi yapması genel iş teklifleri için belirtilmemiş. Teklif öncesi admission yalnız telemetry işi için açıkça yazılmış. Dayanak: "- [Scheduler admission rezervleri](scheduler.md#dinamik-admission) bu profil bağıyla türetilir. Admission, Scheduler'ın bir işi Engine'e teklif etmeden önce o anki koşullarla yaptığı kabul denetimidir."
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): SET_REG işleminin Engine işi kapsamı dışında kalması açıkça belirtilmemiş. Doğrudan REG_MAP yolundaki süre sınırı tek başına Engine iş arayüzünün kapsamını tanımlamıyor. Dayanak: "|SET_REG yerel servis sınırı|Production'daki garantili SET_REG işlemi için [doğrudan REG_MAP yolunda](reg_map.md#set-alımı-ve-candidate-uygulama) metadata ve payload alımının başlangıcından normal doğrulama ve uygulamanın tamamlanmasına kadar RTL'den ölçülen sonlu sınırdır. R_exec üzerinden [product"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): WINDOWED modunda GET_REG işleminin mevcut sıra ve admission koşullarıyla desteklenmesi belirtilmemiş. Üç garantili host işlemine ilişkin koşullu hedef, aynı window içindeki GET_REG'i kapsamıyor. Dayanak: "WINDOWED [sınıf kotası](#telemetry-periyodu-due-window-ve-epoch-sayaçları), bir SET_REG, bir 8-byte SET_RAM ve bir 8-byte GET_RAM hedefini tek başına garanti etmez. Bu hedef şunlara bağlıdır: sayısal profil, izinli trafik, paketin ve kuyruk başının zamanında hazır olması, kuyruk başındaki işin boyu,"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): READY veya ilk güvenilir ACTIVE geciktiğinde RAM admission güvenlik koşullarının sürmesi ve bütün desteklenen profillerde REG_MAP'in generated WINDOWED başlangıcının geçerli olması belirtilmemiş. Dayanak: "| Reset ve telemetry periyodunun başlangıcı | [Profildeki](#yapılandırma-ve-entity-arayüzü) ilk normal yükselen kenar R alınır. İlk due R+1000000'da, sonrakiler 1000000 clock arayla oluşmalı; daha erken due oluşmamalıdır. READY ve ilk güvenilir ACTIVE ayrı ayrı geciktirilir: telemetry periyodunun re"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Admission kararında kullanılan güncel kalan sürenin, ilk PREPARE taramasında ve COST_CALC sırasında geçen süreyi içermesi belirtilmemiş. Dayanak: "| Geçen süre ve aritmetik | İlk PREPARE taraması ve COST_CALC süresi güncel ADMIT countdown'undan düşmelidir. Profil maksimumlarında guard dahil ara toplamlar taşmamalıdır. |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Son gerekli gerçek cleanup gözleminin E kenarında yeni S veya PREPARE oluşmaması ve seçimin en erken E+1'de yalnız son due'nun açık fırsatı ile o kenardaki OUTPUT_VALID üzerinden değerlendirilmesi belirtilmemiş. Dayanak: "| Due/cleanup matrisi: son gözlem sınırı | Uygun due D ve son gerekli gerçek Scheduler gözlemi E için E<D, E=D ve E>D ayrı sınanır. E kenarında yeni S veya PREPARE oluşmamalıdır. E+1'den itibaren yalnız son due'nun açık fırsatı, o kenardaki OUTPUT_VALID ve mevcut seçim koşullarıyla değerlendirilmeli"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Son borç ham PSB serbest bırakmasıyla R kenarında kapanırsa Scheduler'ın bunu R+1'de gözlemesi ve yeni seçimin en erken R+2'de yapılması belirtilmemiş. Kalıcı karşı uç stall'ında sahte terminal veya ek cleanup timeout'u oluşmaması da kapsanmıyor. Dayanak: "| Due/cleanup matrisi: registered serbest bırakma ve regresyonlar | [Registered PSB serbest bırakma gözlemcisi](communication.md#registered-psb-serbest-bırakma-gözlemcisi) için ham serbest bırakma R kenarında ve son borçsa Scheduler gözlemi R+1'de, en erken yeni S seçimi R+2'de olmalıdır. Borçsuz uy"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Due'dan ölçülen yaşın S öncesi beklemeyi içermesi ve sonraki OUTPUT_VALID olaylarının aynı seçilmiş fırsatın kalan RAM süresini yenilememesi belirtilmemiş. Dayanak: "| S öncesi bekleme ve sonraki output | Due'dan ölçülen selected_age S öncesi beklemeyi içermelidir. S'de yakalanan selected_ram_valid ve selected_ram_remaining doğrulanır; sonraki output seçilmiş RAM countdown'unu yenilememelidir. |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Kabul edilmiş telemetry işinde descriptor inhibit'in gerçek JOB terminali ve RELEASED ayrı ayrı gözlenene kadar sürmesi belirtilmemiş. İki olayın sırası değişebiliyor ve ikinci gözlemden sonraki ilk uygun apply adımında yayının izin, settle ve yerel güvenlik koşullarıyla değerlendirilmesi gerekiyor. Dayanak: "| Descriptor apply | [İzin ve settle kuralları](#descriptor-ve-mode-commit-izinleri), inhibit sırasında ilerleme ve erteleme, descriptor tablosunun dondurulması ve [iki terminal kuralı](#tx-ledger-ve-terminal-gözlemleri) doğrulanır. JOB terminali önce, RELEASED önce ve aynı kenar sıraları JOB_DONE v"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Q yetersizliğinin tek başına S seçimini ve buna bağlı PREPARE akışını engellememesi belirtilmemiş. Q eşitsizliğinin denetlendiği aşama dinamik admission'dır. Dayanak: "| Seçim ve Q yeterliliği | Q yetersizliği tek başına S seçimini engellememeli; Q eşitsizliği [dinamik admission'da](#dinamik-admission) denetlenmelidir. [Q ve J başlangıçları](#q-j-ve-w) ile [W referansı](#uart-w-bütçesi) korunmalıdır. S sonrası legal ve boş olmayan context'te `selected_ram_remainin"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): İkinci rezerv eşiği geçildiğinde birinci eşiğin de geçilmesi ve aynı profil ile countdown altında rezervlerin anlık host trafiği, READY, pending ve kuyruk başı durumundan bağımsız kalması belirtilmemiş. Dayanak: "| Negatif olmayan bound tutarlılığı | İkinci eşik geçerken birincinin kalamayacağı doğrulanır. |
+| Anlık host durumu | Aynı profil ve countdown ile trafik var veya yok, READY düşük veya yüksek, pending ve kuyruk başı boş veya dolu varyasyonlarında rezerv değişmemelidir. |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Uygun due sonrasında uygulanan sınıf kotasının yalnız JOB_FIRE gerçekleştiğinde tüketilmesi belirtilmemiş. Dayanak: "| Due/cleanup matrisi: yollar ve yüklemeler | Prepared CANCEL, PREPARE_ERROR ve kabul edilmiş telemetry işinin cleanup'ı için bir ve birden çok uygun due boyunca bekleyiş ayrı sınanır. Hazırlık, RELEASED bekleyişi ve JOB_WAIT sırasında her uygun due'daki window, yaş ve kota yüklemeleri [sayaç kurall"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): REG native hatasında commit edilmemiş TX rezervasyonunun gerçek Engine cleanup sonrasındaki JOB_ERROR'a kadar açık tutulması belirtilmemiş. Ayrıca önceki sebep yokken deadline aşılmadan gelen hatanın tek SOURCE_ERROR üretmesi, geçerli terminalin tam deadline kenarında öncelikli olması ve daha önce kaydedilen TIMEOUT'un cleanup sırasında SOURCE_ERROR olarak yeniden sayılmaması kapsanmıyor. Dayanak: "| REG native hata, deadline ve ledger | [Engine REG RD_ERROR_P-stall matrisi](comm_transaction_engine.md#doğrulama) GET_REG ve REG telemetry için uygulanır. Native hata ledger rezervasyonunu kapatmamalıdır. Korunan teklif ve `GENERIC_TX_MESSAGE_WRITER`'ın gerçek cleanup'ı bitmeden JOB_ERROR oluşmama"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Kabul edilmiş telemetry işinde, geçerli JOB terminali olmadan execution deadline aşıldığında tek TIMEOUT ve tek JOB_CANCEL üretilmesi belirtilmemiş. Bu davranış START_FIRE veya SESSION_FIRE henüz oluşmadığında ve aktif READ sırasında PAYLOAD stall olduğunda da geçerli. Dayanak: "| Execution deadline'ında START/SESSION başlangıç iptali | [Engine START/SESSION başlangıç iptal matrisi](comm_transaction_engine.md#doğrulama), JOB_FIRE referanslı J deadline'ında START_FIRE veya SESSION_FIRE henüz oluşmamış izlerle uygulanır. Geçerli JOB terminali yoksa tek TIMEOUT ve tek JOB_CANC"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): i_TX_WIRE_BYTE_DONE_P pulse'larının yalnız gözlem için kullanılması ve TX rezervasyon kapanışını, J ile J+W deadline'larını, statik W bütçesini veya admission kararını değiştirmemesi belirtilmemiş. Dayanak: "| TX byte gözlemi | Ana FSM'in herhangi bir state'inde gelen `i_TX_WIRE_BYTE_DONE_P` pulse'ları yalnız gözlem ve doğrulama için kaydedilmelidir. [TX ledger](#tx-ledger-ve-terminal-gözlemleri) kapanışı, JOB_FIRE referanslı J ve J+W deadline'ları, statik W bütçesi ve admission kararı bu pulse'larla de"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Jobsız prepared CANCEL yolunda JOB terminali beklenmemesi belirtilmemiş. Kabul edilmiş ve commit edilmiş mesajlarda ise bank serbest bırakmasının ve gerçek fiziksel paket terminalinin ayrı ayrı gözlenmesi gerekiyor. JOB ve RELEASED gözlemleri tek başına bu kapanışları karşılamıyor. Dayanak: "| Due/cleanup matrisi: gerçek kapanış uçları | JOB terminali önce, RELEASED önce ve ikisi aynı kenarda sıraları DONE ve ERROR ile sınanır. Jobsız prepared yollarda JOB terminali beklenmemelidir. Commit edilmemiş ERROR yolunda okuyucu ve wire terminali beklenmemelidir. [GENERIC_TX_MESSAGE_WRITER kabu"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Kabul edilmiş bir telemetry işinde RELEASED erken geldiğinde execution deadline takibinin gerçek JOB terminaline kadar sürmesi belirtilmemiş. Dayanak: "| RELEASED önce, execution deadline'a kadar JOB terminali yok | Erken RELEASED execution deadline takibini kapatmamalıdır. [TIMEOUT ve JOB_CANCEL kuralı](#telemetry-diagnosticleri-ve-deadlinelar), tek sebep sayımı ve gerçek cleanup bekleyişi doğrulanır. |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Profil değişiminde eski commit edilmiş paketlere ilişkin dış bariyerin FREE MODE readback ve sıralı TX cevapları üzerinden sınanması belirtilmemiş. MODE=FREE cevabı bütün RELEASED gözlemlerinin tamamlandığını garanti etmiyor ve port flush tek başına bariyeri sağlamıyor. Dayanak: "Host profil değiştirirken FREE MODE readback'ini ve sıralı TX cevaplarını kullanır. FREE sıralı cevap kontrolü, [eski commit edilmiş paketlere ilişkin dış bariyeri](../03_PROTOCOL_ICD/telemetry_interface_spec.md#profil-değiştirme-prosedürü) sınar; JOB/RELEASED sıra matrisi ise bağımsız kapanış gözle"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Hazırlanmış veya kabul edilmiş işin sahipliğinin kontrol fazı değiştiğinde korunması belirtilmemiş. Öneri yalnız kabul edilmiş işin mode değişikliğiyle kesilmesini kapsıyor. Dayanak: "Kontrol fazlarının adları uyarlanabilir. Prepared veya kabul edilmiş sahiplik faz değişiminde korunur."
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Yeni due ve window olayları sırasında devam eden tekliflerin, terminal gözlemlerinin, deadline'ların ve ilk diagnostic sebebinin korunması belirtilmemiş. Dayanak: "| Due/cleanup matrisi: yollar ve yüklemeler | Prepared CANCEL, PREPARE_ERROR ve kabul edilmiş telemetry işinin cleanup'ı için bir ve birden çok uygun due boyunca bekleyiş ayrı sınanır. Hazırlık, RELEASED bekleyişi ve JOB_WAIT sırasında her uygun due'daki window, yaş ve kota yüklemeleri [sayaç kurall"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): S seçilmeden kapanan WINDOWED fırsatından doğrudan descriptor apply adımına ve mevcut host sınıf sırasına ilerlenmesi belirtilmemiş. Önerideki sıra yalnız FREE turuna uygulanıyor. Dayanak: "| Mode ve fırsat | `MODE_OPEN/SETTLE`, `WAIT_DUE/OUTPUT`. İzinli FREE→WINDOWED gözleminden sonra `WAIT_DUE/OUTPUT` yalnız sonraki uygun due'yu kullanır. `MODE_OPEN/SETTLE` telemetry periyodunu başlatmaz ve fazını yeniden ayarlamaz. S'siz WINDOWED kapanışında doğrudan `APPLY` adımına ve host sınıf sı"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Engine TAKE öncesindeki GET yazıcı hatasında gerçek JOB_ERROR'un commit edilmemiş rezervasyonu kapatması, commit edilmiş paket veya okuyucu terminali beklenmemesi ve sonraki seçimde eski kuyruk başının yeniden yürütülmemesi belirtilmemiş. Dayanak: "| Admission ve sıra regresyonları | RAM-safe ve Q, seçilmiş fırsat, start_deadline, TX ledger ve gerçek terminaller, WINDOWED GET_REG'in mevcut sırası ve admission'ı, FREE ve LIMIT(K) ayrımı doğrulanır. [Engine TAKE öncesi GET yazıcı hatası senaryosunda](comm_transaction_engine.md#doğrulama) metadat"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Borçsuz uygun due ile aynı kenarda gelen OUTPUT_VALID için genel seçim kuralı belirtilmemiş. Geçersiz faz, ACTIVE veya guard sınırı nedeniyle ram_safe sağlanmazsa S seçilemez. Öneri yalnız FREE→WINDOWED sonrasındaki ilk fırsatı kapsıyor. Dayanak: "| Uygun due ve OUTPUT_VALID aynı kenarda | Borçsuz [uygun due](#telemetry-periyodu-due-window-ve-epoch-sayaçları) için [seçim koşulu](#telemetry-fırsatı-seçimi-s) sağlanınca S seçilmelidir. Geçersiz faz, ACTIVE veya guard sınırı nedeniyle ram_safe sağlamayan output S seçmemelidir. FREE→WINDOWED gözl"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Açık bir fırsat S seçilmeden yaş veya window sınırına ulaşırsa kapanışın aynı kenardaki output'a öncelik vermesi ve tek, diagnostic'siz skip üretmesi belirtilmemiş. Bu skip yeni PREPARE, CANCEL, JOB veya terminal bekleyişi başlatamaz ve erken descriptor yayın izni veremez. Dayanak: "| S'siz kapanışın iki tetikleyicisi | [Sayaç türetiminde](#telemetry-periyodu-due-window-ve-epoch-sayaçları) faz 0..999999 aralığındadır. `win_open=1` iken `remaining_window = 1000000 − faz >= 1` olmalıdır. `remaining_window=0` yalnız `win_open=0` iken oluşmalı; bu durumda `selected_age>=start_deadl"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Yeni bir due önceki açık S'siz fırsatı geride bıraktığında önceki fırsatın yalnız bir kez skip sayılması ve yalnız son window'un kullanılması belirtilmemiş. Skip sırasında eski context borçları ile aynı kenardaki gerçek terminallerin ve ilgisiz diagnostic olaylarının korunması da kapsanmıyor. Dayanak: "| Due/cleanup matrisi: çoklu due ve diagnostic ayrımı | Yalnız son window kullanılmalı; eski due'lar veya biriken output'lar yürütülmemelidir. Süresi dolan veya sonraki due'nun geride bıraktığı her açık S'siz fırsat tek skip üretmeli, kapanmış fırsat yeniden sayılmamalıdır. Dört Scheduler diagnostic"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): JOB_FIRE'a göre hesaplanan J deadline'ında JOB terminali görülmemişse tek JOB_CANCEL/TIMEOUT oluşması beklenir. Öneriler bu tetikleme koşulunu ve tek olay garantisini birlikte belirtmiyor. Dayanak: "[Execution taramasının slotları tüketmesi](#hatalar) kontrolü assertion'ı ve yasaklanan çıktıları doğrular; önceden sunulmuş veya kabul edilmiş descriptor REQ ve RSP borçlarının tamamlanıp sonuçlarının atıldığı da denetlenir. Gerçek SESSION terminalini bekleme koşulu [Scheduler'ın execution deadline"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): 100 MHz production profilinde ilk telemetry due, resetten sonraki ilk normal yükselen clock kenarından 1000000 clock sonra gelir. Sonraki due'lar kesintisiz olarak 1000000 clock arayla gelir. Dayanak: "| Telemetry periyodu | 100 MHz production profilinde 1000000 clock (10 ms); [başlangıç ve periyot kuralına](../02_RTL_MODULES/scheduler.md) göre ilk due (periyodun ilk vuruşu) resetten sonraki ilk normal yükselen clock kenarından 1000000 clock sonra gelir; periyotlar kesintisiz sürer. WINDOWED'da wi"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Her WINDOWED telemetry kabulünde yürütme sınırı ile TX dahil toplam süre sınırı birlikte sağlanır. Öneri rezerv bileşenlerini koruyor ancak kabulün bu iki ayrı sınıra bağlı olduğunu belirtmiyor. Dayanak: "| Host rezervi | Scheduler, her WINDOWED telemetry admission'ında [iki eşitsizlikle](../02_RTL_MODULES/scheduler.md#dinamik-admission) şu rezervleri birlikte korur: production için bir adet 64 byte'lık normal SET_REG, garantili RAM boyunda (varsayılan 8 byte) bir SET_RAM ve bir GET_RAM için konserva"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Gerçek zaman garantisi için Engine, TX, guard ve gözlem sınırlarını kapsayan sayısal timing closure profili ile TX ilerleme koşulları da doğrulanır. No-burst kurallarına uyulması tek başına RX FIFO taşmazlığı veya işlem kabul sınırları garantisi vermez. Dayanak: "Nominal süreler koşulsuz bir host yanıt SLA'sı değildir. Periyot, bütçe, deadline ve garantili SET_REG boyutu [Scheduler production profilinde](../02_RTL_MODULES/scheduler.md) seçilmiştir. İki production yeterlilik şartını [Scheduler kabul kapısı](../02_RTL_MODULES/scheduler.md) denetler; şartlar ür"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Süresi dolan veya sonraki due tarafından geride bırakılan S'siz fırsatlar diagnostic üretmeden atlanır ve birikmez. Sonraki fırsat yeni due'da o anki admission ve apply koşullarıyla değerlendirilir. Dayanak: "| WINDOWED (MODE=0, reset varsayılanı) | FREE'den dönüşte fırsat, [izinli MODE gözleminden sonraki ilk due](../02_RTL_MODULES/scheduler.md) ile açılır. Gözlemle aynı kenardaki veya daha önceki due kullanılmaz ve telemetry periyodunun fazı sıfırlanmaz. [Seçim ve yaş kuralına](../02_RTL_MODULES/schedu"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Admission koşulunu sağlamayan kuyruk başı korunur ve Scheduler sonraki sınıfa geçer. Dayanak: "Admission koşulunu sağlamayan kuyruk başı pop edilmez; Scheduler sonraki sınıfa geçer."
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Generator, role=PROTOCOL_VERSION cell'ine verilen ve genişliğe sığan sayısal reseti exit 2 ile reddeder. Diğer cell'lerin reseti USER CONFIG'deki sayısal girdiden gelir. MODE ve DESCRIPTOR için desteklenen normal ve DEMO profillerinde yalnız sayısal 0 kabul edilir. Dayanak: "| Native register (REG kaynağının kendi düzeyindeki) adres, shape, effect, reset ve field bilgisi | USER CONFIG register tanımı | REG pkg, JSON, ICD. `role=PROTOCOL_VERSION` cell'inin USER CONFIG reseti yalnız PROTOCOL_VERSION özel metni olabilir; bu cell'in reset değeri [tek metadata protocol_versi"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Tek protocol_version metadata girdisi sürüm word'üyle birlikte JSON ve ICD çıktılarının da kaynağıdır. Dayanak: "| Gerçek protocol_version | [Tek metadata girişi](../01_GENERATOR/communication_artifact_generator.md#system_config-servis-tavanları-ve-sürüm). UK-02 kayıt değerlerinin kökeni ve onay kaydı [Metadata kaynak kaydında](#metadata) belirtilir. | Sürüm word'ü, JSON, ICD |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Seri bağlantı referans sabitleri ve ICD'deki UART profili tek PROTOCOL_SPEC kaynağına dayanır. Aynı kaynak, paket ve CRC sözleşmelerindeki CMD, yön, başlık, CRC ve byte sırasını COMM_ADDRESS_CONFIG pkg, JSON ve ICD çıktılarına taşır. Dayanak: "| CMD, yön, başlık, CRC, byte sırası | [Paket](../03_PROTOCOL_ICD/packet_and_command_spec.md) ve [CRC](../03_PROTOCOL_ICD/crc_and_examples_spec.md) sözleşmeleri; programda tek PROTOCOL_SPEC | COMM_ADDRESS_CONFIG pkg, JSON, ICD |
+| UART link profili: baud, data bit, parity, stop | Seri bağlantı sözle"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): RAM region ve alias bilgileri USER CONFIG RAM tanımından RAM/MEM pkg, JSON ve ICD'ye aktarılır. Native register adres, shape, effect, reset ve field bilgileri USER CONFIG register tanımından REG pkg, JSON ve ICD'ye aktarılır. Dayanak: "| Region/alias adı, ASCII kodu, word_count | USER CONFIG RAM tanımı | RAM/MEM pkg, JSON, ICD |
+| Native register (REG kaynağının kendi düzeyindeki) adres, shape, effect, reset ve field bilgisi | USER CONFIG register tanımı | REG pkg, JSON, ICD. `role=PROTOCOL_VERSION` cell'inin USER CONFIG reseti ya"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Host servis tavanları tek SERVICE_LIMITS girdisinden COMM_ADDRESS_CONFIG pkg, JSON ve ICD'ye aktarılır. Telemetry REG base ve register space ise SYSTEM_CONFIG'den COMM_ADDRESS_CONFIG pkg ve source adreslerine aktarılır. Dayanak: "| Host servis tavanları | Tek yapısal SERVICE_LIMITS girişi | COMM_ADDRESS_CONFIG pkg, JSON, ICD |
+| Telemetry REG base, register space | SYSTEM_CONFIG | COMM_ADDRESS_CONFIG pkg, source adresleri |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Son kullanıcı ICD'sinin Word ve Excel çıktıları ilgili şablon sözleşmelerine uyar. Çıktılarda tekrarlanan değerler tek kaynağa dayanır ve aynı değer kullanıcıdan ikinci kez istenmez. Dayanak: "| Word ve Excel yayın biçimi | [Word](../03_PROTOCOL_ICD/templates/word_icd_template_spec.md) ve [Excel](../03_PROTOCOL_ICD/templates/excel_icd_template_spec.md) şablon sözleşmeleri | Son kullanıcı ICD'si |
+
+Bir değerin generated çıktılarda tekrar görünmesi ikinci kaynak değildir. Emitter'ların adre"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): ICD'ye yalnız doğrulanmış dış zamanlama sınırları girer. Dayanak: "| Q/J/W, guard (admission eşitsizliklerine eklenen negatif olmayan clock pay sınırları), observation, normal SET_REG süresi ve Engine/Scheduler timing watchdog sınırları | Elle yazılan Engine/Scheduler timing profili; normal SET_REG sınırı doğrudan REG_MAP yolundan ölçülür. | İlgili RTL config packa"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Generated package'lar tüketici entity'ye veya scheduler config'ine bağımlı olmadan kullanılabilir. Cycle ve admission hesabı generator'ın sorumluluğuna verilmez. Dayanak: "Generated package'lar tüketici entity'ye veya scheduler config'ine geri bağımlı olmaz. Cycle hesabı ve admission hesabı (Scheduler'ın bir işi Engine'e teklif etmeden önceki kabul denetimi) generator'a verilmez."
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): config_hash, mutlak ortam path'i ve değişken saat kapsam dışında tutularak normalize edilmiş effective config ile sabit protokol tanımından SHA-256 ile türetilir. Generator sürümü çıktı başlıklarına yazılır. Word kapak tarihi üretim anından alınır ve metadata, config_hash ve JSON dışında tutulur. Dayanak: "| config_hash | Normalize edilmiş effective config ile sabit protokol tanımının SHA-256 kimliğidir. Ortamın mutlak path'i ve değişken saat hash'e girmez. |
+| Generator sürümü | Çıktı başlıklarına ayrıca yazılır. |
+| Word kapak tarihi | Üretim anından alınır; metadata'ya, config_hash'e veya JSON'a gi"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): V1'de harita, ICD ve bitstream aynı sürümle kontrollü dağıtım üzerinden eşleştirilir. Varsayılan USER CONFIG METADATA girdileri açıkça yazılır ve düzenlenebilir. Generator eksik METADATA girdisi için varsayılan üretmez. Dayanak: "V1'de harita, ICD ve bitstream eşleştirmesi kontrollü sürüm dağıtımıyla sağlanır. Dosyalarda aynı hash'in bulunması, yüklü bitstream'in o sürüm olduğunu tek başına kanıtlamaz.
+
+Kaynak kaydı: `URUN_KARARLARI.md` içindeki “UK-02 — Protokol sürümü ve yayın kimliği” kaydı 2026-11-01 tarihlidir. Karar ve"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Tek byte'lık okuma ve yazma doğru adres ve veriyle bir DONE üretir. Tek byte'lık okumada ilk byte LAST ile sunulur. Dayanak: "| Tek byte'lık okuma ve yazma | Doğru adres ve veri; okumada ilk byte LAST'lıdır; bir DONE |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Çok byte'lı kesintisiz yazmada her byte kabulüyle RAM yazması aynı clock kenarında gerçekleşir. Dayanak: "| Çok byte'lı kesintisiz yazma | Her kabulde aynı kenarda RAM yazması |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Okuma sırasında yazma VALID'i veya yazma sırasında okuma READY'si yanlış kanaldan bir aktarım oluşturmaz. Dayanak: "| Okuma sırasında yazma VALID'i veya yazma sırasında okuma READY'si | Yanlış kanaldan aktarım yok |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): ADDR=0xFFFF ve LENGTH=1 durumunda ve fiziksel kapasitenin tam sonunda biten aralıklarda son byte'tan sonra adres wrap'iyle erişim oluşmaz. Controller, üst protokolün alignment kısıtını uygulamadan byte hizalı adresleri ve tek sayılı uzunlukları destekler. Dayanak: "| `ADDR=0xFFFF, LENGTH=1` ve fiziksel kapasitenin tam sonunda biten aralık | Son byte'tan sonra adres wrap'iyle erişim yok |
+| Unit düzeyinde byte hizalı adresler ve tek sayılı uzunluklar | Üst protokolün alignment kısıtı controller'a uygulanmaz |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Yazma VALID'i yüksekken resetin örneklendiği kenarda RAM yazması gerçekleşmez ve önceki yazmalar korunur. Dayanak: "| Yazma VALID'i yüksekken resetin örneklenmesi | O kenarda RAM yazması yok; önceki yazmalar korunur |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): JOB, META ve native kabulünün her biri, iptal ve okuma hatası senaryoları dışında da tam bir kez gerçekleşir. Dayanak: "| JOB, META ve native kabulü | Her kabul tam bir kez gerçekleşir. |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Normal GET_REG ve REG telemetry okumalarında snapshot yenilense bile stall'daki teklif kararlı kalır, her byte iki uçta aynı kenarda bir kez kabul edilir ve yanıtın tamamı ilk seçilen transaction snapshot'ına ait kalır. İş normal başarı terminaliyle kapanır ve sonraki native istek güncel snapshot'ı görür. Dayanak: "| Normal REG snapshot yenilemesi ve stall | [REG_MAP'in sonraki snapshot bankı yenilemesi ve stall kontrolü](reg_map.md#doğrulama), GET_REG (`HOST`) ve REG telemetry (`INTERNAL_TELEMETRY`) yollarında uygulanır. Seçili context ile byte teklifinin `DATA_VALID`, `DATA` ve `LAST` değerleri stall boyunca"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Host native okuma hatasında gerçek JOB_ERROR ile tek INTERNAL_FAULT ve tek slot24 kaydı oluşur. Telemetry'de SOURCE_ERROR ile önceden kaydedilmiş TIMEOUT için tek sebep politikası korunur. Dayanak: "| Diagnostic ve Scheduler | [Diagnostic sahipliğine](#diagnostic-sahipliği) göre host hatasında gerçek JOB_ERROR ile tek INTERNAL_FAULT ve tek slot24 kaydı doğrulanır; REG_MAP veya mesaj yazıcısı ikinci kayıt üretmemelidir. Telemetry'de [Scheduler kabul matrisindeki](scheduler.md#doğrulama) SOURCE_E"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): JOB_TERMINAL çevriminde veya sonraki idle'da yarışı kaybeden JOB_CANCEL yeni işe taşınmaz, yeni SOURCE_ERROR veya INTERNAL_FAULT oluşturmaz ve kaydedilmiş TIMEOUT'u silmez. Dayanak: "| Terminal çevriminde ve sonrasında gelen JOB_CANCEL | JOB_TERMINAL çevriminde ve sonraki idle'da, kaybedilmiş yarışta gelen cancel yeni iş bağlamına taşınmaz; yeni SOURCE_ERROR veya INTERNAL_FAULT oluşmaz; kaydedilmiş TIMEOUT silinmez. |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): GET_RAM ve GET_REG için TAKE öncesi MESSAGE_ERROR_P yolunda kabul edilmiş OPEN, ARMED beklenmeden gerçek ABORT ve ABORTED_P ile kapanır. Yakalanmış kuyruk başı tam bir kez bırakılır, sonraki baş korunur ve native istek, commit veya wire paketi oluşmaz. Gerçek cleanup tamamlanmadan JOB_ERROR veya yeni iş kabulü oluşmaz. İlerleyen izde JOB_ERROR ile aynı kenarda hata başına tek o_INTERNAL_FAULT_P verilir. Dayanak: "| İş ve hata matrisi | GET_RAM ve GET_REG ayrı koşumlarda sınanır. Her işte PTF TAKE fazından önce mesaj yazıcısında MESSAGE_ERROR_P oluşturulur. ARMED'ın gelmediği, fiziksel bank oluşmadan geçersiz OPEN yolu ile desteklenen başlık veya storage hata yolu ayrı kapsanır. [GET hata kapanışı](#iptal-ve-"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): WINDOWED→FREE geçişi aktif window sonunda yapılır ve kabul edilmiş işi kesmez. Window henüz başlamamışsa geçiş, varsa prepared borcun gerçek RELEASED_P ile kapanmasından sonra ve ilk PREPARE veya o_JOB_VALID teklifinden önce yapılabilir. Dayanak: "| WINDOWED→FREE | Aktif window sonunda yapılır. Window başlamamışsa prepared borç kapatılarak güvenli noktada geçilebilir. Güvenli nokta, prepared borcun gerçek `RELEASED_P` ile kapanmasından sonra ve ilk PREPARE veya `o_JOB_VALID` teklifinden öncedir; bu nokta [`o_MODE_COMMIT_ALLOWED` izin tablosun"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): FREE modunda yeni telemetry başlatılmaz ve host sınıfları sınırlı turlarda belirtilen sırayla değerlendirilir. Eski prepared context, tamamlanmış SUMMARY kabulünden sonra ve JOB_FIRE öncesinde CANCEL ile kapatılır ve gerçek RELEASED_P beklenir. PREPARE_ERROR durumunda SUMMARY ve CANCEL olmadan gerçek RELEASED_P beklenir. Dayanak: "| FREE turu | Sınırlı sınıf kotasıyla descriptor apply → SET_RAM → GET_REG → GET_RAM → MODE poll sırasını izler. Sınıf kotası yalnız sınırlıdır; değeri gerçeklemeye bırakılmıştır. |
+| FREE'de telemetry | Yeni telemetry başlatılmaz. Eski prepared context, [genel CANCEL sahiplik sözleşmesine](telemetr"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Board ve bridge entegrasyonunda aynı paketteki ardışık UART start bitleri arasındaki en büyük süre ölçülür ve 100 MHz referansta 10 ms'den küçük olması aranır. Bu koşul sağlanmazsa C_RX_INTERBYTE_TIMEOUT_CYCLES ölçüme göre artırılır. Ölçüm, değerlendirme ve kullanılan değer entegrasyon raporuna yazılır. Dayanak: "| Timeout | [COMM_CONFIG_PKG production tanımında](ortak_rtl_package_sozlesmesi.md#comm_pkg-ve-comm_config_pkg-adapterları) 1000000 seçilebilir clock'tur; 100 MHz'de nominal 10 ms'dir. Bu değer RX Parser watchdog'udur; duvar saati süresi veya host yanıt SLA'sı değildir. Board ve bridge entegrasyonun"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): S seçildikten sonra iki admission eşiği, o fırsatın tamamlanmış SUMMARY K/L değerleriyle sınanır. Eşitlik kabul edilir ve eşik bir clock ile kaçırıldığında kabul gerçekleşmez. Geçerli ve boş olmayan bir eşik reddi tek MISSED üretir ve gerçek CANCEL ile RELEASED üzerinden kapanır. Dayanak: "| WINDOWED telemetry host rezervi | [Scheduler due/cleanup matrisine](scheduler.md#doğrulama) göre cleanup sonrasında yalnız mevcut window'un kalan süresi kullanılır. Süresi dolan ya da sonraki due tarafından geride bırakılan, hâlâ açık her S'siz fırsat diagnostic'siz tek bir skip üretir; birikme ol"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): RAM sınırında gerçek okuma gecikmesi ve lane eşlemesi sözleşmeye uyar. Q, son RAM okumasının dönüşünü de kapsar. Dayanak: "| RAM zamanlaması | EN ve WE'nin sahibi controller'dır. Gerçek okuma gecikmesi ve lane eşlemesi sözleşmeye uyar. Son okuma dönüşü Q kapsamındadır. |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Koşullu host servis hedefi izinli trafiğe, paketin ve kuyruk başının zamanında hazır olmasına, kuyruk başı boyutuna, ram_safe aralığına ve sonlu peer servisine bağlıdır. Hedef bir SET_REG, bir 8-byte SET_RAM ve bir 8-byte GET_RAM ile sınırlıdır. GET_REG bulunan window'da bu hedef garanti edilmez. Dayanak: "Host servis hedefi izinli trafiğe, paketin ve kuyruk başı kaydının zamanında hazır olmasına, kuyruk başı boyutuna, `ram_safe` aralığına ve sonlu peer koşullarına bağlıdır. Hedef yalnız sayılan bir SET_REG, bir 8-byte SET_RAM ve bir 8-byte GET_RAM işini kapsar; aynı WINDOWED window'undaki GET_REG hos"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Reset bekleyen SET-stream invariant fault'u, normal SET_REG servis süresine sonlu bir kapanış olarak dahil edilmez. Dayanak: "Host servis hedefi izinli trafiğe, paketin ve kuyruk başı kaydının zamanında hazır olmasına, kuyruk başı boyutuna, `ram_safe` aralığına ve sonlu peer koşullarına bağlıdır. Hedef yalnız sayılan bir SET_REG, bir 8-byte SET_RAM ve bir 8-byte GET_RAM işini kapsar; aynı WINDOWED window'undaki GET_REG hos"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Ortak reset sahte terminal veya diagnostic üretmeden sahipliği temizler. Desteklenen profillerde MODE=WINDOWED olur, descriptor shadow ve LIVE kopyaları sıfırlanır ve RAM içeriği korunur. Dayanak: "| Reset | Bütün eş modüllerin sahiplik durumu birlikte temizlenir. Bütün desteklenen profillerde doğrulanmış generated reset modelinden MODE=WINDOWED ve descriptor shadow/LIVE kopyalarının bütün bitleri 0 olmalıdır; [REG_MAP reset kabulü](reg_map.md#doğrulama) uygulanır. Sahte terminal veya diagnost"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Reset öncesinden kalan host veya bridge verisi dışlanana kadar yeni GET, pending ve yanıt eşleştirmesi açılmaz. Sınırdan sonra aynı tuple yeniden kullanıldığında eski veri başarı sayılmaz ve yeni yanıt normal protokol doğrulamasından geçer. Dayanak: "| Reset sonrası dış host/bridge alım sınırı | GET_RAM ve GET_REG ayrı sınanır. Sınanan durum şudur: host/bridge yolunda reset öncesinden kalan aynı tuple'lı, tam ve CRC-geçerli yanıt, kısmi byte veya frame, decoder aday başlığı (candidate) ve eşleştirme durumu bulunur; gecikmeli gelen eski veri de k"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Startup sırasında READY veya ACTIVE gecikmesi ilk due referansını kaydırmaz. Host descriptor yazması yokken sıfır tablodan gelen ilk uygun K=L=0 hazırlığı, diagnostic veya Engine JOB/START oluşturmadan gerçek CANCEL ve tek RELEASED ile kapanır. Dayanak: "| Startup | Reset ve ACTIVE önkoşulu sağlanır; güvenilir faz yokken yeni RAM işi kabul edilmez. [Scheduler reset/FREE/geçiş matrisi](scheduler.md#doğrulama) uçtan uca uygulanır. Aynı reset ve MODE geçişi stimulus'unda REG_MAP `o_WINDOWED_MODE` çıkışının Scheduler kolunda ve Dispatcher üzerinden Guar"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): RX paketi CRC kabulünden önce final commit oluşturmaz ve hatalı paket sonraki paketin düşmesine yol açmaz. Dayanak: "| RX CRC | Final commit CRC kabulünden önce oluşmaz. Hatalı mevcut paket sonraki paketi düşürmez. |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Bir SET işleminin payload'ı başka bir kuyruk başının verisiyle karışmaz. Dayanak: "| PTF tüketimi | META_READY yalnız Engine'den gelir. JOB_FIRE ile META_FIRE ayrı olaylardır. SET payload'ı başka bir kuyruk başının verisiyle karışmaz. [Engine TAKE öncesinde GET için mesaj yazıcısı hatası](comm_transaction_engine.md#doğrulama) olduğunda GET_RAM ve GET_REG'in yakalanmış kuyruk başı "
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Route veya SET_REG metadata kabulü tamamlanmadan gelen erken LAST tek MALFORMED üretir. Kısa paket yeni istek başlatmaz, daha önce oluşan yükümlülükler korunur ve sıradaki geçerli paket normal biçimde kabul edilir. Dayanak: "| Dispatcher route öncesi ve metadata öncesi erken LAST | RX PSB'ye önce kısa bir paket, ardından geçerli bir paket olmak üzere iki committed paket konur. Her geçerli TYPE için normalize offset0/1/2'de ve SET_REG için metadata3/4/5/6'da kabul edilmiş LAST, [Dispatcher kabul koşullarıyla](rx_transact"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Host GET_REG native hatasında gerçek JOB_ERROR ile tek INTERNAL_FAULT ve tek slot24 sayımı oluşması, REG_MAP ve mesaj yazıcısının aynı nedeni yeniden saymaması ve Engine TAKE öncesi GET yazıcı hatasında metadata ile yazıcı borçları kapandıktan sonraki JOB_ERROR kenarında aynı tekil sayımın yapılması hiçbir öneride belirtilmiyor. Dayanak: "| Diagnostic | 26 slot eşlemesi, yerel olay geri besleme yasağı ve tek sahip koşulları denetlenir. [Engine REG native hata matrisinde](comm_transaction_engine.md#doğrulama) host GET_REG için gerçek JOB_ERROR ile tek INTERNAL_FAULT ve tek slot24 sayımı doğrulanır; REG_MAP ve mesaj yazıcısı aynı sebeb"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): 26 diagnostic slotunun eşlemesi, yerel diagnostic olaylarının geri beslenmemesi ve her olayın tek sahibi olması hiçbir öneride belirtilmiyor. Dayanak: "| Diagnostic | 26 slot eşlemesi, yerel olay geri besleme yasağı ve tek sahip koşulları denetlenir. [Engine REG native hata matrisinde](comm_transaction_engine.md#doğrulama) host GET_REG için gerçek JOB_ERROR ile tek INTERNAL_FAULT ve tek slot24 sayımı doğrulanır; REG_MAP ve mesaj yazıcısı aynı sebeb"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Erken JOB_CANCEL sırasında gerçek START ve SESSION teklifleri ile kabullerinin korunması, başlangıç cleanup’ı tamamlanana kadar JOB_ERROR verilmemesi, kabul edilmiş iş için prepared CANCEL açılmaması ve sunulmamış Writer veya native işinin başlatılmaması hiçbir öneride belirtilmiyor. Dayanak: "| START/SESSION başlangıcında erken JOB_CANCEL | [Engine başlangıç iptal matrisi](comm_transaction_engine.md#doğrulama), [Telemetry bileşim kontrolü](telemetry_module.md#doğrulama) ve [Scheduler başlangıç deadline matrisi](scheduler.md#doğrulama) uçtan uca uygulanır. Gerçek START ve SESSION teklifle"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Başlangıç iptalinde JOB_FIRE referanslı tek TIMEOUT ve tek JOB_CANCEL üretilmesi ve mevcut olmayan borç veya OPEN için ABORT beklenmemesi hiçbir öneride belirtilmiyor. Dayanak: "| START/SESSION başlangıcında erken JOB_CANCEL | [Engine başlangıç iptal matrisi](comm_transaction_engine.md#doğrulama), [Telemetry bileşim kontrolü](telemetry_module.md#doğrulama) ve [Scheduler başlangıç deadline matrisi](scheduler.md#doğrulama) uçtan uca uygulanır. Gerçek START ve SESSION teklifle"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): JOB terminali ile RELEASED bağımsız gözlenmeli ve ikisi de tamamlanana kadar descriptor inhibit sürmelidir. İkinci gözlemden sonraki ilk uygun apply adımında atomik yayın mevcut izin, settle ve REG_MAP güvenlik koşullarına bağlıdır. Bu kurallar hiçbir öneride belirtilmiyor. Dayanak: "| START/SESSION başlangıcında erken JOB_CANCEL | [Engine başlangıç iptal matrisi](comm_transaction_engine.md#doğrulama), [Telemetry bileşim kontrolü](telemetry_module.md#doğrulama) ve [Scheduler başlangıç deadline matrisi](scheduler.md#doğrulama) uçtan uca uygulanır. Gerçek START ve SESSION teklifle"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Committed mesajın gerçek bank serbest bırakması ve fiziksel paket terminali ayrı kapanış borçlarıdır ve her biri son borç olabilir. Ham bank serbest bırakması R kenarında ise Scheduler gözlemi R+1’de gerçekleşir ve bu son borçsa yeni seçim en erken R+2’de yapılabilir. Bu kurallar hiçbir öneride belirtilmiyor. Dayanak: "| Ledger | Bağımsız terminallerin ve commit edilmemiş rezervasyonun muhasebesi denetlenir. [Scheduler due/cleanup matrisi](scheduler.md#doğrulama), mesaj yazıcısının son olmayan holding'i ve FINAL_HOLD kontrolleri ile gerçek cleanup sonrasında tek `ABORTED` kontrolüyle birlikte uygulanır. Committed "
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Engine TAKE öncesi GET yazıcı hatasında yakalanan kuyruk başının tek PTF_META_FIRE ile bırakılması, sonraki kuyruk başının korunması ve native veya child isteği açılmaması hiçbir öneride belirtilmiyor. Dayanak: "| PTF tüketimi | META_READY yalnız Engine'den gelir. JOB_FIRE ile META_FIRE ayrı olaylardır. SET payload'ı başka bir kuyruk başının verisiyle karışmaz. [Engine TAKE öncesinde GET için mesaj yazıcısı hatası](comm_transaction_engine.md#doğrulama) olduğunda GET_RAM ve GET_REG'in yakalanmış kuyruk başı "
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Engine TAKE öncesi GET yazıcı hatasında yakalanan metadata borcu ile gerçek yazıcı cleanup’ı kapanana kadar JOB_ERROR ve yeni iş kabulü engellenir. Gerçek JOB_ERROR rezervasyonu kapatır ve bu yolda committed paket, hat paketi veya okuyucu terminali oluşmaz. Bu hata yoluna özgü kapanış koşulları hiçbir öneride belirtilmiyor. Dayanak: "| Ledger | Bağımsız terminallerin ve commit edilmemiş rezervasyonun muhasebesi denetlenir. [Scheduler due/cleanup matrisi](scheduler.md#doğrulama), mesaj yazıcısının son olmayan holding'i ve FINAL_HOLD kontrolleri ile gerçek cleanup sonrasında tek `ABORTED` kontrolüyle birlikte uygulanır. Committed "
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): RX final commit’in CRC kabulünden önce oluşmaması ve CRC hatalı mevcut paketin sonraki paketi düşürmemesi hiçbir öneride belirtilmiyor. P56’nın sonraki paket güvencesi erken LAST yoluyla sınırlı. Dayanak: "| RX CRC | Final commit CRC kabulünden önce oluşmaz. Hatalı mevcut paket sonraki paketi düşürmez. |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Metadata sonrası SET-stream invariant fault kenarından sonra iki SET READY sinyalinin 0 olması hiçbir öneride belirtilmiyor. Dayanak: "Dispatcher→REG_MAP SET-stream invariant fault'u için dinamik kabul koşulları:
+
+| Durum | Koşul |
+|---|---|
+| READY | Hata kenarından sonra iki SET READY'si 0 olur. |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Production RX watchdog değerinin seçilen COMM_CONFIG_PKG profiliyle eşleşmesi ve büyütülmüş değerin entegrasyon raporuna yansıması hiçbir öneride belirtilmiyor. Fiziksel board/bridge kabulü ayrıca ölçülen host aralığının gap<10 ms koşuluna göre değerlendirilmesini ve gerektiğinde watchdog değerinin artırılmasını gerektiriyor. Dayanak: "| Production RX watchdog | [COMM_CONFIG_PKG production tanımında](ortak_rtl_package_sozlesmesi.md#comm_pkg-ve-comm_config_pkg-adapterları) seçilen `C_RX_INTERBYTE_TIMEOUT_CYCLES` değerinin RX_PARSER `G_INTERBYTE_TIMEOUT_CYCLES` actual değerine eşit olduğu doğrulanır. Büyütme gerekmeyen başlangıç pro"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Aktif telemetry READ iptalinde stall boyunca teklifin ve ilişkili context’in kararlı kalması, erken native ilerleme olmaması, ortak kabulün tek kez gerçekleşmesi ve kalan native byte’ların atılması bu iptal yolu için hiçbir öneride belirtilmiyor. P60’taki tek ortak kabul REG RD_ERROR_P hata yoluyla sınırlı. Dayanak: "| [Scheduler CANCEL ile COMMIT yarışı](#scheduler-cancel-ile-commit-yarışı) | GET_REG ve REG telemetry için [Engine REG RD_ERROR_P-stall matrisi](comm_transaction_engine.md#doğrulama), [REG_MAP native hata ve temizleme kontrolleri](reg_map.md#doğrulama) ve [mesaj yazıcısı birleşim kontrolleri](gener"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Paylaşılan tip ve sabitlerin tek package sahibi olması, descriptor’ın reserved depolamasının 0 okunması ve diagnostic vektöründe reserved slot 7 girişinin 0 olması hiçbir öneride belirtilmiyor. Generated diagnostic slot sayısı ile vektör boyu uyuşmadığında zorunlu olan elaboration hatası da eksik. Dayanak: "Her satırın tek sahibi Sahibi sütunundaki package'tır; diğer package o tipi veya sabiti yeniden tanımlamaz.
+
+|Tip, alan veya sabit|Sahibi|Sözleşme|
+|---|---|---|
+|C_TELEMETRY_DESCRIPTOR_COUNT|REG_MAP_PKG|Generated REG_ADDRESS_MAP_PKG'deki descriptor sayısının alias'ıdır.|
+|Descriptor indeksi, enable"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Üç PTF metadata derinliğinin her birinin en az 1 olması ve bu sürümün production profili için sayısal bir değer seçilmeden açık parametre olarak kalması hiçbir öneride belirtilmiyor. Dayanak: "| `C_SET_RAM_PTF_METADATA_DEPTH`, `C_GET_REG_PTF_METADATA_DEPTH`, `C_GET_RAM_PTF_METADATA_DEPTH` | Production değerleri bu sürümde seçilmez; her biri ≥1 pozitif tamsayı olan, tasarımla belirlenecek açık parametredir. Parametrelerin bu sürümde açık bırakılması bilinçli bir karardır; çözülmemiş tasarı"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Yürütme rezervinin normal SET_REG yerel sınırını, garantili RAM boyundaki SET_RAM ve GET_RAM J sınırlarını ve Scheduler giderlerini kapsaması hiçbir bağlayıcı ifadede belirtilmiyor. TX rezervinin aynı GET_RAM cevabının W hesabına dayanması ve gerçek COMMIT’ten bank serbest bırakmaya kadar geçen süre ile fiziksel paket terminali gözlemini kapsaması da eksik. Dayanak: "|SET_REG yerel servis sınırı|Production'daki garantili SET_REG işlemi için [doğrudan REG_MAP yolunda](reg_map.md#set-alımı-ve-candidate-uygulama) metadata ve payload alımının başlangıcından normal doğrulama ve uygulamanın tamamlanmasına kadar RTL'den ölçülen sonlu sınırdır. R_exec üzerinden [product"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): C_MAX_TX_PAYLOAD_BYTES değerinin GET_RAM, GET_REG ve telemetry maksimumlarının en büyüğü olması ve TX PSB bank derinliğinin en az 5 + C_MAX_TX_PAYLOAD_BYTES olması hiçbir öneride belirtilmiyor. Mesaj yazıcısının tavanı, tek başına bankın bu kapasiteyi sağladığını güvenceye almıyor. Dayanak: "|C_MAX_TX_PAYLOAD_BYTES|max(getram, getreg, telemetry).|
+|C_TX_PSB_BANK_DEPTH_BYTES|Varsayılan ve asgari değeri 5 + C_MAX_TX_PAYLOAD_BYTES'tır. [Kapasite kısıtlarına](communication.md#kapasite-ve-boyutlandırma) tabidir.|
+|C_MAX_MESSAGE_BYTES|`GENERIC_TX_MESSAGE_WRITER` bunu [`safe_add_positive`](gen"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Gerçek servis generic’lerinin generated maksimumlarla eşleşmesi, RX PSB bankının RX_HEADER + max(SET_RAM_MAX, SET_REG_MAX) alt sınırını karşılaması ve en büyük 5+L, 7+L ve 13+L değerlerinin taşmadan temsil edilmesi hiçbir öneride belirtilmiyor. Dayanak: "| Boyutlandırma | En büyük 5+L, 7+L ve 13+L değerleri taşmadan temsil edilir. Gerçek servis generic'leri üretilmiş maksimumlara eşittir. Gerçek `C_TX_PSB_BANK_DEPTH_BYTES` ve `C_RX_PSB_BANK_DEPTH_BYTES` değerleri [Kapasite ve boyutlandırma](#kapasite-ve-boyutlandırma) altındaki alt sınırları sağlar:"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Profil kapısında kullanılan 64 byte’lık SET_REG sınırı için ikinci bir hesap veya sabit kaynağı oluşturulmaması hiçbir öneride belirtilmiyor. Dayanak: "Seçili 512 byte'lık profilde fixed(8) için 98464 clock'luk ve tam boy rezerv toplamı için 700000 clock'luk sınırlar [Scheduler'ın tek production profil kabulü satırında](scheduler.md#zamanlama-ve-fiziksel-kısıtlar) tanımlıdır. İki şarttan biri ihlal edilirse COMM_SCHEDULER_CONFIG_PKG elaboration'ı ü"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): İzinli MODE gözlemiyle aynı kenardaki due ve güvenli OUTPUT_VALID’in fırsat, S, PREPARE veya JOB açmaması, eski due’ların biriktirilmemesi ve sonraki ilk uygun due’nun window ile yaşı birlikte başlatması hiçbir öneride belirtilmiyor. Bu uygun due’da diğer seçim koşulları sağlandığında güvenli output’un seçilmesi de eksik. Dayanak: "| Uygun due ve OUTPUT_VALID aynı kenarda | Borçsuz [uygun due](#telemetry-periyodu-due-window-ve-epoch-sayaçları) için [seçim koşulu](#telemetry-fırsatı-seçimi-s) sağlanınca S seçilmelidir. Geçersiz faz, ACTIVE veya guard sınırı nedeniyle ram_safe sağlamayan output S seçmemelidir. FREE→WINDOWED gözl"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Eski borçlar sürerken yeni S veya PREPARE açılmaması, son gerekli gerçek gözlem E kenarında seçim yapılmaması ve E+1’den itibaren yalnız son açık fırsatın değerlendirilmesi hiçbir öneride belirtilmiyor. Due yüklemeleri sürerken önceki borçların korunması ve kotanın yalnız JOB_FIRE’da tüketilmesi de eksik. Dayanak: "| Due/cleanup matrisi: yollar ve yüklemeler | Prepared CANCEL, PREPARE_ERROR ve kabul edilmiş telemetry işinin cleanup'ı için bir ve birden çok uygun due boyunca bekleyiş ayrı sınanır. Hazırlık, RELEASED bekleyişi ve JOB_WAIT sırasında her uygun due'daki window, yaş ve kota yüklemeleri [sayaç kurall"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Açık S’siz fırsatta ilk başarısız yaş veya window sınırının aynı kenardaki güvenli output’a öncelik alması, tek diagnostic’siz skip üretmesi ve yeni iş veya terminal borcu açmaması hiçbir öneride belirtilmiyor. Yaş eşitliğinde ve window açıkken güvenli output’un seçilmesi de eksik. Dayanak: "| S'siz kapanışın iki tetikleyicisi | [Sayaç türetiminde](#telemetry-periyodu-due-window-ve-epoch-sayaçları) faz 0..999999 aralığındadır. `win_open=1` iken `remaining_window = 1000000 − faz >= 1` olmalıdır. `remaining_window=0` yalnız `win_open=0` iken oluşmalı; bu durumda `selected_age>=start_deadl"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Gerçek JOB terminalinin tam deadline kenarında TIMEOUT’a öncelik alması ve erken RELEASED’in execution deadline takibini kapatmaması hiçbir öneride belirtilmiyor. S, PREPARE ve admission’ın due’dan başlayan yaşı yenilememesi ve sonraki output’un seçilmiş RAM geri sayımını değiştirmemesi de eksik. Dayanak: "| REG native hata, deadline ve ledger | [Engine REG RD_ERROR_P-stall matrisi](comm_transaction_engine.md#doğrulama) GET_REG ve REG telemetry için uygulanır. Native hata ledger rezervasyonunu kapatmamalıdır. Korunan teklif ve `GENERIC_TX_MESSAGE_WRITER`'ın gerçek cleanup'ı bitmeden JOB_ERROR oluşmama"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Reset sonrasında generated WINDOWED başlangıcı ve host descriptor yazması yokken ilk uygun PREPARE’ın K=L=0 üretmesi hiçbir öneride belirtilmiyor. Bu boş yolun telemetry diagnostic’i, Engine JOB veya START açmadan gerçek CANCEL ve tek RELEASED ile kapanması da eksik. Dayanak: "| Reset ve telemetry periyodunun başlangıcı | [Profildeki](#yapılandırma-ve-entity-arayüzü) ilk normal yükselen kenar R alınır. İlk due R+1000000'da, sonrakiler 1000000 clock arayla oluşmalı; daha erken due oluşmamalıdır. READY ve ilk güvenilir ACTIVE ayrı ayrı geciktirilir: telemetry periyodunun re"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): LIMIT(K) değerlerinin K=1..8 boyunca artmaması ve LIMIT(0) sentinel değerinin monotonluk denetiminin dışında tutulması hiçbir öneride belirtilmiyor. Dayanak: "| LIMIT monotonluğu | K=1..8 için artmayan olmalıdır; K=0 sentinel'i bu kontrolden ayrılır. |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Kabul edilen 512 byte profilinde LIMIT(1..8)=512 ve LIMIT(0)=0 olması yalnız doğrulama ölçütünde yer alıyor. Önerilerin bağlayıcı ifadelerinde bu profil çıktısı eksik. Dayanak: "| Profil kapsamı ve ret | İkinci hesap L=512'yi ve K=1..8 içindeki en büyük ACCESS_COST'u kapsamalıdır. Kabul edilen profilde LIMIT(1..8)=512 ve LIMIT(0)=0 olmalıdır. Bütçe, payload veya LIMIT küçültülmemelidir; üretim profilinde başarısız profil runtime diagnostic'e bırakılmamalıdır. |"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Dinamik admission’da Q ve iki WINDOWED rezerv eşiğinin tamamlanmış SUMMARY değerleriyle değerlendirilmesi, eşitlikte geçmesi ve bir clock eksikte kalması hiçbir öneride belirtilmiyor. Legal ve boş olmayan bütçe reddinde JOB_FIRE ve START oluşmadan tek MISSED, gerçek prepared CANCEL ve ilerleyen uçlarla tek RELEASED üretilmesi ile iptal boyunca o_TELEM_SUMMARY_READY’nin 1 tutulması da eksik. Dayanak: "| Seçim ve Q yeterliliği | Q yetersizliği tek başına S seçimini engellememeli; Q eşitsizliği [dinamik admission'da](#dinamik-admission) denetlenmelidir. [Q ve J başlangıçları](#q-j-ve-w) ile [W referansı](#uart-w-bütçesi) korunmalıdır. S sonrası legal ve boş olmayan context'te `selected_ram_remainin"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Aynı profil ve geri sayımda anlık host trafiği, READY, pending veya kuyruk başı durumunun rezervi değiştirmemesi hiçbir öneride belirtilmiyor. İlk PREPARE taraması ve COST_CALC süresinin güncel ADMIT geri sayımına yansıması ve runtime admission ara toplamlarının profil maksimumlarında taşmaması da eksik. Dayanak: "| Anlık host durumu | Aynı profil ve countdown ile trafik var veya yok, READY düşük veya yüksek, pending ve kuyruk başı boş veya dolu varyasyonlarında rezerv değişmemelidir. |
+| Profil izlenebilirliği | R_exec bileşenleri ve aynı GET_RAM W'sinden R_tx türetimi [rezerv tanımlarına](#dinamik-admission"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): i_TX_WIRE_BYTE_DONE_P darbelerinin yalnız gözlem için kullanılması ve TX ledger kapanışını, JOB_FIRE referanslı deadline’ları, statik W bütçesini veya admission kararını değiştirmemesi hiçbir öneride belirtilmiyor. Dayanak: "| TX byte gözlemi | Ana FSM'in herhangi bir state'inde gelen `i_TX_WIRE_BYTE_DONE_P` pulse'ları yalnız gözlem ve doğrulama için kaydedilmelidir. [TX ledger](#tx-ledger-ve-terminal-gözlemleri) kapanışı, JOB_FIRE referanslı J ve J+W deadline'ları, statik W bütçesi ve admission kararı bu pulse'larla de"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Window başlamamışken WINDOWED→FREE geçişinde o_MODE_COMMIT_ALLOWED’ın gerçek RELEASED_P gözleminden sonra ve ilk PREPARE veya o_JOB_VALID teklifinden önce açılması hiçbir öneride belirtilmiyor. CANCEL kabulü veya PREPARE_ERROR tek başına bu izni açamaz. Dayanak: "| Window başlamamışken WINDOWED→FREE MODE izni | [`o_MODE_COMMIT_ALLOWED`](#descriptor-ve-mode-commit-izinleri) güvenli noktada, gerçek `RELEASED_P` gözleminden sonra ve ilk PREPARE veya `o_JOB_VALID` teklifinden önce açılmalıdır. İzin `RELEASED_P`'den önce açılmamalı ve teklif sonrasında 1 kalmamal"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Host profil değişikliğinde FREE MODE readback’i ve sıralı TX cevaplarıyla eski committed paketlere ilişkin dış bariyerin sağlanması hiçbir öneride belirtilmiyor. Bariyer, bütün RELEASED gözlemlerinin tamamlanmasına bağlı bir garanti içermiyor. Dayanak: "Host profil değiştirirken FREE MODE readback'ini ve sıralı TX cevaplarını kullanır. FREE sıralı cevap kontrolü, [eski commit edilmiş paketlere ilişkin dış bariyeri](../03_PROTOCOL_ICD/telemetry_interface_spec.md#profil-değiştirme-prosedürü) sınar; JOB/RELEASED sıra matrisi ise bağımsız kapanış gözle"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Prepared CANCEL kabul edilebilirliği için o_CANCEL_READY’nin hangi hazırlık ve kapanış koşullarında açık veya kapalı olması gerektiği hiçbir öneride belirtilmiyor. PREPARE_ERROR yolunda JOB olmadan kendiliğinden serbest bırakma da eksik. Dayanak: "- [PREPARE_ERROR](#hatalar) yolu: job'suz, kendiliğinden serbest bırakma.
+- `o_CANCEL_READY`'nin [Prepared CANCEL](#prepared-cancel) koşuluna uyması: PREP_REQ, PREP_RSP, SUMMARY_OFFER ve PREPARED_WAIT'te (boş sonuç dahil) `cancel_pending`=0 iken 1; IDLE'da, START_FIRE sonrasında ve execution durumla"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): REG native hata kaydının gerçek SESSION terminali veya o_RELEASED_P yerine sayılmaması ve hazır iptal, PREPARE_ERROR ve aktif session cleanup yollarının kendi koşullarıyla tek gerçek RELEASED üretmesi hiçbir öneride tüm yollar için belirtilmiyor. Dayanak: "| REG native erişim hatası, session ve serbest bırakma ayrımı | [Engine REG RD_ERROR_P-stall matrisi](comm_transaction_engine.md#doğrulama), gecikmiş descriptor cevabı ve sunulmuş ACCESS varyasyonlarıyla uygulanır. Native hata kaydı SESSION terminali veya `o_RELEASED_P` sayılmaz. [Aktif session tama"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Boş sonuçta CANCEL sonrasında serbest bırakma da denetlenir. Boş sonucu açıkça kapsayan öneri yalnızca o_CANCEL_READY davranışını belirtir. Dayanak: "- Boş sonuçta CANCEL ve serbest bırakma; tek `RELEASE`."
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Execution taraması slotları tükettiğinde önceden sunulmuş veya kabul edilmiş descriptor REQ ve RSP borçları tamamlanır ve sonuçları atılır. G10-P4 bu davranışı yalnızca START/SESSION başlangıcındaki erken Engine iptali için ifade eder. Dayanak: "[Execution taramasının slotları tüketmesi](#hatalar) kontrolü assertion'ı ve yasaklanan çıktıları doğrular; önceden sunulmuş veya kabul edilmiş descriptor REQ ve RSP borçlarının tamamlanıp sonuçlarının atıldığı da denetlenir. Gerçek SESSION terminalini bekleme koşulu [Scheduler'ın execution deadline"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): REG native erişim hatası kaydının SESSION terminali veya o_RELEASED_P olarak sayılmaması ayrı bir arayüz güvencesidir. Kaynak ayrıca bu hata yolu için native payload veya hata portu eklenmeyeceğini belirtir. Dayanak: "| REG native erişim hatası, session ve serbest bırakma ayrımı | [Engine REG RD_ERROR_P-stall matrisi](comm_transaction_engine.md#doğrulama), gecikmiş descriptor cevabı ve sunulmuş ACCESS varyasyonlarıyla uygulanır. Native hata kaydı SESSION terminali veya `o_RELEASED_P` sayılmaz. [Aktif session tama"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): PREPARE sırasında CANCEL ile birleşen her gerçek REQ, RSP ve SUMMARY kabulü bir kez kaydedilir. CANCEL ile aynı kenarda kabul edilen son descriptor response veya SUMMARY silinmez ve ikinci kez sayılmaz. Dayanak: "- Telemetry yerel stimulus kontrolleri olarak PREPARE sırasında erken CANCEL (REQ teklifi sırasında CANCEL dahil), son descriptor response kabulüyle aynı kenarda CANCEL ve SUMMARY_FIRE ile aynı kenarda CANCEL ayrı sınanır. Her birleşimde [Prepared CANCEL](#prepared-cancel) ve [handshake sözleşmeleri"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Prepared CANCEL sırasında sunulmuş REQ tamamlanırken yeni descriptor işi açılmaz. SUMMARY hiç sunulmamışsa SUMMARY aktarımı beklenmez. Kalıcı stall sırasında sahte response veya RELEASED üretilmez. Dayanak: "- Telemetry yerel stimulus kontrolleri olarak PREPARE sırasında erken CANCEL (REQ teklifi sırasında CANCEL dahil), son descriptor response kabulüyle aynı kenarda CANCEL ve SUMMARY_FIRE ile aynı kenarda CANCEL ayrı sınanır. Her birleşimde [Prepared CANCEL](#prepared-cancel) ve [handshake sözleşmeleri"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): PREPARE_ERROR yolu, job olmadan kendiliğinden serbest bırakma sağlar. Öneri bu yol için tek gerçek RELEASED belirtirken serbest bırakmanın job gerektirmediğini ve kendiliğinden gerçekleştiğini ifade etmez. Dayanak: "- [PREPARE_ERROR](#hatalar) yolu: job'suz, kendiliğinden serbest bırakma."
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Arayüz, GET/SET için Region ve ortak alias kataloglarının, descriptor kurulumu için de telemetry kaynakları kataloğunun tabloda belirtilen sütunlarla yayımlanmasını öngörür. Kodları ve varsayılan word count değerlerini listelemek bu katalogların yayımlanmasını güvenceye almaz. Dayanak: "| Yayınlanacak katalog | Sütunlar | Kullanım |
+|---|---|---|
+| Region kimlikleri | Region adı, ASCII kod, hex kod | GET/SET |
+| Ortak alias listesi | Alias adı, ASCII kod, hex kod, 64-bit word count, size bytes | GET/SET |
+| Telemetry kaynakları | Region adı, Alias adı, telemetry source base hex | D"
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Yayımlanan size bytes değeri word_count×8 ile türetilir. Varsayılan profilin yerleşim kontrol değerleri tablolardaki REGIONS ve ALIASES sırasına bağlıdır, bağımsız adres girdisi olarak alınmaz ve başka profiller için sabitlenmez. Dayanak: "Word count değerleri varsayılan USER CONFIG ALIASES profilinin açıkça yazılan girdileridir ve düzenlenebilir. Kaynak: UK-11 — RAM region ve alias boyutları (varsayılan profil); karar veren: kullanıcı; tarih: 2026-09-25; kaynak dosya `memcfg(1).py`. Size bytes `word_count×8` türetilmiş değeridir. Bu "
+- OMITTED_GUARANTEE: * — Bağımsız inceleme, kaynakta hiçbir önerinin söylemediği bir sınır garantisi olabileceğini not etti (bu bir öneri kusuru değildir; başka bir aday aynı garantiyi söylüyor olabilir): Bütün alias'ların 64-bit word count, size bytes, fiziksel yerleşim ve telemetry source base değerleri generator modelinden yayımlanır. Fiziksel yerleşim ve telemetry source base yapılandırma girdisi değildir ve kod seçimi bu değerleri sabitlemez. Dayanak: "Bütün alias'ların 64-bit word count, size bytes, fiziksel yerleşim ve telemetry source base değerleri generator modelinden yayımlanır; yukarıdaki word count'lar modelin varsayılan girdisidir, yerleşim ve telemetry source base girdi değildir. Kod seçimi bu değerleri sabitlemez. DEMO X/A frame'leri te"
+- OPEN_QUESTION: SYS-SYS-011 — 'Uygun due' koşulunun tanımı bu bölümde verilmiyor; Scheduler belgesindeki hangi kural esas alınacak?
+- OPEN_QUESTION: SYS-SYS-012 — W ve J sınırlarının sayısal değerleri bu bölümde verilmiyor; Scheduler belgesindeki hangi tanımlar esas alınacak?
+- VERIFIABILITY_GAP: SYS-SYS-013 — Doğrulama yöntemi veya kabul kriteri kaynaktan belirlenemedi.
+- OPEN_QUESTION: SYS-SYS-013 — Sayılan maddelerin her biri için kabul ölçütü (sayısal sınırlar ve 'zamanında hazır olma' tanımı) kaynakta verilmiyor; hangi ölçütlerle doğrulanacak?
+- VERIFIABILITY_GAP: SYS-SYS-014 — Doğrulama yöntemi veya kabul kriteri kaynaktan belirlenemedi.
+- OPEN_QUESTION: SYS-SYS-014 — Host servis hedefinin kendisi (süre değeri veya deadline) bu bölümde verilmiyor; hangi değer esas alınacak?
+- OPEN_QUESTION: SYS-SYS-016 — 'İzinli MODE gözlemi' koşulu bu bölümde tanımlanmıyor; Scheduler belgesindeki hangi kural esas alınacak?
+- OPEN_QUESTION: SYS-SYS-018 — FREE modundaki 'sınırlı tur' sınırı kaynakta verilmiyor; sınır nedir?
+- OPEN_QUESTION: SYS-GEN-007 — MODE/DESCRIPTOR rolündeki bir cell'e 0 dışında sayısal reset verildiğinde generator'ın tepkisi (ret biçimi, exit kodu) nedir?
+- OPEN_QUESTION: SYS-GEN-011 — Bir dış sınırın 'doğrulanmış' sayılması için gereken kanıt veya kabul ölçütü nedir?
+- OPEN_QUESTION: SYS-GEN-014 — Effective config'in normalize edilme kuralları (alan sırası, boşluk, kodlama) nerede tanımlıdır?
+- OPEN_QUESTION: SYS-GEN-018 — Bir METADATA değeri eksik olduğunda generator'ın tepkisi (ret, exit kodu, hata mesajı) nedir?
+- OPEN_QUESTION: MOD-GEN-058 — Servis tavanlarının uyumlu olması gereken statik doğrulama aralıkları ve ICD örneklerindeki X/A eşlemesinin ayrıntıları bu görevde verilen bölümlerde yer almıyor; kabul için hangi aralıklar esas alınacak?
+- OPEN_QUESTION: MOD-GEN-062 — Statik doğrulamada normal moda özgü tutulan üretim metadata, ASCII ve açıklama koşullarının listesi bu görevde verilen bölümlerde yer almıyor; muafiyetin tam kapsamı hangi koşullardır?
+- VERIFIABILITY_GAP: MOD-GEN-065 — Doğrulama yöntemi veya kabul kriteri kaynaktan belirlenemedi.
+- OPEN_QUESTION: MOD-GEN-065 — --out kuralının içeriği (çalışma sözleşmesi) bu görevde verilen bölümlerde yer almıyor; DEMO'da hangi davranışla doğrulanacağı ve kabul ölçütü nedir?
+- OPEN_QUESTION: MOD-GEN-066 — Sekiz DEMO referans frame'inin byte içeriği bu görevde verilen bölümlerde yer almıyor; karşılaştırma hangi sürümdeki crc_and_examples_spec.md tablosuna göre yapılacak?
+- OPEN_QUESTION: MOD-ALG-014 — Bu test satırının doğruladığı tasarım gereksinimi hangi bölümde tanımlanmıştır?
+- OPEN_QUESTION: MOD-ALG-021 — Fiziksel RAM kapasitesinin değeri hangi kaynakta tanımlanmaktadır?
+- OPEN_QUESTION: MOD-ALG-023 — "Uygun başlangıç adresi" ve "yeterli RAM" koşulları hangi değerlerle tanımlanmaktadır?
+- OPEN_QUESTION: MOD-ENG-048 — Korunan teklifin kabulünü bekleme süresi ve gerçek cleanup için sayısal sınır hangi Q ve J profil değerleriyle belirlenir ve sayısal profilin yeterliliği nasıl kanıtlanacaktır?
+- OPEN_QUESTION: MOD-ENG-048 — İnceleme notu (SHORT_TITLE_CONFLICT): Başlık belirli bir sürede tamamlanma sözü veriyor. Öneri cümlesi, sayısal profilin yeterliliği kanıtlanana kadar süre garantisi vermiyor ve kalıcı stall'da sonlu cleanup öngörmüyor.
+- OPEN_QUESTION: MOD-ENG-049 — Telemetry'de SOURCE_ERROR ile önceden kaydedilmiş TIMEOUT arasındaki tek sebep politikasında hangi sebep seçilir? Bu tanım bağlantı verilen Scheduler doğrulama bölümündedir ve bu görevde sağlanmamıştır.
+- OPEN_QUESTION: MOD-ENG-051 — İnceleme notu (SHORT_TITLE_CONFLICT): Başlık yerel ret kapanışının mesaj hazırlığı onayını her durumda beklediğini söylüyor. İfadede ve kaynakta bu sıra yalnız OPEN kabul edilmişken uygulanıyor.
+- OPEN_QUESTION: SUB-INT-080 — 64-byte SET_REG normal servis süresi hangi ortamda ölçülür ve ölçülen sınır nereye kaydedilir?
+- VERIFIABILITY_GAP: SUB-INT-082 — Doğrulama yöntemi veya kabul kriteri kaynaktan belirlenemedi.
+- OPEN_QUESTION: SUB-INT-082 — Rezervin değeri ve korunduğunu gösterecek kabul ölçütü nedir? Türetildiği admission rezervleri ve profil bağları bu görevde gösterilmemiştir.
+- VERIFIABILITY_GAP: SUB-INT-083 — Doğrulama yöntemi veya kabul kriteri kaynaktan belirlenemedi.
+- OPEN_QUESTION: SUB-INT-083 — Host servis hedefinin süre değeri ve kabul ölçütü nedir?
+- OPEN_QUESTION: SUB-INT-083 — Doğrulama yöntemi nedir?
+- OPEN_QUESTION: SYS-INT-011 — Dışlama sınırının süresi veya koşulu nedir? Paket toparlanma sözleşmesi bu görevde gösterilmemiştir.
+- OPEN_QUESTION: SUB-INT-100 — 26 slotun kaynak eşleme tablosu nerededir? Slot eşlemesi bölümü bu görevde gösterilmemiştir.
+- OPEN_QUESTION: SUB-INT-113 — İki admission eşitsizliğinin tam ifadesi nedir? Scheduler dinamik admission bölümü bu görevde gösterilmemiştir.
+- OPEN_QUESTION: SUB-INT-122 — Okuma gecikmesi ve lane eşlemesi sözleşmesinin değerleri nedir? Bu görevde gösterilmemiştir.
+- OPEN_QUESTION: MOD-PKG-006 — İnceleme notu (SHORT_TITLE_CONFLICT): Başlık hatanın derlemede oluşacağını bildiriyor. İfade ve kaynak, hatanın elaboration sırasında da ortaya çıkmasına izin veriyor.
+- OPEN_QUESTION: MOD-ALG-027 — Korunması gereken mevcut port bit ve tip sözleşmesi hangi belgede tanımlıdır?
+- VERIFIABILITY_GAP: MOD-PKG-010 — Doğrulama yöntemi veya kabul kriteri kaynaktan belirlenemedi.
+- OPEN_QUESTION: MOD-PKG-010 — Fonksiyon profilinin başlık işareti nedir ve COMM_ENGINE_CONFIG_PKG süre değerlerine uygulandığı nasıl doğrulanır?
+- OPEN_QUESTION: MOD-SCH-047 — COMM_SCHEDULER_CONFIG_PKG'nin taşıdığı normal işletim varsayımları nelerdir?
+- VERIFIABILITY_GAP: MOD-REG-028 — Doğrulama yöntemi veya kabul kriteri kaynaktan belirlenemedi.
+- OPEN_QUESTION: MOD-REG-028 — SET_REG yerel servis sınırının ölçülen değeri ve ölçüm yöntemi nerede kayıt altına alınır?
+- OPEN_QUESTION: MOD-REG-028 — Bu sınır için kabul ölçütü nedir?
+- OPEN_QUESTION: MOD-PSB-026 — communication.md kapasite ve boyutlandırma kısıtlarının içeriği nedir?
+- OPEN_QUESTION: MOD-PKG-015 — S3:10 satırındaki Scheduler değerleri (cycle ve byte sayısı genişlikleri; periyot, deadline ve guard; Q, J ve W katsayıları) için hangi kural uygulanır?
+- OPEN_QUESTION: MOD-PKG-015 — scheduler.md'deki Scheduler aritmetik kısıtlarının içeriği nedir?
+- OPEN_QUESTION: MOD-PKG-016 — Fonksiyon profilinde uygulanacak zamanlama profili kuralının içeriği nedir?
+- OPEN_QUESTION: MOD-PKG-016 — İnceleme notu (SHORT_TITLE_CONFLICT): Başlık production profilinde 0 ve tahmini değerlere koşulsuz yasak koyuyor. İfade ve kaynak yasağı karşı tarafın sonlu sınırlarının bilinmediği durumla sınırlıyor.
+- OPEN_QUESTION: MOD-PKG-016 — İnceleme notu (SHORT_TITLE_CONFLICT): Başlık production profilinde sıfır değerini koşulsuz yasaklıyor. İfade ve kaynak yasağı karşı tarafın sonlu sınırlarının bilinmediği duruma bağlıyor.
+- OPEN_QUESTION: MOD-SCH-051 — i_WINDOWED_MODE değer kodlaması REG_MAP belgesindeki o_WINDOWED_MODE satırında tanımlıdır; bu satır görevin kaynakları arasında yer almıyor.
+- OPEN_QUESTION: MOD-SCH-052 — İnceleme notu (SHORT_TITLE_CONFLICT): Başlık Scheduler’ın süre değerlerinin iki profilde aynı olduğunu genel biçimde söylüyor. İfade, normal SET_REG süre sınırı ile tasarımla belirlenecek süre ve gözlem sınırlarının profil kurallarına tabi olduğunu ayırıyor.
+- OPEN_QUESTION: SUB-SCH-002 — Normal SET_REG alım, doğrulama ve uygulama süresinin sayısal üst sınırı kaynakta tasarımla belirlenecek timing closure girdisi olarak bırakılmıştır; değer TBD.
+- OPEN_QUESTION: SUB-SCH-002 — İnceleme notu (SHORT_TITLE_CONFLICT): Başlık garantili boydaki her SET_REG işlemi için sonlu tamamlanma bildiriyor. İfade ve kaynak bu güvenceyi normal işlemle sınırlıyor ve reset bekleyen SET-stream invariant fault yolunu kapsam dışında tutuyor.
+- OPEN_QUESTION: MOD-SCH-064 — İki rezerv eşiği ve Q eşitsizliğinin tanımları dinamik admission bölümündedir; bu bölüm görevin kaynakları arasında yer almıyor.
+- OPEN_QUESTION: MOD-SCH-065 — Admission koşullarının tam tanımı dinamik admission bölümündedir; bu bölüm görevin kaynakları arasında yer almıyor.
+- OPEN_QUESTION: MOD-SCH-068 — İzinli poll ve settle noktalarının tam tanımı descriptor ve mode commit izinleri bölümündedir; bu bölüm görevin kaynakları arasında yer almıyor.
+- OPEN_QUESTION: MOD-SCH-069 — o_MODE_COMMIT_ALLOWED izin tablosunun diğer açılma koşulları görevin kaynakları arasında yer almıyor.
+- OPEN_QUESTION: MOD-TLM-023 — S5:10, S5:11, S5:13 ve S5:14 satırlarındaki yerel kontroller (sekiz enabled slot, summary backpressure, access sonucu sırasında hata, son access ile session terminali ayrımı) için kabul ölçütü bu bölümde verilmemiş; bu kontrollerin doğruladığı gereksinimler ve ölçütleri nedir?
+- VERIFIABILITY_GAP: MOD-TLM-026 — Doğrulama yöntemi veya kabul kriteri kaynaktan belirlenemedi.
+- OPEN_QUESTION: MOD-TLM-026 — PREPARE_ERROR yolu için kabul ölçütü (ör. tek RELEASED, üretilmemesi gereken çıktılar) bu bölümde verilmemiş; TBD.
+- OPEN_QUESTION: MOD-TLM-027 — Execution taramasının slotları tüketmesi durumunda yasaklanan çıktılar ve assertion bu bölümde sayılmamış; hangileridir?
+- OPEN_QUESTION: SYS-RMI-020 — Bu kurallardan biri ihlal edildiğinde (eksik, çok karakterli, printable olmayan veya tekrarlanan kod) hangi davranış beklenir (ör. generator'ın yayını reddetmesi)? Kaynak belirtmiyor: TBD.
+- OPEN_QUESTION: SYS-RMI-021 — Varsayılan profil dışındaki profiller için yerleşim ve telemetry source base değerlerinin kabul kriteri nedir? Kaynak yalnızca varsayılan profil kontrol değerlerini veriyor.
+- OPEN_QUESTION: SUB-INT-130 — İnceleme notu (SHORT_TITLE_CONFLICT): Başlık 64 byte'lık SET_REG işinin hizmetini koşulsuz güvenceye alıyor. İfade yalnız garanti kapsamındaki boyutu belirtiyor ve kaynak hizmet hedefini ayrıca trafik, hazır olma ve sonlu peer koşullarına bağlıyor.
+- OPEN_QUESTION: MOD-PKG-017 — OOC kabul raporunda gerçekleşen primitive türü için kabul edilebilir türler nelerdir?
+- REVIEW_FINDINGS: SYS-SYS-020 — Onarım turlarından sonra inceleme bulgusu kaldı: CONDITION_OR_EXCEPTION_DROPPED.
+- REVIEW_FINDINGS: SYS-SYS-021 — Onarım turlarından sonra inceleme bulgusu kaldı: CONDITION_OR_EXCEPTION_DROPPED.
+- OPEN_QUESTION: SYS-SYS-021 — İnceleme notu (SHORT_TITLE_CONFLICT): Başlık cleanup bitince yeni hazırlığın başlayacağını söylüyor. İfade yalnız PREPARE'ın beklemesi gereken kenarı belirtiyor ve kaynak, bu sırada süresi dolan S'siz fırsatın atlanabileceğini söylüyor.
+- REVIEW_FINDINGS: SYS-SYS-022 — Onarım turlarından sonra inceleme bulgusu kaldı: CONDITION_OR_EXCEPTION_DROPPED.
+- REVIEW_FINDINGS: SYS-GEN-020 — Onarım turlarından sonra inceleme bulgusu kaldı: OVER_SPECIFIED.
+- REVIEW_FINDINGS: MOD-ALG-029 — Onarım turlarından sonra inceleme bulgusu kaldı: OVER_SPECIFIED.
+- REVIEW_FINDINGS: MOD-ENG-053 — Onarım turlarından sonra inceleme bulgusu kaldı: CONDITION_OR_EXCEPTION_DROPPED.
+- REVIEW_FINDINGS: MOD-ENG-054 — Onarım turlarından sonra inceleme bulgusu kaldı: CONDITION_OR_EXCEPTION_DROPPED, OVER_SPECIFIED.
+- REVIEW_FINDINGS: SUB-INT-131 — Onarım turlarından sonra inceleme bulgusu kaldı: CONDITION_OR_EXCEPTION_DROPPED.
+- REVIEW_FINDINGS: SUB-INT-132 — Onarım turlarından sonra inceleme bulgusu kaldı: CONDITION_OR_EXCEPTION_DROPPED.
+- REVIEW_FINDINGS: SUB-INT-133 — Onarım turlarından sonra inceleme bulgusu kaldı: SCOPE_NARROWED.
+- REVIEW_FINDINGS: SUB-INT-134 — Onarım turlarından sonra inceleme bulgusu kaldı: OVER_SPECIFIED.
+- REVIEW_FINDINGS: SUB-INT-135 — Onarım turlarından sonra inceleme bulgusu kaldı: WRONG_BINDING_ROLE.
+- VERIFIABILITY_GAP: SUB-INT-135 — Doğrulama yöntemi veya kabul kriteri kaynaktan belirlenemedi.
+- OPEN_QUESTION: SUB-INT-135 — Hatta çıkmadan önceki DROP ve hat ortasındaki iptal için beklenen terminal koşulları nelerdir?
+- REVIEW_FINDINGS: SUB-INT-136 — Onarım turlarından sonra inceleme bulgusu kaldı: CONDITION_OR_EXCEPTION_DROPPED.
+- REVIEW_FINDINGS: MOD-ENG-055 — Onarım turlarından sonra inceleme bulgusu kaldı: OVER_SPECIFIED.
+- REVIEW_FINDINGS: MOD-SCH-075 — Onarım turlarından sonra inceleme bulgusu kaldı: CONDITION_OR_EXCEPTION_DROPPED.
+- REVIEW_FINDINGS: MOD-SCH-076 — Onarım turlarından sonra inceleme bulgusu kaldı: CONDITION_OR_EXCEPTION_DROPPED.
+- OPEN_QUESTION: MOD-SCH-076 — R_exec ve R_tx tanımları dinamik admission bölümünde verilmiştir; bu bölüm görevin kaynakları arasında yer almıyor.
+- REVIEW_FINDINGS: MOD-TLM-029 — Onarım turlarından sonra inceleme bulgusu kaldı: SCOPE_NARROWED.
+- OPEN_QUESTION: MOD-TLM-029 — Karşı uçların ilerlediği durumda iptal kapanışının tamamlanması için bir süre üst sınırı var mı? Kaynak bunu vermiyor; değer TBD.
+- REVIEW_FINDINGS: MOD-TLM-030 — Onarım turlarından sonra inceleme bulgusu kaldı: OBLIGATION_ADDED.
+- OPEN_QUESTION: MOD-TLM-030 — Durumların aşama karşılıkları Prepared CANCEL bölümünde tanımlanmış olabilir; bu bölüm görevin kaynakları arasında yer almıyor, karşılıklar doğrulanmalıdır.
+- REVIEW_FINDINGS: MOD-TLM-031 — Onarım turlarından sonra inceleme bulgusu kaldı: OBLIGATION_ADDED.
+- OPEN_QUESTION: MOD-TLM-031 — İnceleme notu (SHORT_TITLE_CONFLICT): Başlık erken iptal durumunda erişimin hiç başlamayacağını söylüyor. İfade ve kaynak, ACCESS yasağını SESSION_FIRE öncesiyle sınırlıyor.
+- REVIEW_FINDINGS: MOD-TLM-032 — Onarım turlarından sonra inceleme bulgusu kaldı: SCOPE_NARROWED.
+- OPEN_QUESTION: MOD-TLM-032 — Üç kapanış yolunun farklı koşulları bu bölümde verilmemiş; ilgili koşullar hangi bölümde tanımlıdır?
+- OPEN_QUESTION: MOD-TLM-032 — İnceleme notu (SHORT_TITLE_CONFLICT): Başlık, hazırlık veya temizliğin bir telemetri periyodu boyunca sürmesini esas alıyor. İfadedeki due, periyodun vuruşudur ve bir vuruşun görülmesi işlemin tam bir periyot sürdüğü anlamına gelmez.
+- REVIEW_FINDINGS: SUB-INT-137 — Onarım turlarından sonra inceleme bulgusu kaldı: CONDITION_OR_EXCEPTION_DROPPED.
+- REVIEW_FINDINGS: SUB-PKG-049 — Onarım turlarından sonra inceleme bulgusu kaldı: OBLIGATION_ADDED.
+- OPEN_QUESTION: SUB-PKG-049 — REG kaynağının gerçek sonlu hazırlık gecikmesinin değeri veya sınırı nedir?
+- POSSIBLE_DUPLICATE: SYS-GEN-010 — Aynı alıntıya veya aynı ifadeye dayanan aday: SUB-INT-132, MOD-SCH-076; aynı yükümlülükse birini reddedin, değilse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-049 — Aynı alıntıya veya aynı ifadeye dayanan aday: MOD-SCH-076; aynı yükümlülükse birini reddedin, değilse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-073 — Aynı alıntıya veya aynı ifadeye dayanan aday: SUB-INT-131; aynı yükümlülükse birini reddedin, değilse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-131 — Aynı alıntıya veya aynı ifadeye dayanan aday: MOD-SCH-073; aynı yükümlülükse birini reddedin, değilse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-132 — Aynı alıntıya veya aynı ifadeye dayanan aday: SYS-GEN-010, MOD-SCH-075, MOD-SCH-076; aynı yükümlülükse birini reddedin, değilse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-075 — Aynı alıntıya veya aynı ifadeye dayanan aday: SUB-INT-132, MOD-SCH-076; aynı yükümlülükse birini reddedin, değilse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-076 — Aynı alıntıya veya aynı ifadeye dayanan aday: SYS-GEN-010, SUB-INT-132, MOD-SCH-075, MOD-SCH-049; aynı yükümlülükse birini reddedin, değilse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-SYS-008 — Aday mevcut gereksinimlerle (SUB-SYS-018) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-SYS-009 — Aday mevcut gereksinimlerle (SYS-SYS-004) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-SYS-010 — Aday mevcut gereksinimlerle (SUB-SYS-007, SUB-SYS-019, SUB-SYS-023, SUB-SYS-024, SUB-SYS-025, SUB-SYS-026, SYS-PRT-017, SYS-RGI-004, SYS-SYS-005) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-SYS-011 — Aday mevcut gereksinimlerle (SUB-SYS-020, SYS-SYS-005) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-SYS-012 — Aday mevcut gereksinimlerle (SUB-SYS-021) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-SYS-015 — Aday mevcut gereksinimlerle (SUB-SYS-007, SUB-SYS-019, SUB-SYS-023, SUB-SYS-024, SUB-SYS-025, SYS-PRT-017, SYS-RGI-004) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-SYS-016 — Aday mevcut gereksinimlerle (SUB-SYS-007, SUB-SYS-019, SUB-SYS-023, SUB-SYS-024, SUB-SYS-025, SYS-PRT-017, SYS-RGI-004) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-SYS-017 — Aday mevcut gereksinimlerle (SUB-SYS-007, SUB-SYS-019, SUB-SYS-023, SUB-SYS-024, SUB-SYS-025, SYS-PRT-017, SYS-RGI-004) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-SYS-018 — Aday mevcut gereksinimlerle (SUB-SYS-026, SYS-RGI-004) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-SYS-019 — Aday mevcut gereksinimlerle (SUB-SYS-027) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-GEN-004 — Aday mevcut gereksinimlerle (MOD-PKG-001, SUB-GEN-003, SUB-GEN-004, SUB-GEN-007, SUB-GEN-008, SUB-GEN-009) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-GEN-005 — Aday mevcut gereksinimlerle (SUB-GEN-003, SUB-GEN-004, SUB-GEN-005) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-GEN-006 — Aday mevcut gereksinimlerle (SUB-GEN-003, SUB-GEN-004) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-GEN-007 — Aday mevcut gereksinimlerle (SUB-GEN-003, SUB-GEN-004) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-PKG-047 — Aday mevcut gereksinimlerle (MOD-PKG-001) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-GEN-009 — Aday mevcut gereksinimlerle (MOD-SCH-001) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-GEN-012 — Aday mevcut gereksinimlerle (SUB-GEN-010) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-GEN-013 — Aday mevcut gereksinimlerle (SUB-GEN-011) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-GEN-014 — Aday mevcut gereksinimlerle (SUB-GEN-011) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-GEN-015 — Aday mevcut gereksinimlerle (SUB-GEN-011) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-GEN-016 — Aday mevcut gereksinimlerle (SUB-GEN-011) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-GEN-050 — Aday mevcut gereksinimlerle (SUB-GEN-029) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-GEN-051 — Aday mevcut gereksinimlerle (SUB-GEN-029) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-GEN-053 — Aday mevcut gereksinimlerle (SUB-GEN-030) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-GEN-054 — Aday mevcut gereksinimlerle (SUB-GEN-042, SUB-GEN-070) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-GEN-055 — Aday mevcut gereksinimlerle (SUB-GEN-031, SUB-GEN-032) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-GEN-056 — Aday mevcut gereksinimlerle (SUB-GEN-031, SUB-GEN-032) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-GEN-057 — Aday mevcut gereksinimlerle (SUB-GEN-031, SUB-GEN-032) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-GEN-059 — Aday mevcut gereksinimlerle (SUB-GEN-034, SUB-GEN-035, SUB-GEN-036, SUB-GEN-037, SUB-GEN-038, SUB-GEN-042, SUB-GEN-043, SUB-GEN-044) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-GEN-060 — Aday mevcut gereksinimlerle (SUB-GEN-034, SUB-GEN-035, SUB-GEN-036, SUB-GEN-037, SUB-GEN-038, SUB-GEN-042, SUB-GEN-043, SUB-GEN-044) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-GEN-061 — Aday mevcut gereksinimlerle (SUB-GEN-034, SUB-GEN-035, SUB-GEN-036, SUB-GEN-037, SUB-GEN-038, SUB-GEN-042, SUB-GEN-043, SUB-GEN-044) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-GEN-062 — Aday mevcut gereksinimlerle (SUB-GEN-034, SUB-GEN-035, SUB-GEN-036, SUB-GEN-037, SUB-GEN-038, SUB-GEN-042, SUB-GEN-043, SUB-GEN-044) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-GEN-063 — Aday mevcut gereksinimlerle (SUB-GEN-034, SUB-GEN-035, SUB-GEN-036, SUB-GEN-037, SUB-GEN-038, SUB-GEN-042, SUB-GEN-043, SUB-GEN-044) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-GEN-064 — Aday mevcut gereksinimlerle (SUB-GEN-034, SUB-GEN-035, SUB-GEN-036, SUB-GEN-037, SUB-GEN-038, SUB-GEN-042, SUB-GEN-043, SUB-GEN-044) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-GEN-065 — Aday mevcut gereksinimlerle (SUB-GEN-034, SUB-GEN-035, SUB-GEN-036, SUB-GEN-037, SUB-GEN-038, SUB-GEN-042, SUB-GEN-043, SUB-GEN-044) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-GEN-066 — Aday mevcut gereksinimlerle (SUB-GEN-034, SUB-GEN-035, SUB-GEN-036, SUB-GEN-037, SUB-GEN-038, SUB-GEN-042, SUB-GEN-043, SUB-GEN-044) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-GEN-067 — Aday mevcut gereksinimlerle (SUB-GEN-039) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ALG-014 — Aday mevcut gereksinimlerle (MOD-ALG-006) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ALG-015 — Aday mevcut gereksinimlerle (MOD-ALG-011) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ALG-016 — Aday mevcut gereksinimlerle (MOD-ALG-004) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ALG-017 — Aday mevcut gereksinimlerle (MOD-ALG-003) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ALG-018 — Aday mevcut gereksinimlerle (MOD-ALG-004) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ALG-019 — Aday mevcut gereksinimlerle (MOD-ALG-002) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ALG-020 — Aday mevcut gereksinimlerle (MOD-ALG-005) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ALG-021 — Aday mevcut gereksinimlerle (MOD-ALG-010) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ALG-022 — Aday mevcut gereksinimlerle (MOD-ALG-010) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ALG-023 — Aday mevcut gereksinimlerle (MOD-ALG-010) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ALG-024 — Aday mevcut gereksinimlerle (MOD-ALG-010) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ALG-025 — Aday mevcut gereksinimlerle (MOD-ALG-006, MOD-ALG-012) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ALG-026 — Aday mevcut gereksinimlerle (MOD-ALG-012) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ENG-041 — Aday mevcut gereksinimlerle (MOD-ENG-034) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ENG-042 — Aday mevcut gereksinimlerle (MOD-ENG-012) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ENG-043 — Aday mevcut gereksinimlerle (MOD-ENG-008, MOD-ENG-019, MOD-ENG-020) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ENG-044 — Aday mevcut gereksinimlerle (MOD-ENG-032) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ENG-045 — Aday mevcut gereksinimlerle (MOD-ENG-022) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ENG-046 — Aday mevcut gereksinimlerle (MOD-ENG-005) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ENG-048 — Aday mevcut gereksinimlerle (MOD-ENG-039) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ENG-049 — Aday mevcut gereksinimlerle (MOD-ENG-026, MOD-ENG-027) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ENG-050 — Aday mevcut gereksinimlerle (MOD-ENG-025) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ENG-051 — Aday mevcut gereksinimlerle (MOD-ENG-032) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-077 — Aday mevcut gereksinimlerle (MOD-SCH-032, SUB-INT-053, SUB-INT-069, SUB-INT-075) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-078 — Aday mevcut gereksinimlerle (SUB-INT-053) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-079 — Aday mevcut gereksinimlerle (SUB-INT-055) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-080 — Aday mevcut gereksinimlerle (SUB-INT-057) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-081 — Aday mevcut gereksinimlerle (MOD-RXP-013, SUB-PKG-018, SYS-RXP-001) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-INT-010 — Aday mevcut gereksinimlerle (SUB-PKG-018, SYS-RXP-001) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-082 — Aday mevcut gereksinimlerle (SUB-INT-076) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-085 — Aday mevcut gereksinimlerle (SUB-INT-038, SUB-INT-052) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-INT-011 — Aday mevcut gereksinimlerle (SYS-INT-003) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-086 — Aday mevcut gereksinimlerle (MOD-SCH-032, SUB-INT-053, SUB-INT-069, SUB-INT-075) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-087 — Aday mevcut gereksinimlerle (MOD-SCH-032, SUB-INT-053, SUB-INT-069, SUB-INT-075) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-088 — Aday mevcut gereksinimlerle (MOD-SCH-032, SUB-INT-053, SUB-INT-069, SUB-INT-075) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-089 — Aday mevcut gereksinimlerle (SUB-INT-011, SUB-SYS-032) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-090 — Aday mevcut gereksinimlerle (SUB-INT-011, SUB-SYS-032) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-091 — Aday mevcut gereksinimlerle (SUB-INT-008) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-092 — Aday mevcut gereksinimlerle (SUB-INT-008) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-093 — Aday mevcut gereksinimlerle (SUB-INT-007) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-094 — Aday mevcut gereksinimlerle (SUB-INT-007) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-095 — Aday mevcut gereksinimlerle (SUB-INT-007) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-096 — Aday mevcut gereksinimlerle (SUB-INT-007, SUB-INT-036, SUB-INT-037) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-097 — Aday mevcut gereksinimlerle (SUB-INT-041, SUB-INT-043) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-098 — Aday mevcut gereksinimlerle (SUB-INT-041, SUB-INT-043) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-099 — Aday mevcut gereksinimlerle (SUB-INT-041, SUB-INT-043) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-100 — Aday mevcut gereksinimlerle (SUB-INT-041, SUB-INT-043) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-103 — Aday mevcut gereksinimlerle (SUB-INT-067) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-104 — Aday mevcut gereksinimlerle (SUB-INT-067) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-105 — Aday mevcut gereksinimlerle (SUB-INT-067) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-106 — Aday mevcut gereksinimlerle (SUB-INT-022, SUB-INT-072, SUB-INT-073, SUB-INT-074) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-107 — Aday mevcut gereksinimlerle (SUB-INT-022, SUB-INT-072) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-108 — Aday mevcut gereksinimlerle (SUB-INT-022, SUB-INT-036, SUB-INT-037, SUB-INT-072) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-109 — Aday mevcut gereksinimlerle (SUB-INT-020, SUB-INT-022, SUB-INT-036, SUB-INT-037, SUB-INT-072) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-110 — Aday mevcut gereksinimlerle (SUB-INT-020) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-111 — Aday mevcut gereksinimlerle (SUB-INT-020, SUB-INT-036, SUB-INT-037) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-112 — Aday mevcut gereksinimlerle (SUB-INT-020, SUB-INT-036, SUB-INT-037) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-120 — Aday mevcut gereksinimlerle (SUB-INT-068) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-121 — Aday mevcut gereksinimlerle (SUB-INT-063, SUB-INT-065) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-122 — Aday mevcut gereksinimlerle (SUB-INT-063, SUB-INT-065) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-123 — Aday mevcut gereksinimlerle (SUB-INT-061) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-125 — Aday mevcut gereksinimlerle (SUB-INT-073, SUB-INT-074) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-126 — Aday mevcut gereksinimlerle (SUB-INT-073, SUB-INT-074) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-127 — Aday mevcut gereksinimlerle (SUB-INT-073, SUB-INT-074) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-128 — Aday mevcut gereksinimlerle (SUB-INT-022, SUB-INT-072, SUB-INT-073, SUB-INT-074) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-PKG-007 — Aday mevcut gereksinimlerle (SUB-PKG-014) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-TXW-025 — Aday mevcut gereksinimlerle (SUB-PKG-015) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ALG-027 — Aday mevcut gereksinimlerle (SUB-PKG-016) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-PKG-008 — Aday mevcut gereksinimlerle (SUB-PKG-022) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-PKG-009 — Aday mevcut gereksinimlerle (SUB-PKG-023) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-045 — Aday mevcut gereksinimlerle (SUB-PKG-028) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-046 — Aday mevcut gereksinimlerle (SUB-PKG-029) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-PKG-012 — Aday mevcut gereksinimlerle (SUB-PKG-026) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-REG-028 — Aday mevcut gereksinimlerle (SUB-PKG-027) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-PKG-013 — Aday mevcut gereksinimlerle (SUB-PKG-030, SUB-PKG-031) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-PSB-026 — Aday mevcut gereksinimlerle (SUB-PKG-030) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-TXW-026 — Aday mevcut gereksinimlerle (SUB-PKG-031) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ALG-028 — Aday mevcut gereksinimlerle (SUB-PKG-032) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-PKG-014 — Aday mevcut gereksinimlerle (SUB-PKG-032) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-048 — Aday mevcut gereksinimlerle (SUB-PKG-033, SUB-PKG-046) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-PKG-048 — Aday mevcut gereksinimlerle (SUB-PKG-035) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-050 — Aday mevcut gereksinimlerle (SUB-PKG-037) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-051 — Aday mevcut gereksinimlerle (MOD-SCH-002) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-052 — Aday mevcut gereksinimlerle (MOD-SCH-006, MOD-SCH-007, MOD-SCH-009, MOD-SCH-022, MOD-SCH-024, MOD-SCH-027, MOD-SCH-040) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-053 — Aday mevcut gereksinimlerle (MOD-SCH-006, MOD-SCH-032) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-054 — Aday mevcut gereksinimlerle (MOD-SCH-007, MOD-SCH-009, MOD-SCH-027, MOD-SCH-032) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-SCH-002 — Aday mevcut gereksinimlerle (MOD-SCH-040) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-056 — Aday mevcut gereksinimlerle (MOD-SCH-044) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-058 — Aday mevcut gereksinimlerle (MOD-SCH-033) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-060 — Aday mevcut gereksinimlerle (MOD-SCH-015, MOD-SCH-016, MOD-SCH-017, MOD-SCH-037, SUB-SYS-001) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-061 — Aday mevcut gereksinimlerle (MOD-SCH-016, SUB-SYS-001) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-062 — Aday mevcut gereksinimlerle (MOD-SCH-006, MOD-SCH-018, MOD-SCH-032) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-063 — Aday mevcut gereksinimlerle (MOD-SCH-018) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-064 — Aday mevcut gereksinimlerle (MOD-SCH-018, MOD-SCH-023, MOD-SCH-027, MOD-SCH-040) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-065 — Aday mevcut gereksinimlerle (MOD-SCH-017, MOD-SCH-018) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-066 — Aday mevcut gereksinimlerle (MOD-SCH-018, MOD-SCH-019, MOD-TLM-005) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-067 — Aday mevcut gereksinimlerle (MOD-SCH-017) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-068 — Aday mevcut gereksinimlerle (MOD-SCH-012) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-069 — Aday mevcut gereksinimlerle (MOD-SCH-012) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-070 — Aday mevcut gereksinimlerle (MOD-SCH-021) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-071 — Aday mevcut gereksinimlerle (MOD-SCH-020, SYS-PRT-017) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-073 — Aday mevcut gereksinimlerle (MOD-SCH-007, MOD-SCH-032, SYS-TMI-017) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-TLM-023 — Aday mevcut gereksinimlerle (MOD-TLM-008, MOD-TLM-017) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-TLM-024 — Aday mevcut gereksinimlerle (MOD-TLM-017) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-TLM-026 — Aday mevcut gereksinimlerle (MOD-TLM-019) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-TLM-027 — Aday mevcut gereksinimlerle (MOD-TLM-020, MOD-TLM-022) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-RMI-019 — Aday mevcut gereksinimlerle (SYS-RMI-003) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-RMI-020 — Aday mevcut gereksinimlerle (SYS-RMI-004) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-RMI-021 — Aday mevcut gereksinimlerle (SYS-RMI-003) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ENG-052 — Aday mevcut gereksinimlerle (MOD-ENG-039) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-130 — Aday mevcut gereksinimlerle (SUB-INT-057) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-TLM-028 — Aday mevcut gereksinimlerle (MOD-TLM-020, MOD-TLM-022) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-SYS-021 — Aday mevcut gereksinimlerle (SUB-SYS-007, SUB-SYS-019, SUB-SYS-023, SUB-SYS-024, SUB-SYS-025, SYS-PRT-017, SYS-RGI-004) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-SYS-022 — Aday mevcut gereksinimlerle (SUB-SYS-007, SUB-SYS-019, SUB-SYS-023, SUB-SYS-024, SUB-SYS-025, SYS-PRT-017, SYS-RGI-004) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SYS-GEN-020 — Aday mevcut gereksinimlerle (SUB-GEN-007) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ENG-053 — Aday mevcut gereksinimlerle (MOD-ENG-019, MOD-ENG-036) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-ENG-054 — Aday mevcut gereksinimlerle (MOD-ENG-019, MOD-ENG-036) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-131 — Aday mevcut gereksinimlerle (MOD-SCH-007, SUB-INT-053, SYS-TMI-017) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-133 — Aday mevcut gereksinimlerle (SUB-INT-022, SUB-INT-072, SUB-INT-073, SUB-INT-074) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-134 — Aday mevcut gereksinimlerle (SUB-INT-060) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-135 — Aday mevcut gereksinimlerle (SUB-INT-033) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-136 — Aday mevcut gereksinimlerle (SUB-INT-073, SUB-INT-074) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-075 — Aday mevcut gereksinimlerle (MOD-SCH-025) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-SCH-076 — Aday mevcut gereksinimlerle (MOD-SCH-025) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-TLM-029 — Aday mevcut gereksinimlerle (MOD-TLM-006) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-TLM-030 — Aday mevcut gereksinimlerle (MOD-TLM-018) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-TLM-031 — Aday mevcut gereksinimlerle (MOD-TLM-008, MOD-TLM-017) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: MOD-TLM-032 — Aday mevcut gereksinimlerle (MOD-TLM-008, MOD-TLM-010, MOD-TLM-017) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- POSSIBLE_DUPLICATE: SUB-INT-137 — Aday mevcut gereksinimlerle (SUB-INT-073, SUB-INT-074) aynı alıntıya dayanıyor; aynı yükümlülükse reddedin, ek bir yükümlülükse düzeltin.
+- VERIFIABILITY_GAP: SUB-SYS-001 — S seçilmiş bir telemetry fırsatında, cleanup sonrası seçimden sonra, Scheduler o_DESC_COMMIT_ALLOWED'ı 0 tutarak REG_MAP'in bekleyen descriptor shadow değişikliklerini LIVE tabloya yayınlamasını engeller ve PREPARE'i ancak iznin karşı uçta örneklenip geçerli olmasından (settle) sonra sunar: registered çıkış F kenarında düşerse REG_MAP onu F+1'de örnekler ve PREPARE en erken F+2'de sunulur; eşdeğer belgelenmiş settle kullanılabilir. PREPARE_FIRE'dan sonra, PREPARE_ERROR istisnası dışında, TELEMETRY_MODULE DESC_0..7 slotlarının hepsini kapsayan ve yalnız bu session'a ait bir özet (SUMMARY) sunar. Scheduler işi Engine'e teklif etmeden önce statik ve dinamik admission denetimini yapar. Eski summary veya seçilmiş RAM countdown'u yeni fırsata taşınmaz; S'siz skip bu hazırlık akışından ayrıdır.: önerilen kabul kriterindeki 2 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: SUB-SYS-001 — RELATION_UNSUPPORTED: Bu ölçüt cleanup sonrası S ve PREPARE zamanlamasını doğrular. Sunulan Doğrulama metni, VERIFIED_BY gerekçesinde belirtilen descriptor apply kontrollerini göstermiyor.
+- MAPPING_REVIEW_FINDING: SYS-SYS-005 — ASSESSMENT_INCOMPLETE: Koşullar alanı boş. Sayısal periyot ve ilk due sınırı 100 MHz production profiline, window tanımı ise WINDOWED moduna bağlıdır.
+- MAPPING_REVIEW_FINDING: SYS-SYS-005 — RELATION_UNSUPPORTED: Sunulan Doğrulama ölçütü, uygun due geldiğinde yapılan yüklemeleri ele alır. VERIFIED_BY gerekçesindeki reset referansı ve ilk due zamanlaması için bu bölümün sunulan metninde bir ölçüt gösterilmiyor.
+- MAPPING_REVIEW_FINDING: SUB-SYS-021 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam, iki eşiği ve R_exec/R_tx tanımlarını listeliyor. Doğrulama yükümlülüğünde de yer alan, rezervin anlık host durumuna göre azaltılmaması kuralını atlıyor.
+- MAPPING_REVIEW_FINDING: SUB-SYS-021 — RELATION_UNSUPPORTED: Sunulan Doğrulama metni production elaboration için tam boy rezerv ölçütü verir. VERIFIED_BY gerekçesindeki iki runtime WINDOWED eşiğinin, anlık host durumundan bağımsızlığın ve profil izlenebilirliğinin denetimlerini göstermiyor.
+- MAPPING_REVIEW_FINDING: SUB-SYS-023 — RELATION_UNSUPPORTED: Bu ölçüt cleanup gözlemi E ile uygun due D aynı kenara geldiğinde seçim zamanını doğrular. Sunulan Doğrulama metni, VERIFIED_BY gerekçesindeki FREE boyunca fazın korunması ve izinli MODE gözlemine göre ilk due seçimi için ölçüt göstermiyor.
+- VERIFIABILITY_GAP: SUB-SYS-024 — WINDOWED modda S seçilmişse sıra descriptor inhibit settle → PREPARE → özet ve admission → varsa telemetry Engine işi şeklindedir; S seçilmezse skip dalı izlenir. İki dal da şu sırayla ilerler: descriptor ve SET_REG live-apply fırsatı → SET_RAM → GET_REG → GET_RAM.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-SYS-024 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü, S seçilmiş dalda telemetry Engine işini koşulsuz bir adım olarak yazıyor. Kaynak, `JOB_TELEMETRY` teklifini geçerli bir sonucun admission'dan geçmesine bağlıyor.
+- MAPPING_REVIEW_FINDING: SUB-SYS-024 — RELATION_UNSUPPORTED: Bu atıf WINDOWED GET_REG desteğini konu alır. Sunulan Doğrulama metni, VERIFIED_BY gerekçesindeki descriptor apply kontrolünü ve her iki dalın tam sırasına ilişkin kabul ölçütlerini göstermiyor.
+- VERIFIABILITY_GAP: SUB-SYS-025 — Live-apply fırsatında REG_MAP, tamamlanmış pending shadow descriptor güncellemesini LIVE tabloya atomik olarak yayınlayabilir.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-SYS-025 — COVERAGE_BASIS: SATISFIED_BY hedefi, Scheduler'ın commit iznini ve zamanlamasını destekler. REG_MAP yayınının atomik gerçekleştiğini gösteren bir davranış hükmü bu hedefte sunulmuyor.
+- MAPPING_REVIEW_FINDING: SUB-SYS-025 — ASSESSMENT_INCOMPLETE: Açık kapsam, atomik yayının gerçekleştirim biçimini sorguluyor. Açık kalan konu, atıf yapılan REG_MAP commit koşulları sunulmadığı için atomik yayın davranışının bağımsız bir sözleşmeyle doğrulanmasıdır.
+- MAPPING_REVIEW_FINDING: SUB-SYS-025 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü, tamamlanmış pending shadow güncellemesinin live-apply fırsatında mutlaka yayınlanmasını bekliyor. DESC inhibit sürüyorsa kaynak commit izninin açılmadan SET_RAM'e geçilmesini öngörür.
+- MAPPING_REVIEW_FINDING: SUB-SYS-025 — RELATION_UNSUPPORTED: Bu ölçüt cleanup sonrası hazırlık sınırını doğrular. Sunulan Doğrulama metni, VERIFIED_BY gerekçesinde belirtilen descriptor apply kontrolünü göstermiyor.
+- MAPPING_REVIEW_FINDING: SUB-SYS-030 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam, Dispatcher → REG_MAP SET alımında READY düşükken holding byte ile birlikte korunan metadata'yı belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-SYS-030 — ASSESSMENT_INCOMPLETE: Genel stall kuralını özetleyen kapsam, Engine ↔ mesaj yazıcısı PAYLOAD teklifinin gerçek `MESSAGE_ERROR_P` geldiğinde kaldırılabildiği sınırı belirtmiyor.
+- ALLOCATION_INCOMPLETE: SYS-SYS-008 — Algorithm entegrasyonu tahsisinde sorumlu, yükümlülük, arayüz veya prosedür tanımlı değil.
+- MAPPING_REVIEW_FINDING: SYS-SYS-008 — CONDITIONS_OR_SCOPE: Çakışmasızlık, Algorithm entegrasyonunun yeniden başlama ve süre sınırlarına uymasına bağlıdır. Değerlendirme bu yükümlülüğü allocation alanında kaydediyor. Koşulsuz yazılan sonuç ve kabul ölçütü, erken ACTIVE durumunda kaynakta güvenceye alınmayan bir kapsamı içeriyor.
+- MAPPING_REVIEW_FINDING: SYS-SYS-008 — RELATION_UNSUPPORTED: Sunulan Doğrulama ölçütü cleanup sonrası S seçimini ele alır. VERIFIED_BY gerekçesindeki Q yeterliliği ve RAM korumasına ilişkin admission denetimleri bu metinde gösterilmiyor.
+- MAPPING_REVIEW_FINDING: SYS-SYS-009 — RELATION_UNSUPPORTED: Kaynak P=100000 clock değerini tanımlar. VERIFIED_BY gerekçesi window sayacı ve production zaman tabanı kontrolüne dayanıyor. Sunulan Doğrulama metni, bu kontrollerin algoritma başlangıçları arasındaki P değerini ölçtüğünü göstermiyor.
+- MAPPING_REVIEW_FINDING: SYS-SYS-010 — ASSESSMENT_INCOMPLETE: Koşullar alanı, 1000000 clock ve 10 ms değerlerinin 100 MHz production profili için verildiğini belirtmiyor.
+- MAPPING_REVIEW_FINDING: SYS-SYS-010 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam, önceki hazırlık veya cleanup borcu sürerken uygun due referansının korunmasını atlıyor.
+- MAPPING_REVIEW_FINDING: SYS-SYS-010 — RELATION_UNSUPPORTED: SUB-SYS-023 ayrıca fırsatın hangi kenarda açılacağını ve hangi due olaylarının dışlanacağını tanımlar. Fazın korunmasına ilişkin ortak hüküm, tek başına PARENT_OF ilişkisini desteklemiyor.
+- MAPPING_REVIEW_FINDING: SYS-SYS-011 — RELATION_UNSUPPORTED: Doğrulama bölümü window sayacı ve sınıf kotası kontrollerini destekliyor. VERIFIED_BY gerekçesinde ayrıca belirtilen due/cleanup matrisi verilen bölümde yer almıyor.
+- VERIFIABILITY_GAP: SYS-SYS-012 — Scheduler, her WINDOWED telemetry admission'ında şu rezervleri birlikte korumalıdır: production için bir adet 64 byte'lık normal SET_REG, garantili RAM boyunda (varsayılan 8 byte) bir SET_RAM ve bir GET_RAM için konservatif yürütme rezervi ile aynı GET_RAM yanıtının W TX rezervi. Yürütme toplamı SET_REG alma, doğrulama ve uygulama sınırını; garantili SET_RAM ve GET_RAM J sınırlarını; registered teklif, sınıf geçişi ve settle giderlerini kapsamalıdır. Rezerv anlık trafiğe, READY'ye, pending durumuna veya kuyruk başının doluluğuna göre azaltılmamalıdır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SYS-SYS-012 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü 64 byte'lık SET_REG rezervini profil koşulu belirtmeden her WINDOWED telemetry admission'ına uyguluyor. Kaynak 64 byte'lık normal işlemi production profiliyle ilişkilendiriyor ve fonksiyon profili için seçilen veya ölçülen değeri kullanıyor.
+- VERIFIABILITY_GAP: SYS-SYS-013 — Gerçek zaman garantisi tek bir payload limitine dayandırılmamalı; ayrıca şunlar doğrulanmalıdır: Engine, TX, guard ve gözlem sınırlarını içeren sayısal timing closure profili; garantili SET_REG işleminin normal metadata ve payload alımının başlangıcından doğrulama ve uygulamanın tamamlanmasına kadar sonlu süre sınırı; izinli RX trafiği (no-burst profilinin üç zorunlu trafik kuralı ve ayrı GET_REG garanti kapsamı notu); paketlerin ve kuyruk başının zamanında hazır olması; kuyruk başı boyutu; RAM-safe aralığı; karşı tarafların sonlu servis sınırları; TX ilerleme koşulları.: kabul kriteri kaynakta belirtilmemiş; DERIVA kriter icat etmez, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SYS-SYS-013 — ASSESSMENT_INCOMPLETE: Açık kapsam, paket ve kuyruk başının zamanında hazır oluşunun, kuyruk başı boyutunun, gerçek RAM-safe aralığının ve TX ilerleme koşullarının ürün bileşiminde doğrulanmasını atlıyor. Admission ve ledger kuralları bu koşulları tanımlar veya denetler, fiilen sağlandıklarını ise kaynak göstermiyor.
+- MAPPING_REVIEW_FINDING: SYS-SYS-013 — COVERAGE_BASIS: Üretim ve bağımlılık sırası bölümü ölçüm ve entegrasyon işlerine işaret ediyor. SATISFIED_BY ilişkisinin dayandırıldığı bu bölüm, süre sınırlarının gerçek bileşim için belirlendiğini göstermiyor.
+- MAPPING_REVIEW_FINDING: SYS-SYS-013 — COVERAGE_BASIS: Doğrulama bölümü profil izlenebilirliği için bir kabul ölçütü tanımlıyor. SATISFIED_BY ilişkisinin dayandırıldığı bu kontrol, gerçek bileşimin sayısal sınırlarının ölçüldüğünü veya doğrulandığını göstermiyor.
+- VERIFIABILITY_GAP: SYS-SYS-014 — Host servis hedefi (TBD) yalnız sayılan bir SET_REG, bir 8-byte SET_RAM ve bir 8-byte GET_RAM işini kapsamalıdır; aynı WINDOWED window'undaki GET_REG bu hedefin kapsadığı trafiğe dahil değildir ve GET_REG bulunan window'da sayılan hedef garanti edilmez, koşullu kalır. WINDOWED GET_REG mevcut Scheduler sırası ve admission koşullarıyla desteklenmelidir. Nominal süreler koşulsuz bir host yanıt SLA'sı değildir ve no-burst profilinin kurallarına uyulması bu sürümde RX FIFO taşmazlığı veya işlem kabul sınırları garantisi vermez.: kabul kriteri kaynakta belirtilmemiş; DERIVA kriter icat etmez, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SYS-SYS-014 — ASSESSMENT_INCOMPLETE: Koşullar alanı yalnızca aynı window'da GET_REG bulunmamasını kaydediyor. Kaynakta sayılan diğer koşullar GET_REG bulunmadığında da servis hedefi için geçerlidir.
+- MAPPING_REVIEW_FINDING: SYS-SYS-015 — RELATION_UNSUPPORTED: Doğrulama bölümündeki reset kontrolü production zaman tabanıyla ilgilidir. VERIFIED_BY gerekçesinde belirtilen REG_MAP generated WINDOWED başlangıcı kontrolü verilen bölümde gösterilmiyor.
+- MAPPING_REVIEW_FINDING: SYS-SYS-016 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam ilk due'dan söz ediyor ancak referansın izinli MODE gözlemi olduğunu ve aynı kenardaki veya daha önceki due olaylarının dışlandığını kaydetmiyor.
+- MAPPING_REVIEW_FINDING: SYS-SYS-016 — RELATION_UNSUPPORTED: Doğrulama bölümü geçiş matrisinden söz ediyor. VERIFIED_BY gerekçesinde sayılan M=D−1, M=D ve M=D+1 kontrolleri verilen bölümde gösterilmiyor.
+- MAPPING_REVIEW_FINDING: SYS-SYS-017 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam skip'i ve sonraki due'daki fırsatı içeriyor ancak S'siz kapanıştan sonra mevcut admission ve apply koşullarının geçerliliğini koruduğunu atlıyor.
+- MAPPING_REVIEW_FINDING: SYS-SYS-017 — RELATION_UNSUPPORTED: Doğrulama bölümü S'siz dalın RELEASED davranışı için bir kontrol veriyor. VERIFIED_BY gerekçesinde belirtilen çoklu due kontrolü verilen bölümde gösterilmiyor.
+- MAPPING_REVIEW_FINDING: SYS-SYS-018 — RELATION_UNSUPPORTED: VERIFIED_BY gerekçesindeki telemetry periyodu kontrolü tek başına yeni telemetry işi açılmamasını, sınıfların sınırlı turlarda değerlendirilmesini veya RAM-safe koşullarının korunmasını sınamıyor. Doğrulama bölümünde RAM-safe ve Q kontrolleri ayrı belirtiliyor.
+- MAPPING_REVIEW_FINDING: SYS-SYS-019 — COVERAGE_BASIS: Dinamik admission bölümü kabul koşullarını tanımlıyor. Bu bölüme verilen SATISFIED_BY ilişkisi, kabul koşulu sağlanmadığında kuyruk başının pop edilmemesi ve sonraki sınıfa geçilmesi davranışını göstermiyor. Davranış genel mimari bölümünde açıkça belirtiliyor.
+- MAPPING_REVIEW_FINDING: SYS-SYS-019 — RELATION_UNSUPPORTED: Bu kontrol, GET yazıcı hatasından sonraki seçime ilişkindir. VERIFIED_BY ilişkisinin işaret ettiği regresyonlar, admission koşulu sağlanmadığında kuyruk başının pop edilmeden sonraki sınıfa geçildiğini sınayan bir kontrol göstermiyor.
+- MAPPING_REVIEW_FINDING: SYS-SYS-021 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam, borç sürerken yaş ve kotaların da uygun due'da başladığını ve son gerekli gerçek cleanup gözleminden sonraki kenar sınırının S seçimine de uygulandığını belirtmiyor.
+- VERIFIABILITY_GAP: SYS-SYS-022 — WINDOWED modunda S seçilmişse PREPARE, admission'dan ve varsa telemetry Engine işinden önce gelmelidir. S seçilmiş olsun veya olmasın işlemler şu sırayla ilerlemelidir: descriptor ve SET_REG live-apply fırsatı → SET_RAM → GET_REG → GET_RAM. Live-apply fırsatında REG_MAP tamamlanmış pending shadow descriptor güncellemesini LIVE tabloya yayınlarsa bunu atomik olarak yapmalıdır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SYS-SYS-022 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam ve doğrulama yükümlülüğü, S seçilen dalda descriptor inhibit settle ve özet adımlarını, S seçilmeyen dalda ise skip davranışını atlıyor.
+- MAPPING_REVIEW_FINDING: SYS-SYS-022 — ASSESSMENT_INCOMPLETE: Açık kapsam atomik yayının tanımını bütünüyle eksik gösteriyor. Genel mimari koşullu atomik yayını belirtiyor ve Scheduler izin davranışını tanımlıyor. İncelenen kapsamda görünmesi gereken boşluk, atıf yapılan REG_MAP commit sözleşmesinin sağlanan kesitlerde yer almamasıdır.
+- MAPPING_REVIEW_FINDING: SYS-SYS-022 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü REG_MAP güncellemesinin yayımlanmasını koşulsuz olarak bekliyor. Kaynak, uygun live-apply fırsatında tamamlanmış pending shadow descriptor güncellemesi yayımlanırsa yayının atomik olmasını öngörüyor.
+- MAPPING_REVIEW_FINDING: SYS-SYS-022 — RELATION_UNSUPPORTED: SUB-SYS-001 için verilen PARENT_OF gerekçesi bu bağı PREPARE ve admission sırasıyla açıklıyor. Sağlanan hedef ifadesi ve bölüm, DESC inhibit settle, PREPARE ve oturuma ait SUMMARY akışı üzerinden bağı destekliyor. Hedefin admission sırasını ayrıntılandırdığı gösterilmiyor.
+- MAPPING_REVIEW_FINDING: SYS-SYS-022 — RELATION_UNSUPPORTED: Doğrulama kesitindeki regresyon atfı WINDOWED GET_REG desteğine ilişkindir. VERIFIED_BY gerekçesinde ayrıca belirtilen descriptor apply kontrolleri sağlanan kesitte gösterilmiyor.
+- MAPPING_REVIEW_FINDING: SUB-GEN-003 — ASSESSMENT_INCOMPLETE: Koşullar ve karşılanan kapsam, kuralın üye adından bağımsız olarak bütün desteklenen normal ve DEMO profillerinde uygulandığını ve exit 2 reddinin genişliğe sığan sayısal resetle sınırlı olduğunu açıkça belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-GEN-003 — RELATION_UNSUPPORTED: VERIFIED_BY gerekçesindeki PROTOCOL_VERSION sayısal reset ret matrisi, Yerel kontroller ve kabul ölçütleri bölümünün sağlanan kesitinde gösterilmiyor.
+- MAPPING_REVIEW_FINDING: SUB-GEN-004 — ASSESSMENT_INCOMPLETE: Koşullar boş bırakılmış. Karşılanan kapsam, genel sayısal reset kuralının `role=PROTOCOL_VERSION` dışındaki cell'lere uygulandığını, değerin USER CONFIG register tanımından alındığını ve MODE/DESCRIPTOR sıfır koşulunun bütün desteklenen normal ve DEMO profillerini kapsadığını belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-GEN-004 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam, MODE ve DESCRIPTOR kuralının üye adlarından bağımsız olduğunu ve exit 2 reddinin genişliğe sığan sıfır dışı reset değerine uygulandığını belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-GEN-004 — RELATION_UNSUPPORTED: VERIFIED_BY gerekçesindeki MODE ve DESCRIPTOR reset kabul matrisi, Yerel kontroller ve kabul ölçütleri bölümünün sağlanan kesitinde gösterilmiyor.
+- MAPPING_REVIEW_FINDING: SUB-GEN-005 — ASSESSMENT_INCOMPLETE: Kapsanan alan kaydırma yoluyla türetmeyi belirtiyor, ancak VERSION_WORD için bağımsız girdi ve RTL literal'i yasağını içermiyor.
+- VERIFIABILITY_GAP: SUB-GEN-008 — Son kullanıcı ICD'sinin Word yayın biçimi Word şablon sözleşmesine uymalıdır.: kabul kriteri kaynakta belirtilmemiş; DERIVA kriter icat etmez, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-GEN-008 — ASSESSMENT_INCOMPLETE: İncelenen ve açık kapsam boş bırakılmış. İncelenen satır Word yayın biçiminin hangi sözleşmeye bağlı olduğunu gösteriyor. Atıf yapılan Word şablonunun hükümleri sunulan bölümlerde yer almadığı için biçim uygunluğu açık kalıyor.
+- MAPPING_REVIEW_FINDING: SUB-GEN-030 — ASSESSMENT_INCOMPLETE: Kapsanan alan katalog uyumunu ve tanım sırasını belirtiyor, ancak production kodları ile ALIASES word_count değerlerinin USER CONFIG'te açıkça yazılması gerektiğini ve varsayılan içeriğin düzenlenebilir olduğunu belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-GEN-036 — ASSESSMENT_INCOMPLETE: İşaretleme kuralı üretilen çıktılar için geçerlidir. Değerlendirmenin koşulları yalnız --demo verilmesini belirtiyor. Kabul ölçütünde adı geçen host JSON işaretinin gözlemlenebilmesi için çağrının dosya çıktısı üretmesi gerekir. --check kullanıldığında host JSON yazılmaz.
+- VERIFIABILITY_GAP: SUB-GEN-037 — Yalnız normal modda eksik ASCII kodu, 0.0.0 veya eksik sürüm, eksik veya boş map_revision ya da profile_name ve eksik zorunlu açıklama üretim kapısında exit 2 ile reddedilir; DEMO'da yalnız bu üretim metadata, ASCII ve açıklama koşullarından muafiyet vardır ve diğer bütün statik doğrulamalar uygulanır.: önerilen kabul kriterindeki 0.0.0 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: SUB-GEN-037 — ASSESSMENT_INCOMPLETE: Kapsanan alan normal moddaki üretim kapısı reddini genel olarak ifade ediyor ve exit 2 sonucunu belirtmiyor. Kabul ölçütü de eksik sürüm, eksik map_revision, eksik veya boş profile_name ve eksik zorunlu açıklama durumlarını ele almıyor.
+- MAPPING_REVIEW_FINDING: SUB-GEN-038 — CONDITIONS_OR_SCOPE: Kapsanan alan --demo ve --out verilmesini ve --check kullanılmamasını üretim için yeterli gösteriyor. PATH zaten varsa bu koşullar sağlansa da çağrı exit 4 ile reddedilir ve sekiz frame'i içeren çıktı yazılmaz.
+- MAPPING_REVIEW_FINDING: SUB-GEN-038 — CONDITIONS_OR_SCOPE: --out PATH verilmesi koşulu, kaynak MD dizininin çıktı kökü olarak kullanılamayacağı kısıtını içermiyor.
+- VERIFIABILITY_GAP: SUB-GEN-042 — role=MODE veya role=PROTOCOL_VERSION olan her cell için, doğrudan tanımlar ve açılmış grup üyeleri dahil, bütün desteklenen normal ve DEMO profillerinde üye adlarından bağımsız olarak yalnız size_bytes=4 kabul edilir; diğer girdi koşulları geçerliyken 4 dışındaki pozitif genişlik Türetilmiş model sınıfında exit 3 ile reddedilir. Bu ret normal modda ve etkin DEMO doğrulama yolunda emitter'lardan, PATH denetiminden ve bütün çıktı yazımlarından önce gerçekleşir ve hiçbir çıktı yayımlanmaz.: önerilen kabul kriterindeki 4 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: SUB-GEN-042 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü, diğer girdi koşullarının geçerli olması önkoşulunu belirtmeden exit 3 bekliyor. Kaynak exit 3 sonucunu bu önkoşula bağlıyor.
+- MAPPING_REVIEW_FINDING: SUB-GEN-042 — ASSESSMENT_INCOMPLETE: Kapsanan alan doğrudan cell tanımlarını ve açılmış grup üyelerini, adlardan bağımsız uygulamayı ve normal mod ile etkin DEMO modelinin doğrulama yollarını belirtmiyor. Yayından önce ret ifadesi, reddin emitter'lardan, PATH denetiminden ve bütün çıktı yazımlarından önce gerçekleşmesi gerektiğini de eksik aktarıyor.
+- VERIFIABILITY_GAP: SUB-GEN-043 — MODE ve DESCRIPTOR rollerinde bütün desteklenen profillerde, normal üretimde ve DEMO'da üye adlarından bağımsız olarak yalnız sayısal 0 reset kabul edilir; diğer girdiler geçerliyken genişliğe sığan sıfır dışı değer reset ile protokol arasında tutarsızlık olarak exit 2 ile reddedilir. Bu ret PATH denetimi ve çıktı yazımından önce gerçekleşir ve hiçbir çıktı yayımlanmaz.: önerilen kabul kriterindeki 2 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: SUB-GEN-043 — CONDITIONS_OR_SCOPE: Kapsanan kapsam, sıfır dışı reset için exit 2 reddini genişliğe sığma koşuluyla sınırlamıyor. Reset taşması exit 3 kapsamındadır.
+- MAPPING_REVIEW_FINDING: SUB-GEN-043 — ASSESSMENT_INCOMPLETE: Koşullar ve kapsanan kapsam, normal ve DEMO doğrulama yollarının ikisini de belirtmiyor. Kapsam özeti ayrıca rol temelli reddin özelleştirilmiş adlarla iki açılım dalındaki sekiz DESCRIPTOR üyesinin tamamına uygulandığını ve reddin PATH denetimi ile çıktı yazımından önce gerçekleştiğini eksik bırakıyor.
+- MAPPING_REVIEW_FINDING: SUB-GEN-044 — CONDITIONS_OR_SCOPE: Kapsanan kapsam, sayısal reset için exit 2 reddini genişliğe sığan değerlerle sınırlamıyor. Kaynak, reset taşmasını ayrı bir hata sınıfına bağlıyor.
+- MAPPING_REVIEW_FINDING: SUB-GEN-044 — ASSESSMENT_INCOMPLETE: Kapsam özeti reddi yayından önce olarak tanımlıyor ve PATH denetimi ile çıktı yazımından önce gerçekleşmesi şartını eksik bırakıyor.
+- MAPPING_REVIEW_FINDING: SYS-GEN-004 — ASSESSMENT_INCOMPLETE: Kapsam özeti, aynı değerin birden çok üretilen çıktıda yer almasına izin verildiğini eksik bırakıyor.
+- MAPPING_REVIEW_FINDING: SYS-GEN-005 — ASSESSMENT_INCOMPLETE: Kapsam özeti reset değerinin türetilmesini içeriyor ve USER CONFIG'te reset girdisi olarak yalnız PROTOCOL_VERSION özel metninin kabul edildiği koşulu eksik bırakıyor.
+- MAPPING_REVIEW_FINDING: SYS-GEN-006 — CONDITIONS_OR_SCOPE: Doğrulama yükümlülüğü genişliğe sığma koşulunu içeriyor. Kapsanan kapsam ise koşulu atlayarak exit 2 reddini tüm sayısal resetlere genelliyor. Reset taşması ayrı hata sınıfındadır.
+- MAPPING_REVIEW_FINDING: SYS-GEN-007 — ASSESSMENT_INCOMPLETE: Kapsanan alan, sayısal resetin `role=PROTOCOL_VERSION` dışındaki cell'lerde genişliğe sığan bir unsigned integer olması gerektiğini belirtmiyor. MODE ve DESCRIPTOR için sayısal 0 kuralının üye adından bağımsız olarak bütün desteklenen normal ve DEMO profillerine uygulandığı da kapsamda görünmüyor.
+- MAPPING_REVIEW_FINDING: SYS-GEN-007 — RELATION_UNSUPPORTED: Yerel kontroller ve kabul ölçütleri bölümünün sağlanan kısmı, VERIFIED_BY ilişkisinin gerekçesinde belirtilen reset kabul matrisini göstermiyor.
+- MAPPING_REVIEW_FINDING: SYS-GEN-008 — ASSESSMENT_INCOMPLETE: Kapsam özeti, K/L özetini Telemetry'nin kabul edilmiş tek bir iş için çıkardığını ve özetin RTL session state'te tutulduğunu belirtmiyor. Önbellekleme yasağının sınırı config içeriğidir.
+- MAPPING_REVIEW_FINDING: SYS-GEN-009 — ASSESSMENT_INCOMPLETE: Kapsam özeti, Scheduler production profiline ait periyot, bütçe, deadline ve 64 byte garantili SET_REG boyutunu açıkça belirtmiyor. Sessiz değişiklik yasağının ölçülen Engine sınırlarına göre yapılan değişiklikleri kapsadığı da özette görünmüyor.
+- MAPPING_REVIEW_FINDING: SYS-GEN-009 — COVERAGE_BASIS: Zamanlama ve fiziksel kısıtlar bölümündeki hüküm, profil kapısında bütçe, payload ve LIMIT'in küçültülmesini ele alıyor. Bu bölüm, SATISFIED_BY ilişkisinde kendisine bağlanan 64 byte garantili SET_REG boyutunun COMM_SCHEDULER_CONFIG_PKG ile taşınmasını veya dört profil değerinin ölçülen Engine sınırlarına göre sessizce değiştirilmemesi kuralını göstermiyor.
+- MAPPING_REVIEW_FINDING: SYS-GEN-010 — ASSESSMENT_INCOMPLETE: Açık kapsam yalnız normal SET_REG ölçümünü belirtiyor. Sonlu Q/J/W, guard ve observation sınırlarının gerçek bileşimden ölçülmesi veya türetilmesi de açık işler arasında yer alıyor.
+- MAPPING_REVIEW_FINDING: SYS-GEN-010 — ASSESSMENT_INCOMPLETE: Koşullar alanı boş. Kapsanan kapıda karşılaştırma ihlalinin sonucu zamanlama profiline bağlıdır ve aritmetik önkoşul ihlali her iki profilde elaboration'ı durdurur.
+- MAPPING_REVIEW_FINDING: SYS-GEN-010 — COVERAGE_BASIS: SYSTEM_CONFIG, servis tavanları ve sürüm bölümü ölçüm ve türetme işlerini açık bırakıyor ve sahiplik sözleşmesine atıf veriyor. SATISFIED_BY gerekçesinin gösterdiği bölüm, sınırların ilgili RTL config package'ına aktarımını veya production kapısındaki denetimini kendi metninde tanımlamıyor.
+- MAPPING_REVIEW_FINDING: SYS-GEN-010 — RELATION_UNSUPPORTED: Bu hüküm, ICD içeriğine alınacak dış sınır için bir doğrulama koşulu koyuyor. SYS-GEN-011'in SYS-GEN-010'un bir alt gereksinimi olduğunu ileri süren PARENT_OF ilişkisi bu hükümden çıkmıyor.
+- MAPPING_REVIEW_FINDING: SYS-GEN-013 — ASSESSMENT_INCOMPLETE: Kapsam özeti dört öğenin anlamlarını belirtiyor. Bu dört öğenin metadata içinde yer alması da kapsanan yükümlülüğün bir parçasıdır.
+- MAPPING_REVIEW_FINDING: SYS-GEN-016 — ASSESSMENT_INCOMPLETE: Kapsam özeti Word kapak tarihinin kaynağını, hash'i ve JSON'u belirtiyor. Kaynakta ayrıca belirtilen metadata dışında tutma kuralı özette eksik.
+- MAPPING_REVIEW_FINDING: SYS-GEN-017 — CONDITIONS_OR_SCOPE: Kapsam özeti MAP_ID/CONFIG_HASH'in FPGA'ya eklenmesine genel bir yasak getirildiğini ifade ediyor. Kaynaktaki V1 yasağı register ve wire alanı biçimleriyle sınırlıdır.
+- MAPPING_REVIEW_FINDING: SYS-GEN-018 — ASSESSMENT_INCOMPLETE: Doğrulama yükümlülüğü tepkiyi TBD olarak aktarıyor. Mimari, normal modda eksik sürüm ile eksik veya boş `map_revision` ya da `profile_name` için exit 2 tepkisini tanımlıyor. Değerlendirme bu mod koşulunu ve tanımlı tepkiyi kaydetmiyor.
+- MAPPING_REVIEW_FINDING: SYS-GEN-018 — RELATION_UNSUPPORTED: Varsayılan üretmeme kuralı doğrudan tanımlanır. SUB-GEN-037 normal moddaki ret tepkisini ve DEMO muafiyetini düzenler. Kaynak, varsayılan üretmeme kuralının bu denetime bağlı olduğunu göstermiyor.
+- VERIFIABILITY_GAP: MOD-GEN-050 — Generator programı, başında düzenlenebilir tek bir USER CONFIG bölümü içermelidir; güvenilmeyen dış Python dosyası için eval veya exec gerektirmemelidir. Bu sürümde ikinci bir config biçimi zorunlu değildir; ileride eklenecek dosya tabanlı config katı bir veri şeması kullanmalıdır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-GEN-050 — CONDITIONS_OR_SCOPE: Kapsam kaydındaki `eval` ve `exec` yasağı kaynak hükmünden daha geniştir. Kaynak, güvenilmeyen dış Python dosyası için bu işlemlere gerek duyulmamasını belirtir.
+- MAPPING_REVIEW_FINDING: MOD-GEN-050 — ASSESSMENT_INCOMPLETE: Kapsam kaydı gelecekteki şema koşulunu içeriyor ve bu sürümde ikinci bir config biçiminin zorunlu olmadığını belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-GEN-050 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü `eval` veya `exec` kullanılmamasını zorunlu kılıyor. Kaynakta belirtilen doğrulanabilir yükümlülük, bu işlemlere gerek duyulmamasıdır.
+- VERIFIABILITY_GAP: MOD-GEN-052 — protocol_version, map_revision ve profile_name, USER CONFIG METADATA bölümünde açıkça yazılmış girdiler olmalıdır. METADATA bölümünün düzenlenebilir varsayılan içeriği UK-02 değerleridir: protocol_version 2.0.0, map_revision HABM-MAP-2026-11-01, profile_name HABM_100MHZ_921600_8N1.: önerilen kabul kriterindeki 2.0.0, 02 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: MOD-GEN-052 — ASSESSMENT_INCOMPLETE: Kapsam kaydı üç açık girdiyi ve UK-02 varsayılan değerlerini içeriyor. Bu varsayılan içeriğin düzenlenebilir olduğunu belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-GEN-053 — ASSESSMENT_INCOMPLETE: Kapsam kaydı katalogdaki `word_count` değerlerini ve tanım sırasını sayıyor. Bunların düzenlenebilir varsayılan içeriğin parçası olduğunu belirtmiyor.
+- VERIFIABILITY_GAP: MOD-GEN-054 — Concrete REG kataloğu, REGISTERS ve REGISTER_GROUPS bölümlerinin düzenlenebilir varsayılan içeriği olmalıdır; MODE ve PROTOCOL_VERSION rollerinin zorunlu 4-byte genişliği bu düzenlenebilirliğin dışında kalmalıdır.: önerilen kabul kriterindeki 4 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: MOD-GEN-054 — ASSESSMENT_INCOMPLETE: Kapsam kaydı Concrete REG kataloğunun düzenlenebilir varsayılan profil olduğunu belirtmiyor ve yalnız rol genişliği istisnasını anıyor. Kaynak, düzenlenebilirliğin sınırları arasında MODE ve DESCRIPTOR için sayısal 0 resetini ve `role=PROTOCOL_VERSION` için PROTOCOL_VERSION özel metnini de açıkça tanımlıyor.
+- MAPPING_REVIEW_FINDING: MOD-GEN-055 — COVERAGE_BASIS: `Sistem sınırı ve bileşenler` bölümü kod üretiminin sınırını belirtir. Bu hüküm, Markdown ve bağlam metninin config olarak ayrıştırılmamasını tek başına göstermez. Bu davranış `USER CONFIG ve DEMO` bölümünde açıkça tanımlanır.
+- MAPPING_REVIEW_FINDING: MOD-GEN-057 — RELATION_UNSUPPORTED: SUB-GEN-037 kapsamındaki eksik ASCII kodu reddi yalnız normal modda geçerlidir. Generator'ın eksik ASCII değerini doldurmaması ayrı bir hükümdür ve kaynak bu davranışın üretim kapısındaki redde bağlı olduğunu göstermiyor.
+- VERIFIABILITY_GAP: MOD-GEN-058 — Sabit DEMO kümesi şu içeriğe uymalıdır: REGIONS yalnız DEMO_REGION (ASCII X, 0x58), ALIASES yalnız DEMO_ALIAS (ASCII A, 0x41, word_count=4, 32 byte) içerir; sürüm 0.0.0'dır; map_revision="DEMO" ve profile_name="DEMO" sabit değerlerdir; kullanıcı bölümlerinin tamamı bulunur, REGISTERS içinde MODE (address 0x0000) ve PROTOCOL_VERSION (address 0x0008) size_bytes=4 ile tanımlıdır ve DIAGNOSTIC_BINDINGS dahildir; MODE ve DESCRIPTOR resetleri sayısal 0, PROTOCOL_VERSION cell'inin reseti PROTOCOL_VERSION özel metnidir; REGISTER_GROUPS tek role=DIAG_COUNTER grubunu member_names dalıyla içerir; telemetry örneğinin RAM kaynağı DEMO_REGION/DEMO_ALIAS OFFSET 16, LENGTH 8, REG kaynağı PROTOCOL_VERSION cell'idir (LENGTH 4); dört servis tavanı 512 varsayılanlarıdır ve statik doğrulama aralıklarıyla uyumludur; SYSTEM_CONFIG sabit `0xFC00/0x0400` profilidir ve max_telemetry_payload_bytes açıkça 512 yazılır.: önerilen kabul kriterindeki 0x58, 0x41, 0.0.0, 0x0000, 0x0008, 0xFC00, 0x0400, 16 /LENGTH, 512 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: MOD-GEN-058 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütündeki içerme kontrolü, fazladan region, alias veya `role=DIAG_COUNTER` grubu bulunan bir kümeyi geçirebilir. Ölçüt ayrıca kullanıcı bölümlerinin tamamını, zorunlu reset değerlerini ve `member_names` dalını sınamıyor.
+- VERIFIABILITY_GAP: MOD-GEN-059 — Generator normal modda DEMO kümesine erişmemelidir.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-GEN-059 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü DEMO kümesiyle herhangi bir değer ortaklığını dışlıyor. `0xFC00` ve `0x0400` normal modda da sabit profil değerleridir. Çıktıda bu değerlerin görülmesi DEMO kümesine erişildiğini göstermez.
+- MAPPING_REVIEW_FINDING: MOD-GEN-060 — ASSESSMENT_INCOMPLETE: Kapsam kaydı USER CONFIG'in tamamının DEMO kümesiyle değiştirilmesini içeriyor ve eksik değer doldurulmaması hükmünü belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-GEN-062 — ASSESSMENT_INCOMPLETE: Kapsam kaydındaki üretim kapısı ifadesi muafiyetin sınırını açık bırakıyor. Muafiyet, normal moda özgü metadata, ASCII ve açıklama koşullarıyla sınırlıdır. Üretim kapısındaki reset ile protokol tutarlılığı denetimi DEMO'da da uygulanır.
+- MAPPING_REVIEW_FINDING: MOD-GEN-063 — COVERAGE_BASIS: Amaç, kapsam ve çalışma sözleşmesi bölümü exit 2 kodunun genel anlamını tanımlar. DEMO'da reset-protokol tutarlılığı denetiminin etkin kalması ve ihlalin exit 2 ile sonuçlanması USER CONFIG ve DEMO bölümünde tanımlanır.
+- MAPPING_REVIEW_FINDING: MOD-GEN-063 — ASSESSMENT_INCOMPLETE: Kapsam kaydında exit 2 hükmünün cell genişliğine sığan tutarsız reset değerleri için geçerli olduğu ve reset taşmasının Türetilmiş model sınıfında kaldığı belirtilmemiş.
+- VERIFIABILITY_GAP: MOD-GEN-064 — DEMO muafiyetleri rol genişliği model denetimini kaldırmamalıdır; DEMO'da diğer girdi koşulları geçerliyken bu denetimin ihlali exit 3 ile sonuçlanmalıdır.: önerilen kabul kriterindeki 3 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: MOD-GEN-064 — COVERAGE_BASIS: Amaç, kapsam ve çalışma sözleşmesi bölümü exit 3 kodunun genel anlamını tanımlar. DEMO muafiyetinin rol genişliği denetimini kaldırmadığı ve ihlalin hangi koşulda exit 3 ile sonuçlandığı USER CONFIG ve DEMO bölümünde tanımlanır.
+- MAPPING_REVIEW_FINDING: MOD-GEN-064 — ASSESSMENT_INCOMPLETE: Kapsam kaydında denetimin MODE ve PROTOCOL_VERSION rollerindeki doğrudan tanımları ve açılmış grup üyelerini kapsadığı, exit 3 hükmünün ise 4 dışındaki pozitif genişlikler için verildiği belirtilmemiş.
+- VERIFIABILITY_GAP: MOD-GEN-065 — --out kuralı DEMO çalışmasında da normal modda olduğu gibi uygulanmalıdır.: kabul kriteri kaynakta belirtilmemiş; DERIVA kriter icat etmez, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-GEN-065 — ASSESSMENT_INCOMPLETE: Koşul ve kapsam kaydında `--check` istisnası, kaynak MD dizini kısıtı ve `--out` eksikliğinde exit 2 sonucu belirtilmemiş. Bu davranışları sınayan zorunlu doğrulamanın kabul ölçütü de boş.
+- MAPPING_REVIEW_FINDING: MOD-GEN-065 — RELATION_UNSUPPORTED: `--out` hükmü çağrı sözleşmesine bağlanır. Verilen bölümlerde bu hükmü MOD-GEN-062 kapsamındaki statik doğrulamaların bir alt gereksinimi olarak gösteren dayanak bulunmuyor.
+- MAPPING_REVIEW_FINDING: MOD-GEN-066 — ASSESSMENT_INCOMPLETE: Çıktıdaki sekiz frame'in karşılaştırılması, `--demo` ile birlikte geçerli bir `--out PATH` verilen ve `--check` kullanılmayan bir üretim çağrısı gerektirir. Koşul kaydı yalnızca `--demo` seçeneğini içeriyor.
+- MAPPING_REVIEW_FINDING: SYS-GEN-019 — ASSESSMENT_INCOMPLETE: Kapsam kaydında SYSTEM_CONFIG girdisinin açık ve düzenlenebilir derleme zamanı varsayılanının 512 olduğu belirtilmemiş.
+- MAPPING_REVIEW_FINDING: SYS-GEN-020 — CONDITIONS_OR_SCOPE: Kapsam kaydındaki “ICD dışında tutulması” ifadesi genel bir dışlama ileri sürüyor. Kaynak, kısıtı değerin ICD'de SLA veya host yanıt timeout'u olarak sunulmasıyla sınırlandırıyor.
+- MAPPING_REVIEW_FINDING: MOD-PKG-001 — RELATION_UNSUPPORTED: Alıntı ayrı elaboration assertion'larını COMM_CONFIG_PKG sözleşmesinde tanımlıyor. `communication.md` dosyasının verilen Doğrulama kesitinde, VERIFIED_BY gerekçesinde belirtilen UART link bağları satırı yer almıyor.
+- VERIFIABILITY_GAP: SUB-PKG-016 — BRAM controller isteğindeki READ ve WRITE seçimi mevcut port bit ve tip sözleşmesini korumalıdır.: kabul kriteri kaynakta belirtilmemiş; DERIVA kriter icat etmez, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-PKG-016 — ASSESSMENT_INCOMPLETE: Alıntı mevcut sözleşmenin korunmasını istiyor. Denetim için gerekli READ ve WRITE port bitleri ve tip tanımları verilen bölümlerde gösterilmemiş. Bu bilgi eksiği açık kapsamda kaydedilmemiş.
+- MAPPING_REVIEW_FINDING: SUB-PKG-018 — ASSESSMENT_INCOMPLETE: Kapsam kaydında 10 ms sınırının 100 MHz referansına bağlı olduğu, gerektiğinde aynı COMM_CONFIG_PKG profilinin güncellendiği ve entegrasyon raporuna hangi bilgilerin yazıldığı belirtilmemiş.
+- MAPPING_REVIEW_FINDING: SUB-PKG-018 — ASSESSMENT_INCOMPLETE: Verilen bölümler entegrasyon kabul koşulunu tanımlıyor. Gerçek board ve bridge ölçümü, değerlendirme sonucu ve kullanılan watchdog değerinin rapor kaydı bu bölümlerde gösterilmediği hâlde açık kapsam boş bırakılmış.
+- VERIFIABILITY_GAP: SUB-PKG-027 — Production'daki garantili SET_REG işlemi, doğrudan REG_MAP yolunda metadata ve payload alımının başlangıcından normal doğrulama ve uygulamanın tamamlanmasına kadar RTL'den ölçülen sonlu bir sınır (TBD) içinde tamamlanmalıdır. Bu sınır R_exec üzerinden production kabul kapısının ikinci şartına girer. SET_REG bir Engine işi değildir. SET akışında reset bekleten bir değişmez hatası oluşursa SET_REG'in sonlu sürede bitmesi garanti edilmez.: kabul kriteri kaynakta belirtilmemiş; DERIVA kriter icat etmez, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-PKG-027 — ASSESSMENT_INCOMPLETE: Koşul, garantili SET_REG işleminin production profilinde seçilmiş 64 byte boyutunu belirtmiyor. Açık kalan ölçüm bu boyuttaki normal SET_REG işlemine aittir.
+- MAPPING_REVIEW_FINDING: SUB-PKG-027 — COVERAGE_BASIS: Bu satır ölçüm yükümlülüğünü ve ölçümün kapsamını belgeliyor. Bölüme kurulan SATISFIED_BY ilişkisi, sonlu RTL süre sınırının ölçülmüş olduğunu gösteren bir hükme dayanmıyor.
+- MAPPING_REVIEW_FINDING: SUB-PKG-027 — RELATION_UNSUPPORTED: Doğrulama bölümünün sunulan kesiti erken JOB_CANCEL satırında kesiliyor. VERIFIED_BY gerekçesinde adı geçen WINDOWED telemetry host rezervi satırı ve ölçülen SET_REG sınırına izlenebilirlik bu kesitte gösterilmiyor.
+- VERIFIABILITY_GAP: SUB-PKG-046 — ACCESS_COST(0..8) ve LIMIT(0..8) compile-time tabloları olmalıdır.: önerilen kabul kriterindeki 0..8 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: SUB-PKG-024 — COVERAGE_BASIS: Bu satır derleme sırasını verir. COMM_SCHEDULER_PKG içeriğini Scheduler'a özgü tiplerle ve saf yardımcı fonksiyonlarla sınırlayan hüküm, SATISFIED_BY ilişkisinin hedef gösterdiği bu bölümde yer almıyor.
+- MAPPING_REVIEW_FINDING: SUB-PKG-024 — RELATION_UNSUPPORTED: Hüküm, COMM_SCHEDULER_CONFIG_PKG türetmelerinin COMM_SCHEDULER_PKG fonksiyonlarını kullandığını gösteriyor. Bu kullanım, MOD-PKG-011'in SUB-PKG-024'teki package içerik sınırını ayrıntılandıran bir alt gereksinim olduğunu göstermiyor.
+- VERIFIABILITY_GAP: SUB-PKG-047 — COMM_CONFIG_PKG içindeki UART link profili (baud, data bit, parity, stop) RTL binding'leri hedef RTL profilinden gelmeli ve COMM_ADDRESS_CONFIG pkg içindeki link referans sabitlerine eşit olmalıdır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-PKG-047 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam, baud, parity ve stop için uygulanan ayrı RX ve TX assertion'ları ile data bit referansı için uygulanan sabit 8-bit sürücü karşılaştırmasını genel bir eşitlik denetimi ifadesine indirgemiş.
+- MAPPING_REVIEW_FINDING: SUB-PKG-047 — VERIFICATION_NOT_FROM_SOURCE: Doğrulama yükümlülüğü data bit sayısını hedef RTL profilinden gelmesi gereken binding'lere dahil ediyor. Kaynak bu alan için sabit 8-bit sürücü sözleşmesine karşı karşılaştırma tanımlıyor.
+- MAPPING_REVIEW_FINDING: SUB-PKG-047 — RELATION_UNSUPPORTED: Doğrulama bölümünün sunulan kesiti erken JOB_CANCEL satırında kesiliyor. VERIFIED_BY gerekçesinde belirtilen UART link bağları satırı bu kesitte gösterilmiyor.
+- MAPPING_REVIEW_FINDING: MOD-PKG-004 — COVERAGE_BASIS: Bu bölüm derleme bağımlılıklarını ve header alias'ının sıralamaya etkisini tanımlıyor. SATISFIED_BY ilişkisine konu olan tablo satırlarının tek sahipliği, yeniden tanımlama yasağı ve satır sözleşmeleri bu bölümde gösterilmiyor.
+- MAPPING_REVIEW_FINDING: MOD-PKG-005 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam assertion'ı ve hata seviyesini kaydediyor. Aynı eşitlik için communication'da ayrı denetim yapılmaması da kapsamın bir parçasıdır.
+- MAPPING_REVIEW_FINDING: MOD-PKG-006 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam tetikleyiciyi genel bir sembol çözümleme hatası olarak ifade ediyor. Kaynak, C_DIAG_IDX_* adının ilgili REG_ADDRESS_MAP_PKG üyesinin generated slot indeks sembolüne ad üzerinden çözülememesi durumunu tanımlıyor.
+- MAPPING_REVIEW_FINDING: MOD-PKG-006 — COVERAGE_BASIS: Üretim ve bağımlılık sırası bölümü package bağımlılığını gösteriyor. Bu bölüme kurulan SATISFIED_BY ilişkisi için gereken ad üzerinden çözümleme koşulu ve bu koşulda derleme veya elaboration hatası verilmesi burada tanımlanmıyor.
+- MAPPING_REVIEW_FINDING: MOD-PKG-008 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam, sabit sahipliği ve selected-name alias kuralını kaydediyor. Doğrulama yükümlülüğünde de yer alan fiziksel derinliğin dayatılmaması bu kapsamda belirtilmemiş.
+- VERIFIABILITY_GAP: MOD-PKG-010 — Fonksiyon profilinin başlık işareti COMM_ENGINE_CONFIG_PKG'deki süre değerlerine de uygulanmalıdır.: kabul kriteri kaynakta belirtilmemiş; DERIVA kriter icat etmez, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-PKG-010 — ASSESSMENT_INCOMPLETE: Açık kapsam ve incelenen kapsam boş bırakılmış. Alıntı işaretin hangi süre değerlerine uygulanacağını bildiriyor. Sunulan bölümlerde işaretin tanımını veya bu değerlere nasıl uygulandığını gösteren bağımsız dayanak bulunmadığı değerlendirmede belirtilmemiş.
+- VERIFIABILITY_GAP: MOD-PKG-011 — COMM_SCHEDULER_CONFIG_PKG seçilmiş periyot, bütçe, deadline ve garantili boy gereksinimlerini, türetilmiş maliyet, guard ve rezerv değerlerini, ACCESS_COST(0..8) ve LIMIT(0..8) tablolarını ve production kapısı assertion'larını içermeli; türetilmiş değerleri ve tabloları Engine süre profilinden ve Scheduler'ın mevcut giderlerinden COMM_SCHEDULER_PKG fonksiyonlarıyla tek yönlü türetmelidir.: önerilen kabul kriterindeki 0..8 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: MOD-PKG-011 — RELATION_UNSUPPORTED: Doğrulama bölümünün sunulan kesiti erken JOB_CANCEL satırında kesiliyor. VERIFIED_BY gerekçesinde adı geçen production Scheduler profil kabulü satırı bu kesitte gösterilmiyor.
+- MAPPING_REVIEW_FINDING: MOD-PKG-014 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam tavanları kaydediyor. Kaynağa göre helper kullanılması da tanımlanan okuma tavanı sözleşmesinin bir parçasıdır.
+- MAPPING_REVIEW_FINDING: MOD-PKG-015 — RELATION_UNSUPPORTED: Kaynak, Boyutlandırma satırını servis generic'lerinin generated maksimumlarla eşitliğine bağlıyor. Doğrulama tablosunun sunulan kesiti, VERIFIED_BY gerekçesinde ileri sürülen taşmasız temsil denetimini göstermiyor.
+- MAPPING_REVIEW_FINDING: SUB-PKG-048 — COVERAGE_BASIS: Alıntı gereksinimin ayrım ilkesini tekrar ediyor. Sunulan bölümler, fiziksel adres geçerliliğinin işlem kapasitesinden bağımsız olarak denetlendiğini gösteren bir davranış veya arayüz sözleşmesi tanımlamıyor.
+- MAPPING_REVIEW_FINDING: MOD-PKG-016 — ASSESSMENT_INCOMPLETE: Koşullar boş bırakılmış. Üretim profilindeki atama yasağının belirleyici koşulu, karşı tarafın sonlu sınırlarının henüz bilinmemesidir.
+- MAPPING_REVIEW_FINDING: MOD-PKG-017 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam raporlama ve kabul ölçütünü genel ifade ediyor. Kaynak, bu kapsamı production seçimi `"auto"` olan üç adlandırılmış style sabiti için tanımlıyor.
+- VERIFIABILITY_GAP: SUB-PKG-049 — REG kaynağı ile `GENERIC_TX_MESSAGE_WRITER` birleşiminin süre hesabında gerçek sonlu hazırlık gecikmesi, 2 clock/byte değerine ek olarak ayrıca hesaba katılmalıdır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-PKG-049 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam, hazırlık gecikmesi hesabının REG kaynağı ile `GENERIC_TX_MESSAGE_WRITER` birleşimine ait olduğunu belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-PKG-049 — VERIFICATION_NOT_FROM_SOURCE: Doğrulama yükümlülüğü hazırlık gecikmesinin 2 clock/byte değerine eklenmesini şart koşuyor. Kaynak bu değeri kullanılabilecek bir varsayım olarak veriyor ve gerçek sonlu hazırlık gecikmesinin ayrıca hesaba katılmasını zorunlu kılıyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-001 — ASSESSMENT_INCOMPLETE: Kapsam kaydı, değerlerin Scheduler production profilinde seçildiğini ve sessiz değişiklik kuralının ölçülen Engine sınırlarına göre yapılan değişiklikleri kapsadığını belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-001 — RELATION_UNSUPPORTED: VERIFIED_BY gerekçesindeki profil izlenebilirliği senaryosu rezerv hesabını ve SET_REG süre sınırının kökenini denetler. Atıf, seçilmiş değerlerin COMM_SCHEDULER_CONFIG_PKG tarafından taşınmasını ve ölçülen Engine sınırlarına göre sessizce değiştirilmemesini doğrulayan bir denetim göstermiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-003 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam, Scheduler'ın payload veya backend adresi taşımaması ve kaynak türünü veya descriptor adreslerini çözmemesi hükümlerini içermiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-006 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam, R'nin ortak reset bırakıldıktan sonraki ilk normal yükselen clock kenarı olduğunu ve sayacın FREE boyunca ilerlemeye devam ettiğini belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-007 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam, window periyodunun telemetry periyodundan türetildiğini ve bu türetimin ayrı sayısal window girdisini dışladığını belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-007 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam, önceki hazırlık veya cleanup borcu sürerken de yüklemelerin due kaymadan bütün kontrol fazlarında uygulanmasını, uygun olmayan due'da remaining_window değerinin sıfıra inip sonraki uygun due'ya kadar sıfırda kalmasını ve temizlik süresinin sayaçlara geri eklenmemesini içermiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-007 — ASSESSMENT_INCOMPLETE: Kapsam kaydındaki M kenarı dışlaması, M'nin izin ve settle kuralıyla yapılan canlı MODE gözlemi olduğunu, önceki due'ların da dışlandığını ve fırsatı M'den kesinlikle sonraki ilk due'nun açtığını belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-007 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam, dışlanan due'nun S seçimi, S'siz skip veya yeni borç üretmemesi ile önceki ledger ve gerçek terminal gözlemlerinin korunmasını içermiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-008 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam, hatanın kotayı geri vermemesi, kota yenilemesinin eski işi yeniden kabul etmemesi ve sahiplik koşullarını koruması ile window'un algoritma periyodundan ve duplicate epoch'tan bağımsızlığını içermiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-008 — RELATION_UNSUPPORTED: Doğrulama bölümü sınıf kotası kurallarını Window sayacı ve production zaman tabanı satırında kapsıyor. VERIFIED_BY gerekçesinin Due/cleanup matrisine atfettiği yalnız JOB_FIRE'da kota tüketimi ölçütü, verilen matris satırlarında yer almıyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-009 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam, o_EPOCH_CLEAR_P darbesinin GET_RAM_DUPLICATE_GUARD seen listesini boşaltmasını ve reset sonrası ilk darbenin R'ye bağlanmadığına ilişkin zamanlama sınırını belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-011 — ASSESSMENT_INCOMPLETE: Koşullar boş bırakılmış. Kapsam özeti, DESC inhibit'in iznin açılmasını engellediğini ve temel durumda REG_MAP için iki tam cycle'lık fırsatın korunduğunu belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-011 — RELATION_UNSUPPORTED: Bu doğrulama hükmü apply ve host sırasını denetler. VERIFIED_BY gerekçesindeki descriptor apply izin ve settle senaryosu verilen Doğrulama kesitinden izlenemiyor.
+- VERIFIABILITY_GAP: MOD-SCH-012 — o_MODE_COMMIT_ALLOWED; WINDOWED'da aktif window sonundaki bekleme adımında, FREE turunun MODE poll adımında veya WINDOWED'da window başlamamışsa güvenli noktada açılır; güvenli nokta prepared borcun gerçek RELEASED_P ile kapanmasından sonra ve ilk PREPARE veya o_JOB_VALID teklifinden öncedir. İzin diğer kontrol fazlarında 0'dır ve ilgili noktadan sonraki ilk PREPARE veya o_JOB_VALID teklifinden önce düşer. İzin F kenarında registered olarak açılırsa Scheduler canlı MODE'u en erken F+2'de izinli gözlem olarak kullanır; eşdeğer belgelenmiş settle kullanılabilir. Scheduler MODE'u yalnız izinli poll ve settle noktasında i_WINDOWED_MODE'dan gözler. WINDOWED→FREE geçişi aktif window sonunda yapılır; window başlamamışsa prepared borç kapatılarak güvenli noktada geçilebilir.: önerilen kabul kriterindeki 2 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: MOD-SCH-012 — ASSESSMENT_INCOMPLETE: Koşullar boş bırakılmış. Kapsam özeti açılma noktalarını anıyor ancak window başlamamışken geçerli olan güvenli noktanın iki olay sınırını belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-012 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü F+2 alt sınırını F kenarındaki her açılışa uyguluyor. Kaynak bu zamanlamayı registered açılış koşuluna bağlıyor ve eşdeğer belgelenmiş settle'a izin veriyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-014 — ASSESSMENT_INCOMPLETE: Koşullarda yalnız WINDOWED belirtilmiş. S'siz skip, uygun due ile açılmış bir fırsat gerektirir. İzinli FREE→WINDOWED gözlemiyle aynı kenardaki veya daha eski due'ların dışlandığı kapsam özetinde de belirtilmiyor.
+- VERIFIABILITY_GAP: MOD-SCH-015 — Önceki hazırlık veya cleanup borcu sürerken yeni S seçilmez ve PREPARE başlatılmaz. Cleanup için jobsız prepared CANCEL ve PREPARE_ERROR yolunda gerçek RELEASED_P; kabul edilmiş telemetry'de bağımsız JOB terminali ve RELEASED_P; commit edilmiş mesajda ayrıca registered PSB serbest bırakma gözlemiyle bank ve wire gözlemleri tamamlanmalıdır. Son gerekli gerçek Scheduler gözlemi E kenarında kaydedilmişse seçim en erken E+1'de, o kenardaki OUTPUT_VALID ve S koşullarıyla yapılır; E'nin due ile aynı kenar olması bu sınırı atlatmaz. Güvenli output yoksa fırsat S'siz bekleme ve kapanış kuralını izler. Birden çok due beklenmişse yalnız en son due'nun hâlâ açık fırsatı değerlendirilir; eski output'lar veya fırsatlar biriktirilmez.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-SCH-015 — ASSESSMENT_INCOMPLETE: Kapsam özeti E+1 sınırını veriyor. Boş bırakılan koşullar, seçimin o kenardaki OUTPUT_VALID ve S koşullarına bağlı olduğunu ve E ile due çakıştığında da aynı sınırın geçerli olduğunu belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-015 — VERIFICATION_NOT_FROM_SOURCE: Doğrulama yükümlülüğündeki ifade registered PSB serbest bırakma gözlemini hem bank hem de wire kapanışına bağlıyor. Kaynak bu gözlemciyi bank serbest bırakması için tanımlıyor ve ayrı wire gözlemini de şart koşuyor.
+- VERIFIABILITY_GAP: MOD-SCH-016 — Settle ve PREPARE akışı yalnız S seçilmiş fırsata uygulanır: cleanup sonrası seçimden sonra Scheduler önce o_DESC_COMMIT_ALLOWED için 0 üretir; registered çıkış F kenarında düşerse PREPARE en erken F+2'de sunulur; eşdeğer belgelenmiş settle kullanılabilir.: önerilen kabul kriterindeki 2 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: MOD-SCH-016 — RELATION_UNSUPPORTED: Bu doğrulama hükmü yeni PREPARE ve SUMMARY kullanılmasını sınar. VERIFIED_BY gerekçesindeki descriptor apply settle senaryosu verilen Doğrulama kesitinden izlenemiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-016 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü F+2 alt sınırını registered çıkış koşulu olmadan uyguluyor. Kaynak verdiği F+1 örnekleme ve F+2 PREPARE zamanlamasına eşdeğer belgelenmiş settle kullanılmasına izin veriyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-017 — ASSESSMENT_INCOMPLETE: Kapsam özeti K ve L'nin yakalanmasını ve JOB_FIRE sonrası CANCEL sınırını içeriyor. PREPARE_ERROR'ın SUMMARY bekleme kuralındaki istisnası ve START'ın yalnız Engine tarafından üretilmesi kapsam özetinde eksik.
+- MAPPING_REVIEW_FINDING: MOD-SCH-017 — RELATION_UNSUPPORTED: Seçim ve kapanış senaryosu yeni PREPARE ve SUMMARY kullanımını destekliyor. VERIFIED_BY gerekçesinde ayrıca anılan START/SESSION başlangıç iptali senaryosu verilen Doğrulama kesitinden izlenemiyor.
+- VERIFIABILITY_GAP: MOD-SCH-018 — Prepared context (PREPARE taraması ve SUMMARY kabulünden sonra Engine START'ı veya Scheduler CANCEL'ı gelene kadar saklanan hazırlık durumu) için hazırlık sonucu şöyle işlenir: K=0 ve L=0 normal boş sonuç olarak kabul edilir, CANCEL üretilir, RELEASED_P beklenir ve diagnostic üretilmez; K>0 ve L>LIMIT(K) ise bir CFG_OVER_BUDGET üretilir, CANCEL gönderilir ve RELEASED_P beklenir; S seçilmiş, statik denetimden geçmiş, legal ve boş olmayan hazırlanmış fırsatta JOB_FIRE olmadan start_deadline sınırı ilk aşılırsa veya kaynak bütçesi reddi (iki rezerv eşiği ya da Q eşitsizliği) oluşursa bir MISSED üretilir (kaynak bütçesi reddinde ret anında, start_deadline durumunda sınırın ilk aşıldığı kenarda), CANCEL gönderilir ve RELEASED_P beklenir; sonuç geçerli ve admission'dan geçiyorsa Engine'e JOB_TELEMETRY teklif edilir.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-SCH-018 — ASSESSMENT_INCOMPLETE: Koşullar boş bırakılmış. Kapsam özeti CANCEL üreten yollar için ortak sahiplik sınırını, yani tamamlanmış SUMMARY kabulünden sonra ve JOB_FIRE öncesinde CANCEL üretildiğini belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-018 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü geçerli sonucu JOB_TELEMETRY teklifi için yeterli sayıyor. Kaynak ayrıca admission'dan geçilmesini şart koşuyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-018 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü MISSED beklentisini legal ve boş olmayan fırsatlara genelliyor. Kaynak S seçilmiş, hazırlanmış ve statik denetimden geçmiş fırsatı şart koşuyor ve zaman sınırı yolunda ilk aşım kenarını belirtiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-019 — ASSESSMENT_INCOMPLETE: Doğrulama yükümlülüğü top-level sınıflandırmasını içeriyor. Kapsam özeti yerel istisna yolunu ve DESC inhibit çözülmesini anıyor ancak INTERNAL_FAULT sınıflandırmasını belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-019 — RELATION_UNSUPPORTED: Bu hüküm PREPARE_ERROR kapanış senaryosunu destekliyor. VERIFIED_BY gerekçesinde ayrıca anılan descriptor apply senaryosu verilen Doğrulama kesitinden izlenemiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-020 — ASSESSMENT_INCOMPLETE: Koşullarda yalnız FREE modu yazıyor. Kapsam özeti eski prepared context'in kapanışını anıyor ancak CANCEL için tamamlanmış SUMMARY kabulü ile JOB_FIRE arasındaki üretici sınırını ve gerçek `RELEASED_P` koşulunu belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-022 — ASSESSMENT_INCOMPLETE: Koşullar boş bırakılmış ve kapsam özeti yalnız RAM admission eşitsizliğini anıyor. Kaynak süre eşitsizliğiyle birlikte `ram_safe` koşulunu da zorunlu tutuyor.
+- VERIFIABILITY_GAP: MOD-SCH-024 — LIMIT(K)'nın sahibi COMM_SCHEDULER_CONFIG_PKG'dir ve şöyle hesaplanır: LIMIT(0)=0; fixed(K)=C_J_TLM+ACCESS_COST(K); fixed(K)>=execution_budget ise LIMIT(K)=0; aksi halde LIMIT(K)=min(structural_max, floor((execution_budget-fixed(K))/byte_cost)), yani K>0 ve fixed(K)<execution_budget için C_J_TLM+ACCESS_COST(K)+byte_cost*L <= execution_budget koşulunu sağlayan, structural_max ile sınırlı en büyük L. execution_budget, COMM_SCHEDULER_CONFIG_PKG sahipliğinde, kabul edilmiş telemetry'nin J değeri için bağlayıcı production gereksinimi olan 100000 clock'luk statik üst sınırdır; byte_cost COMM_SCHEDULER_CONFIG_PKG sahipliğinde 3 clock/byte'tır. execution_budget RAM işinin zaman korumasından (ram_safe, remaining_to_protection, Q ve ram_guard), window uzunluğundan veya window_guard'dan türetilmez; start_deadline ve host rezervi LIMIT(K) hesabına girmez.: önerilen kabul kriterindeki 1..8 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: MOD-SCH-024 — RELATION_UNSUPPORTED: VERIFIED_BY gerekçesi, Doğrulama bölümünde LIMIT(K) için profil kapsamı ve ret davranışını sınayan bir satır bulunduğunu ileri sürüyor. Profil izlenebilirliği satırı R_exec ve R_tx hesabını denetliyor. Admission ve sıra regresyonları satırı ise yalnız LIMIT(K) ayrımına değiniyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-026 — ASSESSMENT_INCOMPLETE: Değerlendirme iki rezerv eşiğinin yalnız admission'da uygulandığını kaydediyor ancak WINDOWED telemetry kabulü için her iki eşitsizliğin de zorunlu olduğunu ve rezervin anlık host durumuna göre azaltılmadığını kapsamda belirtmiyor.
+- VERIFIABILITY_GAP: MOD-SCH-027 — start_deadline, COMM_SCHEDULER_CONFIG_PKG sahipliğinde bağlayıcı production gereksinimi olan 300000 clock'tur; en son uygun due'dan ölçülen selected_age ile karşılaştırılan telemetry admission ve MISSED sınırıdır ve kabul edilmiş işin TIMEOUT deadline'ı değildir. S sonrasında statik olarak geçerli, legal ve boş olmayan bir telemetry iki rezerv eşiğinden birini veya selected_ram_remaining ile denetlenen Q eşitsizliğini sağlayamazsa bu kaynak bütçesi reddidir: bekletilmez, tek MISSED ret anında üretilir ve ret, saptandığı admission kenarından sonra start_deadline beklenmeden prepared CANCEL→RELEASED ile kapanır; CFG_OVER_BUDGET veya kabul edilmiş iş TIMEOUT'u oluşmaz. Engine READY, TX ledger ve TX PSB yazıcısının hazır olması gibi geçici koşullar selected_age+1 <= start_deadline sınırına kadar beklenir; sınır JOB_FIRE olmadan ilk aşıldığında o kenarda tek MISSED üretilir, CANCEL gönderilir ve RELEASED_P beklenir. ADMIT mevcut countdown değerini kullanır; ilk PREPARE taramasında ve COST_CALC pipeline'ında geçen süre geri eklenmez.: önerilen kabul kriterindeki 1 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: MOD-SCH-027 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü, yaş sınırının ilk aşıldığı kenarda MISSED beklentisini S seçilmiş, statik denetimden geçmiş, boş olmayan ve henüz JOB_FIRE gerçekleşmemiş hazırlanmış fırsatla sınırlamıyor. S seçilmeden aynı yaş sınırına ulaşılırsa fırsat diagnostic üretilmeden skip ile kapanır.
+- VERIFIABILITY_GAP: MOD-SCH-030 — Kabul edilmiş telemetry, JOB_FIRE'dan ölçülen J yürütme deadline'ını veya aynı paketin J+W wire deadline'ını ihlal ederse Scheduler TIMEOUT kaydeder; bu sınırlar start_deadline'dan ayrıdır, J admission'daki J_TLM ile aynıdır ve execution_budget deadline'ı tek başına belirlemez. Aktif telemetry'de Engine hatası gelir ve daha önce başka sebep kaydedilmemişse SOURCE_ERROR kaydedilir. Her fırsat ve session için ilk terminal sebebi latch edilir; sonraki kaynak hatası, Engine hatası veya cleanup aynı timeout'u yeniden saydırmaz.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-SCH-030 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü, deadline aşılmadığında ve önceden kaydedilmiş bir sebep bulunmadığında SOURCE_ERROR bekliyor. Ölçütte aktif telemetry sırasında Engine hatasının gelmesi açık bir önkoşul olarak eksik.
+- VERIFIABILITY_GAP: MOD-SCH-031 — Kabul edilmiş telemetry'nin yürütme deadline'ında JOB_DONE veya JOB_ERROR görülmemişse Scheduler bir clock'luk o_JOB_CANCEL_P üretir. JOB_DONE'dan sonraki wire deadline ihlali o_JOB_CANCEL_P üretilmeden TIMEOUT sayılır. Scheduler, Engine'in REG_MAP veya BRAM controller'a yaptığı native erişimin ve GENERIC_TX_MESSAGE_WRITER işlemlerinin temizliği tamamlanıp gerçek JOB terminali gelene kadar bekler. Erken gelen Telemetry RELEASED_P, yürütme deadline'ı ve o_JOB_CANCEL_P takibini kapatmaz. Commit sonrasında verilen cancel JOB_DONE ile biter ve commit edilmiş veya wire'a çıkmış mesajı geri alamaz; Scheduler diagnostic ve gerçek terminal takibini sürdürür.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-SCH-031 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü, ledger rezervasyonunun JOB_ERROR'a kadar korunması beklentisini commit edilmemiş başlangıç iptali iziyle sınırlamıyor. Commit sonrasında verilen cancel JOB_DONE ile sonuçlanır ve ledger bank serbest bırakması ile wire terminalini de izler.
+- VERIFIABILITY_GAP: MOD-SCH-033 — LIMIT, K=1..8 için artmayan olmalıdır; K=0 sentinel'i bu kontrolden ayrılır.: kabul kriteri kaynakta belirtilmemiş; DERIVA kriter icat etmez, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-SCH-033 — VERIFICATION_NOT_FROM_SOURCE: Zorunlu doğrulama kaydının kabul ölçütü boş bırakılmış. Kaynak, K=1..8 için LIMIT'in artmamasını ve K=0 sentinel'inin bu denetimin dışında tutulmasını açıkça şart koşuyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-035 — ASSESSMENT_INCOMPLETE: Koşullar alanı boş ve kapsam özeti mod ayrımını belirtmiyor. GET_REG'in sınıf sırası WINDOWED için geçerlidir. FREE modda global window koşulu kalkarken sonlu J ve W ile TX kapasitesi koşulları sürer.
+- VERIFIABILITY_GAP: MOD-SCH-037 — Açık fırsatta S yokken gelen i_ALGORITHM_OUTPUT_VALID_P, geldiği kenarda kenar öncesi durumdan değerlendirilir: cleanup koşulu, ram_safe, selected_age+1 <= start_deadline ve remaining_window>0 koşullarının hepsi sağlanıyorsa S olarak seçilir, bunlardan biri sağlanmıyorsa seçilmez; bu kural açık fırsatın her kenarında uygulanır ve önceki borç bulunmayan bir uygun due ile aynı kenarda gelen OUTPUT_VALID de bu koşullarla kabul edilir. selected_age WINDOWED'daki en son uygun due sınırından ölçülür ve önceki hazırlık veya cleanup borcunu bekleme dahil S öncesindeki bütün beklemeyi kapsar; cleanup bitişi, S, PREPARE veya admission başlangıcı yaşı yeniden başlatmaz. S anındaki remaining_to_protection değeri, admission'da S'den bu yana geçen süre düşülmüş olarak kullanılır; sonraki output'lar bu değeri yenilemez.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-SCH-037 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü, saydığı dört koşulu sağlayan her OUTPUT_VALID için S seçimi bekliyor. Kaynak, fırsatın açık olmasını ve kenar öncesi durumda S bulunmamasını da şart koşuyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-037 — ASSESSMENT_INCOMPLETE: Koşullar ve kapsam özeti, önceki borç kapanınca yeni S seçiminin en erken E+1'de değerlendirildiğini belirtmiyor. Son gözlem uygun due ile aynı kenarda geldiğinde de bu sınır geçerlidir.
+- MAPPING_REVIEW_FINDING: MOD-SCH-040 — ASSESSMENT_INCOMPLETE: Kapsam özeti iki eşiği ve rezerv bileşenlerini sayıyor, ancak doğrulama yükümlülüğünde de yer alan rezervin anlık host durumuna göre azaltılmaması kuralını atlıyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-041 — ASSESSMENT_INCOMPLETE: Kapsam özeti rezervasyon kapanışını genel olarak anıyor. `i_JOB_DONE_P` sonrasında registered bank serbest bırakmasına ek olarak fiziksel paket terminalinin beklendiğini ve `i_JOB_ERROR_P` rezervasyonu kapatsa da eksik `RELEASED_P` bekleyişinin sürdüğünü belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-042 — ASSESSMENT_INCOMPLETE: Kapsam özeti gözlemlerin korunmasını anıyor, fakat SET_RAM terminalinin eski TX ledger'ını etkilememesi ile completion deadline'larının, `diagnostic-reported` alanının ve ilk terminal sebebinin korunmasını belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-043 — ASSESSMENT_INCOMPLETE: Kapsam özeti gözlem amacını ve port sınırını belirtiyor. Pulse'un ledger kapanışını, J ve J+W deadline'larını, statik W bütçesini ve admission durumunu değiştirmediğini ve gözlem için register da eklenmediğini belirtmiyor.
+- VERIFIABILITY_GAP: MOD-SCH-044 — Süre sayaçları unsigned ve saturating olmalı; wrap etmemelidir.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-SCH-044 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü profil maksimumlarında guard dahil ara toplamların taşmamasını sınar. Bu ayrı aritmetik genişlik kuralı, süre sayaçlarının unsigned olması, sınırda doyması ve wrap etmemesi şartlarını doğrulamaz.
+- MAPPING_REVIEW_FINDING: MOD-SCH-044 — RELATION_UNSUPPORTED: VERIFIED_BY gerekçesinin dayandığı satır, ADMIT countdown'undan geçen sürenin düşülmesini ve ara toplamların genişliğini denetler. Sayaçların unsigned gösterimini ve doyma sınırındaki davranışını doğrulayan bir denetim göstermez.
+- MAPPING_REVIEW_FINDING: MOD-SCH-045 — ASSESSMENT_INCOMPLETE: Koşullar, R_exec içindeki SET_REG sınırının normal REG_MAP işlemi için geçerli olduğunu ve reset bekleten değişmez hatası yolunun sonlu süre garantisi dışında kaldığını belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-046 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam, zaman başlangıcının gerçek COMMIT olduğunu ve bank serbest bırakma süresine ek olarak paketin bitiş olayının gözlemini de içerdiğini belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-047 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam ve kabul ölçütü, COMM_SCHEDULER_CONFIG_PKG'nin normal işletim varsayımlarını taşımasını ve garantili boyların genel servis alt veya üst sınırı olarak kullanılmaması kuralını atlıyor. Kabul ölçütü ayrıca 64 byte seçiminin production kapsamını belirtmiyor.
+- VERIFIABILITY_GAP: MOD-SCH-048 — ACCESS_COST(0..8) ve LIMIT(0..8) compile-time tabloları olmalıdır; runtime'da değişkenle çarpma ve bölme yerine shift-add veya sabit tablo kullanılmalıdır.: önerilen kabul kriterindeki 0..8 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: MOD-SCH-048 — COVERAGE_BASIS: COMM_ENGINE_CONFIG_PKG ve Scheduler profil bağları bölümü tabloların sahipliğini ve türetimini gösteriyor. Bu bölüme verilen SATISFIED_BY bağında, tabloların compile-time olması ve runtime aritmetiğine ilişkin kural için gereken dayanak eksik. Her iki hüküm de Tutarlılık ve kapasite sınırları bölümünde açıkça yer alıyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-049 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam, tek kaynak kuralının uygulandığı 64 byte'lık SET_REG sınırını belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-050 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam maliyet sayımını ve Q/J bütçesini belirtiyor. İlk PREPARE taramasının JOB'dan önce yapılması da sözleşmenin bir parçası ve kapsam özetinde eksik.
+- MAPPING_REVIEW_FINDING: MOD-SCH-051 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam port listesini ve kodlama referansını içeriyor, ancak i_WINDOWED_MODE girişinin REG_MAP'in canlı mode çıkışından beslenmesini atlıyor. Kabul ölçütü de port adları, yönleri ve tipleriyle sınırlı kaldığından canlı bağlantı ve değer kodlaması denetim dışında kalıyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-052 — ASSESSMENT_INCOMPLETE: Kapsam özeti, generated ve varsayılan değerleri bağlayıcı production değerlerinden ayırmıyor. Kabul ölçütü P, telemetry periyodu, window ve start_deadline değerlerini denetliyor. Yükümlülükte yer alan sistem clock'u, duplicate epoch, execution_budget, byte_cost, boylar, window'un türetimi ve package sahiplikleri ölçütte eksik.
+- MAPPING_REVIEW_FINDING: MOD-SCH-053 — ASSESSMENT_INCOMPLETE: Değerlendirme READY ve ilk güvenilir ACTIVE gecikmelerinden bağımsızlığı karşılanan kapsama alıyor. İncelenen kapsam ve kabul ölçütü, bu bağımsızlığı doğrulamak için kaynakta belirtilen iki ayrı gecikme senaryosunu içermiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-054 — ASSESSMENT_INCOMPLETE: Kapsam, her periyotta bir clock süren o_EPOCH_CLEAR_P darbesini ve ilk darbenin kenarının açık bırakıldığını belirtmiyor. Yükümlülükteki ve kabul ölçütündeki reset referansı sayacın başlamasına ilişkindir. İlk darbe için R'ye göre sabit bir kenar beklentisi doğurmaz.
+- MAPPING_REVIEW_FINDING: MOD-SCH-055 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam profil seçimini ve değer kurallarını belirtiyor. İki production profil kapısı şartından biri ihlal edildiğinde profilin belirlediği elaboration davranışı da belgelenmiş kapsamın parçasıdır.
+- MAPPING_REVIEW_FINDING: SUB-SCH-002 — ASSESSMENT_INCOMPLETE: Koşullar ve karşılanan kapsam, üretim profilinde 64 byte'lık normal işlem için RTL ölçümü ile fonksiyon profilinde seçilen veya ölçülen değeri ayırmıyor. Kapsam ayrıca SET RX seri süresinin sınır dışında tutulduğunu belirtmiyor.
+- VERIFIABILITY_GAP: MOD-SCH-058 — LIMIT(K), K=1..8 için artmayan olmalıdır; K=0 sentinel'i bu kontrolden ayrılır.: önerilen kabul kriterindeki 1..8 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: MOD-SCH-058 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam monotonluk denetiminin K=1..8 ile sınırlı olduğunu ve K=0 sentinel'inin denetim dışında tutulduğunu belirtmiyor.
+- VERIFIABILITY_GAP: MOD-SCH-059 — K çarpımı küçük bir compile-time tablo kullanmalı; sabit W katsayısı gerekirse shift-add ile hesaplanmalıdır. Dinamik çarpan veya bölen kullanılmamalı ve DSP ihtiyacı yaratılmamalıdır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-SCH-059 — CONDITIONS_OR_SCOPE: Karşılanan kapsam W hesabında shift-add kullanımını koşulsuz gösteriyor. Kaynak, sabit W katsayısı için bunu gerekirse öngörüyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-059 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü DSP kullanımının tamamen yokluğunu şart koşuyor. Kaynak, K ve W hesabının DSP ihtiyacı doğurmamasını şart koşuyor.
+- VERIFIABILITY_GAP: MOD-SCH-060 — Settle ve PREPARE akışı yalnız S seçilmiş fırsata uygulanmalıdır: cleanup sonrası seçimden sonra DESC inhibit settle'ı ve yeni PREPARE ve SUMMARY akışı gelir. Eski summary veya seçilmiş RAM countdown'u yeni fırsata taşınmamalıdır. PREPARE_FIRE'dan sonra, PREPARE_ERROR istisnası dışında SUMMARY beklenmeli; SUMMARY_FIRE'da K (i_TELEM_SUMMARY_ENABLED_COUNT) ve L (i_TELEM_SUMMARY_TOTAL_LENGTH) yakalanmalıdır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-SCH-060 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü her yeni S'den sonra yeni SUMMARY kullanılmasını bekliyor. SUMMARY beklentisi, PREPARE_ERROR istisnası bulunmayan akış için geçerlidir.
+- VERIFIABILITY_GAP: MOD-SCH-061 — Scheduler PREPARE sunmadan önce o_DESC_COMMIT_ALLOWED çıkışını 0 yapmalıdır. Registered çıkış F kenarında düşerse REG_MAP onu F+1'de örnekler ve PREPARE en erken F+2'de sunulmalıdır. Bu settle yerine eşdeğer belgelenmiş bir settle kullanılabilir.: önerilen kabul kriterindeki 2 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: MOD-SCH-061 — VERIFICATION_NOT_FROM_SOURCE: Zorunlu kabul ölçütü yalnız F+2 zamanlamasını ifade ediyor. Kaynağın izin verdiği eşdeğer belgelenmiş settle seçeneği ölçütte yer almıyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-062 — ASSESSMENT_INCOMPLETE: Koşul alanı SUMMARY değerlerini belirtiyor. Boş sonuç yolundaki CANCEL için tamamlanmış SUMMARY kabulü ve JOB_FIRE öncesi zamanlama da geçerlidir.
+- MAPPING_REVIEW_FINDING: MOD-SCH-063 — ASSESSMENT_INCOMPLETE: Koşul alanında K ve L'nin SUMMARY kabulünde yakalanan değerler olduğu belirtilmiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-063 — RELATION_UNSUPPORTED: Bu kural K için LIMIT(K) değerini kullanır. Bu karşılaştırma, MOD-SCH-058'in farklı K değerleri arasındaki monotonluk şartına bağımlılık kurmaz.
+- MAPPING_REVIEW_FINDING: MOD-SCH-064 — COVERAGE_BASIS: Fiziksel RAM koruması bölümü genel RAM admission koşulunu tanımlar. S seçilmiş hazırlanmış telemetry fırsatında kaynak bütçesi reddi veya `start_deadline` aşımı üzerine MISSED, CANCEL ve `RELEASED_P` bekleyişini tanımlayan hüküm PREPARE, SUMMARY ve CANCEL bölümündedir.
+- MAPPING_REVIEW_FINDING: MOD-SCH-065 — COVERAGE_BASIS: Amaç ve sistem konumu bölümü teklifin geri çekilmemesi kuralını tanımlıyor. Bu bölümle kurulan SATISFIED_BY ilişkisi, JOB_TELEMETRY teklif etme koşulu, JOB_FIRE kabulü veya START sahipliği için dayanak göstermiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-065 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam, teklif ile START sahipliğini belirtiyor. Doğrulama yükümlülüğünde de yer alan JOB_FIRE kabulünün o_JOB_VALID ve i_JOB_READY ile gerçekleşmesi kapsam özetinde eksik.
+- MAPPING_REVIEW_FINDING: MOD-SCH-067 — ASSESSMENT_INCOMPLETE: CANCEL üretiminin iki zamanlama koşulu koşullar alanında eksik. Tamamlanmış SUMMARY kabulü ve henüz JOB_FIRE gerçekleşmemiş olması, FREE'deki eski prepared context kapanışında da geçerlidir.
+- MAPPING_REVIEW_FINDING: MOD-SCH-068 — ASSESSMENT_INCOMPLETE: Kapsam özeti izinli MODE gözlemini içeriyor. Bu gözlemi sınırlayan poll ve settle koşulları, boş bırakılan koşullar alanında eksik.
+- MAPPING_REVIEW_FINDING: MOD-SCH-069 — ASSESSMENT_INCOMPLETE: Koşullar alanındaki genel geçiş ifadesi iki durumu ayırmıyor. Aktif window varsa geçiş window sonunda gerçekleşir. Window başlamamışsa geçiş, gerçek RELEASED_P ile prepared borç kapandıktan sonra ve ilk PREPARE veya o_JOB_VALID teklifinden önce yapılabilir.
+- MAPPING_REVIEW_FINDING: MOD-SCH-072 — ASSESSMENT_INCOMPLETE: Kapsam özetindeki telemetry yasağı ifadesi, hükmün yeni telemetry başlatılmasıyla sınırlı olduğunu belirtmiyor. Koşullar alanı da eski prepared context için normal CANCEL yolunun zamanlama sınırlarını ve PREPARE_ERROR istisnasını ayırmıyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-073 — ASSESSMENT_INCOMPLETE: Koşullar alanı yalnız FREE→WINDOWED geçişini belirtiyor. Kapsama alınan S seçimi, ilk uygun due ile aynı kenardaki güvenli output için diğer seçim koşullarına da bağlıdır. Kapsam özetinde selected_age ve remaining_window için ortak due referansı da eksik.
+- MAPPING_REVIEW_FINDING: MOD-SCH-074 — COVERAGE_BASIS: Scheduler'ın izin sözleşmesi, tek terminal gözleminde DESC inhibit'in sürmesini tanımlıyor. slot19 TIMEOUT'un bu ihlale özgü yasaktan etkilenmemesi ve cleanup'ın slot14 veya slot24 olarak tekrar sayılmaması için gösterilen tek dayanak, yükümlülüğü yineleyen bu doğrulama metnidir. İncelenen bölümlerde bu slot kurallarını tanımlayan ayrı bir davranış hükmü gösterilmiyor.
+- VERIFIABILITY_GAP: MOD-SCH-075 — Seçili 512 byte'lık profilde fixed(8) için 98464 clock'luk sınır (`fixed(8)=C_J_TLM+ACCESS_COST(8) <= execution_budget−byte_cost×structural_max`) ve `L=512` tam boy telemetry rezerv toplamı için 700000 clock'luk sınır (`1+J_TLM+W_TLM+R_exec+R_tx+window_guard <= window_cycles−start_deadline`; hesap K=1..8 içindeki en büyük `ACCESS_COST(K)` değerini, `J_TLM=C_J_TLM+ACCESS_COST(K)+3L` ve `W_TLM=C_TX_FIXED+525*C_UART_BYTE_SLOT` ile kullanır) şartlarından biri ihlal edilirse COMM_SCHEDULER_CONFIG_PKG elaboration'ı üretim profilinde `severity failure` ile durmalı; fonksiyon profilinde aynı kapının `severity warning` kuralı uygulanmalıdır.: önerilen kabul kriterindeki 1..8 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: MOD-SCH-075 — ASSESSMENT_INCOMPLETE: Koşullar boş bırakılmış. Kapsam, çıkarma önkoşullarını ve bu önkoşulların ihlalinde fonksiyon profili dahil her iki profilde elaboration'ın durduğunu belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-075 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü en büyük ACCESS_COST(K) seçimini iki hesaba da uyguluyor. Kaynak ilk hesap için doğrudan ACCESS_COST(8) kullanır ve en büyük değerin seçilmesini ikinci hesap için tanımlar. Mevcut tabloda iki seçimin sonucu aynıdır.
+- VERIFIABILITY_GAP: MOD-SCH-076 — COMM_SCHEDULER_CONFIG_PKG elaboration'ı seçili profilde, üretim ve fonksiyon zamanlama profillerinin her ikisinde, şu iki şartı birlikte değerlendirmelidir: (a) fixed(8)=C_J_TLM+ACCESS_COST(8) <= execution_budget−byte_cost×structural_max; seçili 512 byte'lık profilde sağ taraf 98464 clock'tur. (b) L=512 tam boy telemetry için 1+J_TLM+W_TLM+R_exec+R_tx+window_guard <= window_cycles−start_deadline; sağ taraf 700000 clock'tur; hesap K=1..8 içindeki en büyük ACCESS_COST(K) değerini, J_TLM=C_J_TLM+ACCESS_COST(K)+3L ve W_TLM=C_TX_FIXED+525*C_UART_BYTE_SLOT ifadelerini kullanır. Her iki şartta eşitlik kabul edilir; sabit byte çarpımı ve guard dahil toplamlar güvenli genişlikte hesaplanır. Çıkarmalardan önce execution_budget >= byte_cost×structural_max ve window_cycles >= start_deadline doğrulanmalı; önkoşullardan biri sağlanmazsa elaboration iki zamanlama profilinde de severity failure ile durmalıdır. Şartlardan biri sağlanmazsa üretim profilinde elaboration severity failure ile durmalı; fonksiyon profilinde durmadan severity warning vermeli ve her şartın hesaplanan toplamını sınırıyla birlikte raporlamalıdır. İki profilde de bütçe, payload veya LIMIT sessizce küçültülmemeli; runtime MISSED, CFG_OVER_BUDGET veya TIMEOUT bu kapının yerine geçmemelidir. Profil ayrımı yalnız bu iki şarta uygulanır; yapılandırma yasallığı, değişmez, geçersiz FSM durumu ve aritmetik önkoşul denetimlerindeki severity failure iki profilde de durdurucudur. Production elaboration kabulü runtime admission senaryolarından ayrı sınanır.: önerilen kabul kriterindeki 1..8 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: MOD-SCH-076 — ASSESSMENT_INCOMPLETE: Doğrulama yükümlülüğünde bulunan eşitlik kabulü, önkoşul ihlalinde her iki profilde durma, fonksiyon profilinde her toplamın kendi sınırıyla raporlanması ve bütçe, payload veya LIMIT değerlerinin korunması kapsanan alan özetinde eksik kalıyor. Özet, kapının runtime olaylarıyla ikame edilemeyeceğini de belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-076 — COVERAGE_BASIS: Bu alıntı ayrı sınama yükümlülüğünü gösterir. `scheduler.md › Doğrulama` bölümündeki kabul tablosu sınır davranışlarını sınar. SATISFIED_BY ilişkisinde bu bölüme atfedilen iki şartın hesabı ve aritmetik önkoşullara ilişkin elaboration sözleşmesi zamanlama bölümünde tanımlıdır.
+- MAPPING_REVIEW_FINDING: MOD-SCH-076 — COVERAGE_BASIS: `COMM_ENGINE_CONFIG_PKG ve Scheduler profil bağları` bölümü ikinci şartın rezerv girdilerini temellendirir. Bu bölüme verilen SATISFIED_BY ilişkisi, iki şartın birlikte değerlendirilmesini ve profil bazındaki ihlal davranışını gösteren bir hükme dayanmıyor.
+- MAPPING_REVIEW_FINDING: MOD-SCH-076 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü diğer şartların sağlanması koşulunu yalnız fixed(8) senaryosuna yazıyor. Kaynak aynı koşulu 700000 ve 700001 clock senaryosuna da uygular ve ikinci karşılaştırmanın ilk şartın ihlalinden bağımsız sınanmasını ister.
+- MAPPING_REVIEW_FINDING: SYS-INT-001 — ASSESSMENT_INCOMPLETE: Doğrulama ölçütü 100 MHz referansını ve katı sınırı içeriyor. Koşullar boş bırakılmış ve kapsanan alan özeti, ölçümün aynı paketteki ardışık UART start kenarları arasında yapıldığını ve sınırın 100 MHz referansta '<10 ms' olduğunu belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-005 — ASSESSMENT_INCOMPLETE: Koşullar boş bırakılmış. Kapsam özetindeki 'reset kenarı' ifadesi, RAM erişiminin ve yazmanın `i_RST_N='0'` değerinin örneklendiği etkin yükselen clock kenarında bastırıldığını belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-005 — COVERAGE_BASIS: `Modül geneli reset ve fallback` bölümü resetin örneklenmesini ve RAM içeriğinin korunmasını tanımlar. Controller'ın örnekleme kenarında erişimi ve yazmayı bastırdığına ilişkin SATISFIED_BY atfı bu bölümde gösterilmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-012 — ASSESSMENT_INCOMPLETE: Kapsanan alan özeti, epoch sayacının resetten başladığını, 1000000 clock değerinin production profiline ait olduğunu ve telemetry due ile window yüklemesinin sayacı yeniden başlatmadığını belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-012 — RELATION_UNSUPPORTED: `communication.md › Doğrulama` bölümündeki Startup kontrolü telemetry periyodunun başlangıcını ve sonraki due olaylarını sınar. VERIFIED_BY gerekçesinde belirtilen duplicate epoch faz bağımsızlığı denetimi, bu bölümün verilen metninde gösterilmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-013 — ASSESSMENT_INCOMPLETE: Kapsam yalnız package ve bağlama hedeflerini sayıyor. Hedeflerin yanı sıra RX ve TX bağlarının bağımsızlığını ve TX half-bit sabitlerinin RX'ten türetilmemesi kuralını da içermeli.
+- MAPPING_REVIEW_FINDING: SUB-INT-017 — ASSESSMENT_INCOMPLETE: Kapsam READ_CLEAR yasağını kaydediyor ancak doğrulama yükümlülüğünde de belirtilen ihlal davranışının REG_MAP'e ait olduğunu atlıyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-018 — ASSESSMENT_INCOMPLETE: Koşullar alanı boş. Pozitif S seçimi kontrolünün borçsuz izlere uygulandığı ve borç bulunan izlerin due/cleanup matrisiyle sınandığı belirtilmeli.
+- MAPPING_REVIEW_FINDING: SUB-INT-018 — ASSESSMENT_INCOMPLETE: S seçimi kapsamda yer alıyor ancak OUTPUT_VALID olayının seçilebilmesi için gereken `ram_safe` koşulu kaydedilmemiş.
+- MAPPING_REVIEW_FINDING: SUB-INT-018 — COVERAGE_BASIS: Uçtan uca kabul koşulları bölümü hangi izde hangi doğrulamanın uygulanacağını belirliyor. SATISFIED_BY bağı bu bölüme bir davranış hükmü atfediyor. S seçimi, PREPARE, borç kapanışı ve S'siz skip hükümleri diğer gösterilen bölümlerde tanımlanıyor.
+- VERIFIABILITY_GAP: SUB-INT-019 — Telemetry hazırlık ve yürütme akışı şöyle olmalıdır: Scheduler PREPARE ile Telemetry'yi başlatır; Telemetry descriptor REQ/RSP ile REG_MAP'e erişir ve Scheduler'a SUMMARY(K,L) verir. Ret veya empty durumunda Scheduler Telemetry'ye CANCEL gönderir ve Telemetry Scheduler'a RELEASED verir. PREPARE_ERROR'da Telemetry SUMMARY ve CANCEL olmadan kendiliğinden RELEASED verir. Kabulde Scheduler Engine'e JOB_TELEMETRY verir, Engine Telemetry'ye START verir, Telemetry Engine'e SESSION(total) ve sıralı ACCESS(addr,length,last) sunar, Engine Telemetry'ye ACCESS_DONE/ERROR ve SESSION_DONE/ERROR döner ve Telemetry Scheduler'a RELEASED verir. PREPARE ve prepared CANCEL'ın (yürütmesi başlamamış hazırlık context'inin iptali) üreticisi Scheduler, START'ın üreticisi Engine'dir; SUMMARY toplamı `t_tx_payload_length`, SUMMARY sayısı `t_telemetry_enabled_count` tipindedir.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-INT-019 — VERIFICATION_NOT_FROM_SOURCE: Kabul kriteri PREPARE, SUMMARY(K,L), CANCEL ve RELEASED dizisini dal koşulu belirtmeden yazıyor. CANCEL dizisi ret veya empty durumuna ait. PREPARE_ERROR durumunda RELEASED kendiliğinden oluşur ve SUMMARY ile CANCEL bu dalın dışındadır.
+- MAPPING_REVIEW_FINDING: SUB-INT-019 — ASSESSMENT_INCOMPLETE: Kapsam özeti PREPARE_ERROR kapanışını belirtmiyor. Bu dalda Scheduler'ın beklediği olay yalnızca RELEASED_P'dir.
+- VERIFIABILITY_GAP: SUB-INT-020 — Scheduler, REG_MAP'in bekleyen descriptor değişikliklerini LIVE tabloya yayınlamasını `o_DESC_COMMIT_ALLOWED`'ı 0 tutarak engellemeli; bunu PREPARE teklifinden önce uygulamalı ve REG_MAP'te settle olmasını sağlamalıdır. F, F+1, F+2 register örnekleme kuralı (izin F'te değişirse REG_MAP F+1'de örnekler, Scheduler bağlı işi en erken F+2'de yapar) yeni bir top register'ıyla örtük olarak değiştirilmemelidir. Aktif session'da Engine JOB terminali ile Telemetry RELEASED arasında göreli sıra garantisi yoktur; Scheduler RELEASED önce gelse de iki olayı bağımsız kaydetmeli ve ikisini de görmeden descriptor inhibit'ini kaldırmamalıdır. Telemetry RELEASED'ı gerçek SESSION terminaline ve yerel borçların kapanmasına bağlı koşulla üretmelidir.: önerilen kabul kriterindeki 0 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: SUB-INT-020 — ASSESSMENT_INCOMPLETE: Kapsam inhibit kuralını sayıyor ancak PREPARE öncesi settle için geçerli F, F+1, F+2 örnekleme sınırını belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-020 — VERIFICATION_NOT_FROM_SOURCE: Kabul kriteri iki olayı bekleme şartını aktif session koşulu olmadan yazıyor. Kaynak bu şartı aktif session için tanımlıyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-021 — ASSESSMENT_INCOMPLETE: Kapsam RAM/REG seçimini ve descriptor geçerliliği sahipliğini sayıyor. Seçimin generated FC00 sınırına dayandığını ve adres çözümünün Engine'e ait olduğunu da belirtmeli.
+- MAPPING_REVIEW_FINDING: SUB-INT-022 — ASSESSMENT_INCOMPLETE: Kapsam JOB_FIRE sonrası yasağı ve erken JOB_CANCEL kapanışını sayıyor. START ile prepared CANCEL'ın birlikte kabulüne ilişkin invariant ve aktif session iptalinin gerçek terminal şartı da doğrulama yükümlülüğünün parçası.
+- MAPPING_REVIEW_FINDING: SUB-INT-023 — ASSESSMENT_INCOMPLETE: Kapsam ACCESS sıralamasını ve PREPARE kısıtlarını sayıyor ancak descriptor ve RAM okumalarının paralel yürütülmesine ilişkin yasağı belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-024 — ASSESSMENT_INCOMPLETE: Kapsam WR_LAST commit sınırını sayıyor ancak bunun için final handshake'in gerçekleşmesi ve overflow görülmemiş olması gerektiğini belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-024 — ASSESSMENT_INCOMPLETE: Kapsam commit öncesi borç kapanışını sayıyor ancak doğrulama yükümlülüğünde yer alan commit sonrası geri alma sınırını atlıyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-025 — ASSESSMENT_INCOMPLETE: Kapsam sahte terminal ve RAM EN zorlaması yasağını sayıyor. Kalıcı peer stall sonrası sistem düzeyinde toparlanmanın V1 kapsamı dışında olduğu da açıkça kaydedilmeli.
+- MAPPING_REVIEW_FINDING: SUB-INT-053 — ASSESSMENT_INCOMPLETE: Koşullar listesi boş bırakılmış. Sayısal periyot değerleri kaynakta 100 MHz production profili için verilmiştir.
+- MAPPING_REVIEW_FINDING: SUB-INT-053 — ASSESSMENT_INCOMPLETE: Kapsanan alan, R referansının READY gecikmesinden ve güvenilir ACTIVE beklentisinden bağımsızlığını ve RAM admission güvenlik koşullarının yürürlükte kaldığını belirtmiyor.
+- VERIFIABILITY_GAP: SUB-INT-057 — Scheduler production profilinde garantili SET_REG boyutu 64 byte olarak seçilmiştir.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-INT-057 — RELATION_UNSUPPORTED: Açık ölçüm işi, garantili boyutu girdi olarak kullanıp normal servis süresinin üst sınırını değerlendirir. Bu satır, garantili boyutun 64 byte olarak seçildiğini doğrulayan bir kontrol tanımlamıyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-057 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü, 64 byte seçimini sınamadan servis süresi sınırının ölçülmesini veya türetilmesini yeterli sayıyor. Kaynak, 64 byte değerini açıkça belirliyor ve normal servis süresinin ayrıca ölçülmesini istiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-060 — ASSESSMENT_INCOMPLETE: Kapsanan alan, kuyruktaki sonraki paketin temiz kabul edilmesini ve önceden sunulmuş veya kabul edilmiş borçların korunmasını belirtmiyor. Kaynak bu iki davranışı aynı ret akışı için tanımlıyor.
+- VERIFIABILITY_GAP: SUB-INT-061 — Dispatcher→REG_MAP SET-stream invariant fault'u (erken LAST, geç LAST veya bildirilen boyut uyuşmazlığı) oluştuğunda başarısız transaction'ın candidate, shadow, pending, live değerleri ve komutu uygulanmamalıdır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-INT-061 — ASSESSMENT_INCOMPLETE: Koşul, erken LAST için metadata sınırını belirtmiyor. Reset bekleyen SET-stream fault'u metadata sonrasındaki akışa aittir.
+- MAPPING_REVIEW_FINDING: SUB-INT-061 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü, sayılan olayların hiçbirinin oluşmayacağını şart koşuyor. Kaynak bu olayların fault kapanışında beklenmediğini belirtiyor ve bunların oluşmasına ilişkin mutlak bir yasak koymuyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-063 — RELATION_UNSUPPORTED: Açık ölçüm işi, RAM primitive için doğrulanacak özellikleri sıralıyor. COMM portunun genişlikleri ve E ile E+1 kenarlarındaki işlem sözleşmesi bu satırdan türetilemiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-063 — ASSESSMENT_INCOMPLETE: Koşullar ve kapsanan alan, RAM erişiminin ve yazmanın resetin örneklendiği kenarda bastırılması gerektiğini belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-065 — ASSESSMENT_INCOMPLETE: Kapsanan alan, RAM portunun doğrudan bağlandığını ve top seviyesinde ACTIVE ile kapılanmadığını belirtmiyor. Kaynak, tek sürücülü bağlantının bu özelliklerini açıkça tanımlıyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-067 — ASSESSMENT_INCOMPLETE: Koşullar alanı boş bırakılmış. Kapasite alt sınırlarıyla birlikte, daha büyük TX bankı seçildiğinde de `Writer` tavanının aynı toplamda kaldığı ve ek alanın kullanılmadığı kapsanan kapsamda belirtilmelidir.
+- MAPPING_REVIEW_FINDING: SUB-INT-068 — ASSESSMENT_INCOMPLETE: REG_MAP arayüz sahipliği kapsamında belgelenen DIAG olay girişi atlanmış. Değerlendirme, vektörü birleştiren top ile depolama, sayma, durum ve `READ_CLEAR` işlemlerini üstlenen REG_MAP arasındaki görev dağılımını belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-068 — RELATION_UNSUPPORTED: VERIFIED_BY gerekçesinin dayandığı snapshot kontrolü, HOST ve INTERNAL_TELEMETRY okumalarında transaction kopyasının korunmasını ve sonraki isteğin güncel bankı görmesini sınar. Engine'in tek istek üreticisi ve tek veri tüketicisi olmasını veya Telemetry Module'ün normal REG payload portuna doğrudan bağlanmamasını sınamaz.
+- VERIFIABILITY_GAP: SUB-INT-069 — Hazırlık sonuçları şöyle ele alınmalıdır: K=0 ve L=0 normal boş özettir; Engine işi başlatılmaz ve normal diagnostic üretilmez. Host descriptor yazması yokken generated sıfır tablodan başlayan ilk uygun hazırlıkta K=L=0 sonucu hiçbir diagnostic veya Engine JOB/START oluşturmadan gerçek CANCEL→tek RELEASED ile kapanmalıdır. Prepared ret veya cancel durumunda kabul edilmemiş Engine işi için JOB terminali beklenmez. PREPARE_ERROR durumunda Scheduler yalnız RELEASED_P bekler ve kabul edilmemiş Engine işi için JOB terminali beklemez; Telemetry hataları ve Scheduler PREPARE kuralları uygulanır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-INT-069 — ASSESSMENT_INCOMPLETE: Kapsam özeti iki kapanışı adlandırıyor ancak aralarındaki davranış farkını belirtmiyor. Prepared ret ve boş özette Scheduler CANCEL gönderir ve Telemetry RELEASED üretir. PREPARE_ERROR durumunda Telemetry, SUMMARY veya CANCEL olmadan kendiliğinden RELEASED üretir.
+- MAPPING_REVIEW_FINDING: SUB-INT-069 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü, ilk uygun hazırlığa ilişkin başlangıç sınamasını aktarırken host descriptor yazması bulunmaması önkoşulunu düşürüyor. Doğrulama yükümlülüğü bu önkoşulu koruyor.
+- VERIFIABILITY_GAP: SUB-INT-070 — Engine yanıt ve telemetry mesajlarını TX paket tamponuna yazmalıdır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-INT-070 — RELATION_UNSUPPORTED: VERIFIED_BY gerekçesi, TX PSB ve Ledger satırlarına dayanarak Engine yanıtlarının ve telemetry mesajlarının TX PSB'ye yazılmasının denetlendiğini ileri sürüyor. TX PSB satırı okuma tarafındaki serbest bırakma gözlemini, Ledger satırı ise rezervasyon ve terminal muhasebesini denetler. Bu kontroller, belirtilen mesajların Engine'den `Writer` üzerinden TX PSB'ye yazıldığını doğrulamaz.
+- MAPPING_REVIEW_FINDING: SUB-INT-070 — VERIFICATION_NOT_FROM_SOURCE: Gerçek controller DONE bekleyişi SET_RAM'in RAM'e yazma sözleşmesine aittir. Engine'in yanıt ve telemetry mesajlarını TX PSB'ye yazması için kabul şartı olarak kaynakta yer almaz.
+- MAPPING_REVIEW_FINDING: SUB-INT-072 — ASSESSMENT_INCOMPLETE: Erken JOB_CANCEL kapsamı ve kabul ölçütü, JOB_ERROR için başlangıç cleanup koşulunu içeriyor. RELEASED için ayrıca aranan gerçek SESSION terminali ve yerel descriptor kapanışı belirtilmemiş.
+- MAPPING_REVIEW_FINDING: SUB-INT-073 — ASSESSMENT_INCOMPLETE: Kapsam özeti ve kabul ölçütü, korunan teklifin ve native işlemin kapanışını JOB ERROR ve SESSION ERROR'a kadar izliyor. RELEASED'in gerçek SESSION terminaline ve yerel borçların kapanmasına bağlı olması ile descriptor inhibit gözlemi kapsamda belirtilmemiş.
+- MAPPING_REVIEW_FINDING: SUB-INT-074 — CONDITIONS_OR_SCOPE: Doğrulama yükümlülüğü, sayılan bütün çevrimlerdeki iptal davranışını kapsıyor. Verilen bölüm JOB_CANCEL'ın iptal kaynağı olduğunu belirtiyor ve çevrimlere özgü kapanış kurallarını kaynak verisinde bulunmayan Engine bölümüne bırakıyor. Kapsam özeti yalnız iptal kaynağı rolünü ve MESSAGE_ERROR_P sınırını belirtirken açık kapsam alanı boş bırakılmış.
+- MAPPING_REVIEW_FINDING: SUB-INT-074 — CONDITIONS_OR_SCOPE: Koşullar alanı boş bırakılmış ve doğrulama yükümlülüğü COMMIT_FIRE dahil iptal sınırlarını istisnasız aktarıyor. Kaynak, belirtilen `Writer`, final LAST ve PSB taşma arızalarını desteklenen iptal garantisinin dışında tutuyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-075 — ASSESSMENT_INCOMPLETE: Kapsam özeti RAM admission kapısını güvenilir ACTIVE öncesiyle sınırlıyor. Doğrulama yükümlülüğünde de belirtildiği üzere kapı, güvenilir ACTIVE yükselişi görüldükten sonra ilgili ACTIVE aralığı tamamlanana kadar kapalı kalır.
+- MAPPING_REVIEW_FINDING: SUB-INT-075 — ASSESSMENT_INCOMPLETE: Koşullar alanı ACTIVE ve OUTPUT_VALID_P pasifliğini genel olarak reset sırasında diye ifade ediyor. Kaynak bu durumu resetin algoritma kontrolünü temizlediği desteklenen başlangıca bağlıyor. Açık kapsam alanı, reset bırakılırken ACTIVE zaten yüksekse edge-detector register'ının başlangıç davranışının V1'de kararlaştırılmadığını da belirtmiyor. Doğrulama yükümlülüğündeki genel TBD ifadesi bu belirsizliği register ile sınırlandırmıyor.
+- VERIFIABILITY_GAP: SUB-INT-076 — Rezerv eşitsizliklerinin analizi: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- VERIFIABILITY_GAP: SUB-INT-076 — Anlık host durumundan bağımsızlık: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-INT-076 — VERIFICATION_NOT_FROM_SOURCE: İlk kabul ölçütü, S sonrasındaki rezerv eşiklerine S’siz kapanışın skip ve diagnostic kontrollerini de zorunlu ölçüt olarak ekliyor. Kaynak skip’i, S seçilmeden açık kalmış ve süresi dolmuş ya da sonraki due tarafından geride bırakılmış fırsata bağlıyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-077 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam 1000000 clock değerlerinin production profiline ait olduğunu belirtmiyor. Kabul ölçütü due periyodunu sınarken WINDOWED window uzunluğu için ayrı bir kontrol içermiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-077 — ASSESSMENT_INCOMPLETE: Doğrulama yükümlülüğü ve kapsanan kapsam READY ve ACTIVE gecikmelerinden bağımsızlığı içeriyor. Kabul ölçütü bu gecikmeler altında R referansının korunduğunu sınamıyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-078 — COVERAGE_BASIS: Scheduler’ın Zamanlama ve fiziksel kısıtlar bölümündeki bu hüküm sayaç bağımsızlığını destekliyor. Bu bölüme verilen SATISFIED_BY gerekçesi, reset referansını ve production profilindeki 1000000 clock değerini bu bölümde gösteremiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-078 — RELATION_UNSUPPORTED: CHILD_OF gerekçesi production değerini bir alt ayrıntı olarak gösteriyor. SUB-INT-012 aynı 1000000 clock değerini ve reset referanslı bağımsızlığı zaten belirtiyor. Gerekçe, alt ilişkiyi kuran ek ayrıntıyı göstermiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-078 — ASSESSMENT_INCOMPLETE: Kabul ölçütü faz bağımsızlığını genel olarak anıyor. Reset referansını, 1000000 clock periyodunu ve due ile window yüklemesinin epoch fazını değiştirmediğini açıkça sınamıyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-079 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam süre referansını genel olarak due diye veriyor. Yaş hesabını belirleyen referans en son uygun due’dur.
+- MAPPING_REVIEW_FINDING: SUB-INT-079 — ASSESSMENT_INCOMPLETE: Kabul ölçütü cleanup sonrasında kalan window süresinin kullanımını içeriyor. Due referansını, Engine ölçümlerinden bağımsızlığı ve cleanup beklemesinde sürenin yeniden başlamadığını açıkça sınamıyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-079 — RELATION_UNSUPPORTED: SUB-INT-115, S seçiminin koşullarını tanımlıyor. CHILD_OF gerekçesi, cleanup sonrasındaki admission değerlendirmesinin ve Engine ölçümlerinden bağımsız süre referansının bu seçim kuralını nasıl ayrıntılandırdığını göstermiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-080 — ASSESSMENT_INCOMPLETE: Ölçüm sözleşmesi tanımlı ve entegrasyon akışına atanmış. Açık kapsam, production SET_REG için sonlu RTL üst sınırının ölçülmesinin ve profilin ölçüme izlenmesinin açık entegrasyon işi olduğunu kaydetmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-080 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam, ölçümün SET RX seri süresini dışarıda bıraktığını belirtmiyor. Bu sınır, profil girdisinin hangi süreye izleneceğini belirliyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-080 — RELATION_UNSUPPORTED: SUB-INT-130’un ifadesi 64 byte garantili boyutu belirtiyor. DEPENDS_ON gerekçesi ölçümü hizmet güvencesine bağlıyor. Kaynak, ölçülen süre sınırını production profil kapısındaki yeterlilik hesabının girdisi olarak tanımlıyor.
+- VERIFIABILITY_GAP: SUB-INT-081 — RX_PARSER G_INTERBYTE_TIMEOUT_CYCLES actual değeri, COMM_CONFIG_PKG production profilinde seçilen C_RX_INTERBYTE_TIMEOUT_CYCLES değerine eşit olmalıdır. Büyütme gerekmeyen başlangıç profilinde bu değer 1000000 seçilebilir clock'tur (100 MHz'de nominal 10 ms). Büyütülmüş profilde değer, entegrasyon raporunda kullanılan watchdog değeri olarak kaydedilen değerdir. Bu değer RX Parser watchdog'udur; duvar saati süresi veya host yanıt SLA'sı değildir.: önerilen kabul kriterindeki 1_000_000 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: SUB-INT-081 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam 1000000 çevrimlik başlangıç değerini ve host yanıt SLA’sı sınırını anıyor. 10 ms’nin 100 MHz’deki nominal karşılık olduğunu ve watchdog’un duvar saati süresi taahhüdü vermediğini belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-081 — ASSESSMENT_INCOMPLETE: Kabul ölçütü generic ile paket sabitinin eşitliğini ve başlangıç profilindeki değeri denetliyor. Büyütülmüş profilde actual değerin entegrasyon raporunda kaydedilen watchdog değeriyle eşleşmesini sınamıyor.
+- MAPPING_REVIEW_FINDING: SYS-INT-010 — ASSESSMENT_INCOMPLETE: Koşullar boş bırakılmış. Kapsam özeti, aynı paket içindeki en büyük aralığın ölçüldüğünü, 100 MHz referansta karşılaştırmanın kesin olarak 10 ms'den küçük olma şartı taşıdığını ve eşik sağlanmadığında artırmanın aynı COMM_CONFIG_PKG profilinde yapıldığını belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-082 — ASSESSMENT_INCOMPLETE: Kapsam özeti rezervin anlık durumdan bağımsız korunmasını kaydediyor, ancak rezervin admission rezervlerinden, Scheduler profil girdilerinden ve ortak Scheduler profil bağlarından türetilmesini dışarıda bırakıyor.
+- VERIFIABILITY_GAP: SUB-INT-083 — Host servis hedefi yalnız sayılan bir SET_REG, bir 8-byte SET_RAM ve bir 8-byte GET_RAM işini kapsamalıdır. Aynı WINDOWED window'undaki GET_REG, host servis hedefinin kapsadığı trafiğe dahil değildir. GET_REG bulunan window'da sayılan hedef garanti edilmez, koşullu kalır. SET_REG'in reset bekleyen SET-stream invariant fault'u normal servis süre sınırına sonlu bir kapanış olarak dahil edilmez. Hedef süre: TBD.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-INT-083 — ASSESSMENT_INCOMPLETE: Kuyruk başı boyutu koşulunu NOT_COVERED olarak işaretlemek, hedef kapsamındaki SET_RAM ve GET_RAM için belgelenmiş 8-byte boyutunu gözden kaçırıyor. Production profilinde garantili SET_REG boyutu da 64 byte olarak verilmiş. Entegrasyonda gerçek kuyruk başı boyutunun doğrulanması açık kalıyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-083 — ASSESSMENT_INCOMPLETE: Kapsam özeti, kuyruk başının hazır ve kararlı olması ile RAM işi için `ram_safe` ve kalan süre karşılaştırmasının tanımlandığını kaydetmiyor. Gerçek paketin ve kuyruk başı kaydının zamanında hazır olduğunun doğrulanması ise açık kapsamda belirtilmemiş.
+- MAPPING_REVIEW_FINDING: SUB-INT-083 — ASSESSMENT_INCOMPLETE: İncelenen kapsam boş bırakılmış ve açık kapsam, sayısal bir hedefin gösterilmemesini hangi süre sınırlarının ölçüm veya türetiminin entegrasyona bırakıldığıyla ilişkilendirmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-083 — VERIFICATION_NOT_FROM_SOURCE: Doğrulama yükümlülüğündeki ve açık kapsamdaki “Hedef süre TBD” ifadesi kaynakta yer almıyor. Cümle, koşulsuz 10 ms SLA veya performans sonucu bildirmek için gereken önkoşulları tanımlıyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-083 — RELATION_UNSUPPORTED: SUB-INT-084 ile kurulan DEPENDS_ON ilişkisinin gerekçesi raporlama kısıtına dayanıyor. Bu kısıt, koşullu hedefin trafik kapsamının veya istisnalarının SUB-INT-084'e bağlı olduğunu göstermiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-083 — COVERAGE_BASIS: Açık ölçüm ve entegrasyon işleri bölümündeki satır, önkoşulların entegrasyonda doğrulanmasını tarif ediyor. SATISFIED_BY gerekçesinin ileri sürdüğü host servis hedefini karşılama hükmü bu satırda gösterilmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-084 — CONDITIONS_OR_SCOPE: Fonksiyon profili kuralının tamamı kapsanmış gösteriliyor, ancak bağlantının hedefindeki bölüm verilen kesitlerde yer almıyor. Verilen Scheduler hükümleri iki yeterlilik şartındaki profil davranışını ve SET_REG sınırının izlenebilirliğini açıklıyor. Ayrıca kapsam özeti, 10 ms SLA veya performans sonucu için gereken timing closure, izinli trafik ve entegrasyon doğrulaması koşullarını ayrı ayrı kaydetmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-084 — RELATION_UNSUPPORTED: SUB-INT-132'nin kapısı iki profil yeterlilik şartının nasıl denetlendiğini tanımlıyor. Kaynak, süre sınırlarına değer atama kuralının veya koşulsuz SLA ve performans sonucu bildirme kısıtının bu kapıya bağlı olduğunu göstermiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-084 — COVERAGE_BASIS: Scheduler Zamanlama ve fiziksel kısıtlar bölümü profil kapısındaki iki karşılaştırmanın sonucunu tanımlıyor. Bölümün SATISFIED_BY olarak gösterilmesi, süre sınırlarına değer atama ve koşulsuz sonuç bildirme kurallarına destek olarak gösterilebilen kapsamı aşıyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-084 — COVERAGE_BASIS: Scheduler Doğrulama satırı rezervlerin ve normal SET_REG sınırının izlenebilirliğini gösteriyor. Bu destek, bölümün SATISFIED_BY gerekçesinde ileri sürülen genel süre sınırı ve sonuç bildirme yükümlülüklerini karşılamaya yetmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-085 — ASSESSMENT_INCOMPLETE: Kapsam özeti, MODE=WINDOWED ve sıfır descriptor değerlerinin doğrulanmış generated reset modelinden geldiğini ve bu yükümlülüğün bütün desteklenen profilleri kapsadığını belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-085 — COVERAGE_BASIS: Zamanlama ve fiziksel kısıtlar bölümü ortak reset bağlantısını tanımlıyor. Değerlendirmedeki SATISFIED_BY ilişkisine dayanak olacak durum temizleme, reset değerleri ve terminal davranışı bu bölümde gösterilmiyor.
+- MAPPING_REVIEW_FINDING: SYS-INT-011 — ASSESSMENT_INCOMPLETE: Koşullar boş ve kapsam özeti sınanan durumları yalnızca eski veri olarak anıyor. Ortak resetin tamamlanmasından sonra da dışlama önkoşulunun sürdüğü, GET_RAM ve GET_REG'in ayrı ele alındığı ve sınırın tam yanıtın yanı sıra kısmi veri, decoder ve eşleştirme durumu ile gecikmeli veriyi kapsadığı açıkça kaydedilmeli.
+- MAPPING_REVIEW_FINDING: SUB-INT-086 — ASSESSMENT_INCOMPLETE: Değerlendirme koşulu güvenilir fazın yokluğuyla sınırlı anlatıyor. Desteklenen reset başlangıcında ACTIVE ve OUTPUT_VALID_P'nin pasif olması ile resetten çıkarken ACTIVE zaten yüksekse davranışın V1'de kararlaştırılmamış olması kaydedilmemiş.
+- MAPPING_REVIEW_FINDING: SUB-INT-086 — ASSESSMENT_INCOMPLETE: Kapsam özeti RAM kabulünün kapalı kaldığı süreyi tanımlamıyor. Kaynak, ilk gerçek ACTIVE yükselişinin görülmesini ve ACTIVE aralığının tamamlanmasını birlikte arıyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-087 — ASSESSMENT_INCOMPLETE: Kapsam özeti iki kolun aynı modu tüketmesini kaydediyor, fakat modun merkezi kodlamaya uygun olmasını ve gözlemin aynı reset ve MODE geçişi uyarımıyla yapılmasını belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-088 — ASSESSMENT_INCOMPLETE: Koşullar boş bırakılmış ve kapsam özeti, host descriptor yazması olmadan generated sıfır tablodan başlayan ilk uygun hazırlığı belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-088 — RELATION_UNSUPPORTED: VERIFIED_BY gerekçesinde adı verilen satır genel boş cleanup kontrolünü içeriyor. Satır, descriptor yazılmamış generated sıfır tablodaki ilk uygun hazırlık senaryosunu göstermiyor. Startup satırı bu senaryo için Scheduler boş başlangıç kabulüne atıf yapıyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-089 — CONDITIONS_OR_SCOPE: Kapsam, final commit'in CRC kabulünden sonra gerçekleştiğini söylüyor. Kaynak yalnızca CRC kabulünden önce commit'i yasaklıyor. CRC kabulü tek başına commit'i zorunlu kılmıyor ve ayrı bir sonraki kenar şartı belirtilmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-090 — CONDITIONS_OR_SCOPE: Bu satır davranışı RX CRC yolunda tanımlar. Dispatcher kontrolü de yalnız rota veya metadata öncesinde belirtilen konumlarda kabul edilen erken LAST retlerini kapsar. Değerlendirme bu sınırları belirtmeden sonucu bütün RX hata yollarına genelliyor. Özellikle metadata sonrası reset bekleyen SET-stream fault yolunda sonraki paketin korunduğu gösterilmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-096 — ASSESSMENT_INCOMPLETE: Koşullar alanı Engine TAKE öncesindeki GET_RAM ve GET_REG mesaj yazıcısı hatasını belirtmiyor. Karşılanan kapsam, sonraki kuyruk başının korunmasının kesintisiz sunum ve aynı kenardaki commit/bubble varyasyonlarında da geçerli olduğunu göstermiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-096 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam kapanış koşulunu yalnız JOB_ERROR üzerinden özetliyor. Metadata borcu ve mesaj yazıcısı cleanup'ı kapanana kadar yeni iş kabulünün de engellenmesi ve hata yolunda committed paket, hat paketi veya beklenecek okuyucu terminali oluşmaması kapsamda eksik.
+- MAPPING_REVIEW_FINDING: SUB-INT-097 — ASSESSMENT_INCOMPLETE: Koşullar alanı Engine TAKE öncesindeki GET mesaj yazıcısı hatasını belirtmiyor. Karşılanan kapsam, aynı kenar kuralının metadata ve mesaj yazıcısı borçları kapandıktan sonraki JOB_ERROR için geçerli olduğunu ve tek sayımın her hata dönemi için uygulandığını atlıyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-098 — ASSESSMENT_INCOMPLETE: Doğrulama yükümlülüğünde belirtilen host GET_REG ve REG native hata koşulu, koşullar alanında ve karşılanan kapsamda eksik. Bu haliyle kapsam özeti, tek sayım kuralının hangi hata yolunda gösterildiğini belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-098 — COVERAGE_BASIS: TX ledger ve terminal gözlemleri bölümü host diagnostic sahipliğini ve terminalini tanımlıyor. Bu bölüm, host GET_REG native hatasında tek INTERNAL_FAULT ve tek slot24 sayımı yapılmasını veya REG_MAP ile mesaj yazıcısının aynı sebebi yeniden saymamasını göstermediği için SATISFIED_BY ilişkisine tek başına dayanak vermiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-099 — COVERAGE_BASIS: TX ledger ve terminal gözlemleri bölümü kaydedilmiş ilk sebebin geçişlerde korunmasını tanımlıyor. Bu SATISFIED_BY dayanağı, REG telemetry için SOURCE_ERROR ile daha önce oluşmuş TIMEOUT arasındaki ilk sebep kuralını, tek sayımı ve cleanup sırasında ek sayım oluşmamasını göstermiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-100 — ASSESSMENT_INCOMPLETE: Açık kapsam boş bırakılmış. Satır hangi kontrollerin yapıldığını belirtiyor ancak bu bölümlerde 26 slotun tam eşlemesi, geri besleme yasağının kapsamı ve her slotun sahipliği gösterilmiyor. UNKNOWN sonucunun hangi kanıt eksiklerine dayandığı değerlendirmede görünmüyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-100 — ASSESSMENT_INCOMPLETE: İncelenen kapsam boş bırakılmış. Alıntılanan kontroller Slot25 için somut bir eşleme ve slot24 için somut bir sahiplik hükmü içeriyor. Değerlendirme bu kısmi dayanakların 26 slotluk gereksinimin hangi bölümlerini ele aldığını kaydetmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-103 — COVERAGE_BASIS: Scheduler'ın Zamanlama ve fiziksel kısıtlar bölümü kendi ara hesaplarının genişliğini tanımlıyor. Bu kural, alt sistemdeki 5+L, 7+L ve 13+L değerlerinin her birinin en büyük değerinde taşmadan temsil edildiğini göstermediği için atanan SATISFIED_BY ilişkisi fazla geniş.
+- MAPPING_REVIEW_FINDING: SUB-INT-103 — COVERAGE_BASIS: TX ledger ve terminal gözlemleri bölümü başlangıç byte üst sınırının formülünü veriyor. Formül tek başına `13+L` değerinin profil maksimumunda taşmadan temsil edildiğini göstermiyor. Bu nedenle bölüm, taşmasız temsil için SATISFIED_BY dayanağı oluşturmuyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-104 — RELATION_UNSUPPORTED: Alıntı, servis generic'lerinin üretilmiş maksimumlara eşitliğini ve tampon derinliklerinin servis boylarına göre alt sınırlarını ayrı hükümler olarak belirtiyor. Verilen gerekçe tampon derinliği hükmünü açıklıyor. Generic eşitliğinin SUB-INT-067 gereksiniminin karşılanmasına bağlı olduğunu göstermiyor.
+- VERIFIABILITY_GAP: SUB-INT-107 — START/SESSION başlangıcında erken JOB_CANCEL durumunda:
+- Gerçek START ve SESSION teklifleri ile kabulleri korunmalıdır.
+- Başlangıç cleanup'ı tamamlanmadan JOB_ERROR oluşmamalıdır.
+- Sunulmamış Writer veya native işi açılmamalıdır.
+- Mevcut olmayan borç veya OPEN için ABORT beklenmemelidir.
+- JOB_FIRE referanslı tek TIMEOUT/JOB_CANCEL oluşmalıdır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-INT-107 — CONDITIONS_OR_SCOPE: Kapsam tek TIMEOUT ve tek JOB_CANCEL beklentisini erken iptal koşuluna bağlıyor. Kaynak bu beklentiyi yürütme deadline’ında geçerli JOB terminali bulunmayan izle sınırlar ve aynı kenarda gelen geçerli terminale öncelik verir.
+- MAPPING_REVIEW_FINDING: SUB-INT-107 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü JOB_FIRE referansını koruyor ancak sayımı J deadline’ında START_FIRE veya SESSION_FIRE henüz oluşmamış ve geçerli JOB terminali bulunmayan izle sınırlamıyor. Bu koşullar testte tek TIMEOUT ve tek JOB_CANCEL beklenecek izi belirler.
+- MAPPING_REVIEW_FINDING: SUB-INT-108 — CONDITIONS_OR_SCOPE: Kapsamdaki “jobsız yollarda terminal beklenmemesi” ifadesi bütün terminal gözlemlerini dışlıyor. Jobsız prepared CANCEL ve PREPARE_ERROR yollarında gerçek RELEASED_P beklenir. Doğrulama yükümlülüğünde belirtilen muafiyet JOB terminaliyle sınırlıdır.
+- MAPPING_REVIEW_FINDING: SUB-INT-109 — ASSESSMENT_INCOMPLETE: Kapsam, iki gözlem kuralının aktif telemetry işi için geçerli olduğunu ve JOB_ERROR commit edilmemiş TX rezervasyonunu kapattığında eksik RELEASED bekleyişinin sürdüğünü açıkça belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-109 — ASSESSMENT_INCOMPLETE: Kapsam, tek gözlem varken LIVE generation’ın sabit kalmasını ve atomik yayın değerlendirirken ikinci gözlemden sonraki ilk uygun apply adımında mevcut izin, settle ve REG_MAP’in yerel güvenli koşullarının uygulanmasını belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-111 — ASSESSMENT_INCOMPLETE: Kapsamdaki “her birinin” ifadesi hangi gözlemlerin son borç olabileceğini belirsiz bırakıyor. Kaynak bu olasılığı gerçek bank serbest bırakma ve fiziksel paket terminali gözlemlerinin her biri için tanımlıyor.
+- VERIFIABILITY_GAP: SUB-INT-112 — Borç sürerken yeni S ve PREPARE açılmamalıdır. Yeni seçim, son gerekli gözlem sınırına uymalıdır: son gerekli gözlemle due aynı kenarda gelirse o kenarda seçim yapılmamalı, koşullu seçim sonraki kenardan itibaren yapılmalıdır. Registered PSB serbest bırakma gözlemcisi yolunda ham serbest bırakma R kenarındaysa Scheduler onu R+1'de gözlemelidir; bu son borçsa en erken yeni seçim R+2'de olmalıdır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-INT-112 — CONDITIONS_OR_SCOPE: Kapsam R+2 sınırını, Scheduler’ın R+1’de kaydettiği bank serbest bırakma gözleminin son borç olması koşulu olmadan veriyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-112 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü R+2 sınırını ham bank serbest bırakmasının R kenarında oluşmasına bağlıyor. Başka bir borç daha sonra kapanırsa seçim sınırını o son gerekli Scheduler gözlemi belirler.
+- MAPPING_REVIEW_FINDING: SUB-INT-112 — ASSESSMENT_INCOMPLETE: Kapsam, yeni S seçimini sınırlayan cleanup gözlemlerini yol bazında belirtmiyor. Jobsız kapanışta gerçek RELEASED_P, kabul edilmiş işte ayrıca JOB terminali, commit edilmiş mesajda ise bank ve wire gözlemleri gerekir.
+- MAPPING_REVIEW_FINDING: SUB-INT-113 — ASSESSMENT_INCOMPLETE: Koşullar alanı, iki WINDOWED eşiğinin geçilmesiyle işin kabul edilmesi arasındaki ayrımı belirtmiyor. İşin kabulü için diğer admission koşulları da sağlanmalıdır.
+- MAPPING_REVIEW_FINDING: SUB-INT-113 — RELATION_UNSUPPORTED: SUB-INT-114 için verilen DEPENDS_ON gerekçesi, başarısız karşılaştırmadan sonra yürütülen ret kapanışını anlatıyor. Bu kapanışın eşik veya Q denetimi için bir önkoşul olduğu bölümden çıkarılamaz.
+- VERIFIABILITY_GAP: SUB-INT-114 — S sonrası geçerli boş olmayan bütçe (eşik) reddinde:
+- JOB_FIRE ve START oluşmamalıdır.
+- Tek MISSED üretilmeli ve yalnız ilgili MISSED olayı sayacı bir kez artmalıdır.
+- Gerçek CANCEL handshake'i yapılmalı ve iptal boyunca SUMMARY_READY=1 olmalıdır.
+- Karşı uçların ilerlediği izde tek gerçek RELEASED oluşmalıdır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-INT-114 — ASSESSMENT_INCOMPLETE: Kapsam özeti, bütçe reddinin saptandığı admission kenarından sonra `start_deadline` beklenmeden kapandığını belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-114 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü, gerçek CANCEL handshake'inin SUMMARY kabulünden sonra gerçekleşmesi koşulunu ve tek gerçek RELEASED beklentisinin karşı uçların ilerlediği izle sınırlı olduğunu belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-114 — RELATION_UNSUPPORTED: Bölüm sayaç artışını ilgili MISSED olayına bağlıyor. SUB-INT-118'deki Slot25 ve ERROR_STATUS bit eşlemesinin ret kapanışı veya tek sayaç artışı için bir önkoşul olduğu gösterilmiyor.
+- VERIFIABILITY_GAP: SUB-INT-115 — S seçiminde:
+- Yaş, uygun due'dan ölçülmelidir; seçilmiş geri sayım sonraki output ile yenilenmemelidir.
+- remaining_window=0 olduğunda yaş karşılaştırması başarısız olmalıdır.
+- selected_age+1=start_deadline ve remaining_window>0 iken güvenli output S seçmelidir.
+- Due ile OUTPUT_VALID aynı kenarda oluşursa, o kenarda S seçimi yalnız due uygun olduğunda yapılmalıdır.
+- Güvenli olmayan output seçilmemelidir.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-INT-115 — ASSESSMENT_INCOMPLETE: Kapsam özeti, S kenarında selected_ram_valid ve selected_ram_remaining değerlerinin yakalandığını ve sonraki output'un seçilmiş RAM countdown'unu yenilemediğini belirtmiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-115 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü, pozitif S seçimi için yaş eşitliği, pozitif remaining_window ve güvenli output'u yeterli gösteriyor. Bölüm bu pozitif beklentiyi önceki hazırlık veya cleanup borcu bulunmayan izlerle sınırlandırıyor.
+- VERIFIABILITY_GAP: SUB-INT-116 — Süresi dolan ya da sonraki due tarafından geride bırakılan, hâlâ açık her S'siz fırsat diagnostic'siz tek bir skip üretmelidir; birikme oluşmamalıdır. Kenar öncesinde açık fırsat ve S yokken, ulaşılabilir ilk başarısız yaş kenarında ram_safe OUTPUT_VALID bulunsa da S seçilmemelidir; kapanış output'a öncelikli olarak tek, diagnostic'siz skip üretmelidir. Kapanmış fırsat yeniden sayılmamalıdır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-INT-116 — ASSESSMENT_INCOMPLETE: Kapsam özeti, pencere ve yaş koşullarının türetim bağını belirtmiyor. `remaining_window=0` olduğunda yaş karşılaştırması da başarısızdır ve doğrulama bu değerleri bağımsız zorlamadan yürütülür.
+- MAPPING_REVIEW_FINDING: SUB-INT-116 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü tek skip beklentisini hâlâ açık olan her S'siz fırsata yayıyor. Bölüm skip'i kapanış koşuluna bağlıyor. Kapanış koşulu oluşmadan aynı fırsat S seçimine açık kalabilir.
+- VERIFIABILITY_GAP: SUB-INT-117 — Skip dalında bu fırsat için şunlar oluşmamalıdır: PREPARE veya descriptor trafiği, CANCEL veya RELEASED bekleyişi, yeni JOB veya START, ledger veya terminal borcu. Skip; dört Scheduler diagnostic çıkışında olay, TELEM_MISSED_COUNT artışı veya ilgili ERROR_STATUS bitinde (varsayılan profilde bit5) yeni olay üretmemelidir. Eski TIMEOUT ve ilk sebep korunmalıdır. Skip erken descriptor yayın izni vermemelidir. Önceki borçların muhasebesi, aynı kenarda gelenler dahil gerçek terminal gözlemleri ve ilgisiz diagnostic olayları korunmalıdır. Scheduler mevcut apply ve host sırasına ilerlemelidir.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-INT-117 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü ERROR_STATUS bit5'i profil koşulu olmadan sabitliyor. Bölüm bit5'i varsayılan profil için belirtiyor ve sınanan profilde ilgili bitin etkin modelden alınmasını öngörüyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-117 — RELATION_UNSUPPORTED: SUB-INT-118 için verilen gerekçe, doğrulamada gözlenecek sayaç adresi ve status-bit eşlemesini açıklıyor. Bu eşlemenin skip dalının diagnostic olay üretmemesi için bir önkoşul olduğu gösterilmiyor.
+- VERIFIABILITY_GAP: SUB-INT-118 — TELEM_MISSED_COUNT için Slot25 bağlantısı, varsayılan profilde 0x0364 adresi ve ERROR_STATUS bit5 eşlemesi korunmalıdır. Sınanan profilde TELEM_MISSED_COUNT adresi generated REG_ADDRESS_MAP_PKG'den alınmalıdır. İlgili olayların status-bit eşlemesi, register ICD ERROR_STATUS kuralına göre etkin modelden alınmalıdır.: önerilen kabul kriterindeki 0x0364 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: SUB-INT-118 — ASSESSMENT_INCOMPLETE: Açık kapsam ifadesi, bölümde belirtilen Slot25 bağlantısını, varsayılan 0x0364 ve bit5 eşlemesini ve etkin profil için verilen başvuru kaynaklarını yansıtmıyor. İncelenen kapsam bu bilgileri içermeli. Açık kalan kısım, bağlantıda başvurulan ayrıntılı slot tablosu ve ICD kuralının içeriğidir.
+- MAPPING_REVIEW_FINDING: SUB-INT-119 — ASSESSMENT_INCOMPLETE: Kapsam yalnız Scheduler iptalindeki descriptor boşaltma olarak yazılmış. Gerçek descriptor borçlarının handshake ile kapanması Telemetry'nin yerel doğrulama kapsamındadır. Production Scheduler izi tamamlanmış SUMMARY kabulünden sonraki iptali kapsar.
+- MAPPING_REVIEW_FINDING: SUB-INT-120 — ASSESSMENT_INCOMPLETE: Koşullar ve incelenen kapsam, production erişilebilirliği için belirtilen kanıt sınırını kaydetmiyor. Transaction kopyasının tutarlılığı tanımlıdır. Production HOST örtüşmesinin erişilebilirliği yerel HOST testinden çıkarılamaz.
+- MAPPING_REVIEW_FINDING: SUB-INT-122 — ASSESSMENT_INCOMPLETE: Gerçek okuma gecikmesi ve lane eşlemesi için ayrıntılı sözleşme verilen bölümlerde açık kalıyor. Son okuma dönüşünün Q'ya dahil edilmesi ise açıkça tanımlanmış. Karşılanan kapsamın boş bırakılması bu kısmi dayanağı gözden kaçırıyor.
+- VERIFIABILITY_GAP: SUB-INT-123 — Dispatcher→REG_MAP SET-stream invariant fault'unda (erken LAST, geç LAST veya bildirilen boyut uyuşmazlığı):
+- Hata kenarından sonra iki SET READY'si 0 olmalıdır.
+- Başarısız transaction'ın candidate, shadow, pending, live ve komutu uygulanmamalıdır.
+- SET geçici sahipliği ortak resete kadar sürmelidir.
+- Kabul edilmemiş teklifler kararlı kalmalıdır.
+- Gerçekleşmiş DATA ve LAST handshake'leri geri alınmamalıdır.
+- Kabul edilmiş erken LAST'ta Dispatcher aktarımını bitirebilir; REG_MAP'in geçici context'i reset beklemelidir.
+- Stall'daki veya geç terminalde Dispatcher seçili route'u ve henüz kabul edilmemiş DATA ve LAST değerlerini (skid borcu) erken bırakmamalıdır.
+- Ortak resette eş modüllerin holding ve sahiplik durumu birlikte temizlenmeli ve sahte terminal üretilmemelidir.
+- Yerel slot24 sahipliği ve mevcut pinler korunmalıdır.
+- Yeni ACK, sonuç, boşaltma, timeout veya sonlu bir fault-cleanup beklenmemelidir.: önerilen kabul kriterindeki 0 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: SUB-INT-123 — ASSESSMENT_INCOMPLETE: Erken LAST koşulu, reset bekleyen fault yolunun metadata sonrasına ait olduğunu belirtmiyor. Metadata öncesi erken LAST için kaynak ayrı bir ret davranışı tanımlıyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-123 — COVERAGE_BASIS: Scheduler bölümü normal servis sınırından sonlu fault kapanışı çıkarılmasını engelliyor. Bu hükmün dayanağı garanti sınırıyla sınırlıdır. Dinamik fault davranışları için gösterilen SATISFIED_BY ilişkisinin dayanağı communication.md içindeki kabul koşullarıdır.
+- VERIFIABILITY_GAP: SUB-INT-125 — Scheduler CANCEL ile COMMIT yarışında, GET_REG ve REG telemetry için REG RD_ERROR_P hata yolunda; son olmayan byte, access'in son byte'ı ve mesajın son byte'ı için, READY aynı kenarda veya gecikmeli geldiğinde:
+- Tek ortak kabul olmalıdır.
+- Hata kaydı korunmalıdır.
+- READ_CLEAR yan etkisi ve başarı oluşmamalıdır.
+- Yeni mesaj yazıcısı byte'ı, COMMIT ve hat paketi oluşmamalıdır.
+- Kaydedilmiş native hata için ikinci terminal oluşmamalıdır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-INT-125 — CONDITIONS_OR_SCOPE: Değerlendirme REG RD_ERROR_P-stall matrisini Scheduler CANCEL ile COMMIT yarışına bağlıyor. Kaynak, J deadline'ını aşmayan native hata izini de kapsıyor ve JOB_CANCEL beklentisini deadline aşıldığında henüz JOB terminali alınmamış olan Telemetry izine bağlıyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-125 — VERIFICATION_NOT_FROM_SOURCE: Doğrulama yükümlülüğü, ikinci terminalin beklenmemesi kuralını ikinci terminalin oluşmasının yasaklanmasına dönüştürüyor. Alıntı yalnız bekleyişin kapsamını belirliyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-126 — CONDITIONS_OR_SCOPE: Yazılan koşul yalnız JOB_CANCEL anındaki PAYLOAD stall'ını tanımlıyor. Tek ortak kabul ve kalan native byte'ların atılması için karşı uçların ilerlemesi gerekir. Kabul ölçütü bu koşulu belirtmediği için kalıcı stall izine de kabul ve boşaltma beklentisi yüklüyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-127 — CONDITIONS_OR_SCOPE: Doğrulama hükmü Scheduler CANCEL ile COMMIT yarışı bağlamında dört tür eklemeyi sınırlandırıyor. Boş koşul listesi ve Communication top yapısının değişmezliği ifadesi bu hükmün kapsamını koşulsuz biçimde tüm top yapısına genişletiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-127 — COVERAGE_BASIS: Zamanlama ve fiziksel kısıtlar bölümüne kurulan SATISFIED_BY ilişkisi, alıntının gösterdiğinden daha geniş bir hükme dayanıyor. Alıntı belirtilen sinyal yollarındaki register ve senkronlayıcı eklemelerini sınırlıyor. Yarış bağlamındaki state, READY kapısı ve port kısıtları Doğrulama satırında yer alıyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-130 — RELATION_UNSUPPORTED: VERIFIED_BY ilişkisinin gerekçesi, 64 byte değerini girdi olarak kullanan rezerv izlemesine dayanıyor. Bu izleme servis süresi sınırının rezerve yansımasını denetliyor. Garantili SET_REG boyutunun Scheduler production profilinde 64 byte olarak yapılandırıldığını denetleyen bir ölçüt bu satırda yer almıyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-131 — ASSESSMENT_INCOMPLETE: Koşullar alanı boş bırakılmış. Fırsat açılışı kuralının referans kenarı, Scheduler'ın canlı MODE geçişini izin ve settle kuralına uygun olarak gözlediği M kenarıdır.
+- MAPPING_REVIEW_FINDING: SUB-INT-132 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam yalnız production profil kapısını adlandırıyor. Sözleşme, iki yeterlilik şartının ihlalinde üretim ve fonksiyon profilleri için ayrı davranışlar ve aritmetik önkoşul ihlalinde her iki profil için ortak durdurma kuralı tanımlıyor. Koşullar ve kapsam alanları bu ayrımı yansıtmıyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-134 — ASSESSMENT_INCOMPLETE: Değerlendirme kısmi context kapanışını içeriyor. Aynı kabul kenarında Dispatcher'ın yerel IDLE'a dönmesi de kapsanan erken LAST davranışının bir parçasıdır ve değerlendirmede eksik kalmıştır.
+- VERIFIABILITY_GAP: SUB-INT-135 — Hatta çıkmadan önceki DROP ve hat ortasındaki iptal için terminal koşulları TBD olarak sağlanmalıdır.: kabul kriteri kaynakta belirtilmemiş; DERIVA kriter icat etmez, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-INT-135 — ASSESSMENT_INCOMPLETE: NOT_COVERED sonucuyla birlikte açık kapsam boş bırakılmış. Hatta çıkmadan önceki DROP ve hat ortasındaki iptal için beklenen terminal davranışları açık kapsamda belirtilmelidir.
+- MAPPING_REVIEW_FINDING: SUB-INT-135 — VERIFICATION_NOT_FROM_SOURCE: Kaynak, iki durumda terminal koşullarının denetlenmesini ister ve bu koşulların içeriğini belirtmez. Yükümlülükteki «TBD olarak sağlanmalıdır» ifadesi, eksik bilgiyi yerine getirilecek bir koşul gibi sunuyor.
+- VERIFIABILITY_GAP: SUB-INT-136 — Scheduler CANCEL ile COMMIT yarışında GET_REG ve REG telemetry için: korunan teklif kapanmadan ABORT oluşmamalıdır; gerçek ABORTED gelmeden JOB_ERROR veya yeni iş kabulü oluşmamalıdır; iptal edilen mesaj committed paket veya hat paketi oluşturmamalıdır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SUB-INT-136 — COVERAGE_BASIS: Communication doğrulama bölümü yarışın sınanacağı evreleri sıralıyor. Bu evrelerde hangi olayın öncelik aldığı ve Engine’in hangi sonucu ürettiği Engine’in Commit ve iş sonucu bölümünde tanımlanıyor. SATISFIED_BY bağı yarışın sonuçlarını gösteren hükme dayanmıyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-136 — COVERAGE_BASIS: Scheduler doğrulama satırı RD_ERROR_P sonrasındaki cleanup ve ledger davranışını gösteriyor. Bu satır, COMMIT teklifi beklerken veya COMMIT_FIRE gerçekleştiğinde JOB_CANCEL sonucunu belirlemediği için yarışın tamamını karşılayan SATISFIED_BY bağını desteklemiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-136 — ASSESSMENT_INCOMPLETE: Mimari yarışın sonuçlarını tanımlıyor. Kapsanan kapsam yalnız ABORT ve JOB_ERROR sırasını kaydediyor. Bekleyen COMMIT_VALID teklifinin korunması ve commit kazandığında gerçek COMMITTED sonrasında başarıyla kapanılması kapsamda görünmüyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-136 — VERIFICATION_NOT_FROM_SOURCE: Doğrulama yükümlülüğü GET_REG izini Scheduler CANCEL koşuluna bağlıyor. Kaynak, GET_REG için bu korunan teklif senaryosunu RD_ERROR_P ile tetikliyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-136 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü JOB_ERROR ve yeni iş kabulü öncesinde gerçek ABORTED beklenmesini genel kural olarak yazıyor. Bu bekleyiş, kabul edilmiş OPEN nedeniyle ABORT borcu bulunan kapanışlar için geçerli.
+- MAPPING_REVIEW_FINDING: SUB-INT-137 — COVERAGE_BASIS: Scheduler bölümü rezervasyonun hangi olayla kapanacağını belirliyor ve Engine kontrolüne atıf yapıyor. SATISFIED_BY bağının dayandığı bu satır, ABORT önkoşullarını ve eş sonuçlu SESSION_ERROR üretimini içeren terminal sözleşmesini göstermiyor.
+- MAPPING_REVIEW_FINDING: SUB-INT-137 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam terminal sırasını kaydediyor. İptalin bu sıraya ulaşmasını sağlayan tek ortak kabulü, erken native ilerlemenin engellenmesini ve kalan byte’ların mesaj yazıcısına sunulmadan atılmasını kapsam dışında bırakıyor.
+- VERIFIABILITY_GAP: MOD-ENG-008 — PTF, native ve mesaj yazıcısı teklifleri (VALID ile sunulmuş ama henüz READY ile kabul edilmemiş aktarımlar) ile kabul edilmiş telemetry işinin START, SESSION ve görünür ACCESS teklifleri kabul edilene kadar kararlı tutulur ve geri çekilmez. İstisnalar ortak reset ve gerçek MESSAGE_ERROR_P teklif kaldırma sınırıdır (bu sınırda üstteki PAYLOAD veya COMMIT teklifi izinli olarak kaldırılabilir); bu istisnalar sıradan JOB_CANCEL izninden ayrı değerlendirilir.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-ENG-008 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütündeki “MESSAGE_ERROR_P sonrasında” ifadesi teklifin hangi sınırda kaldırılabileceğini açık bırakıyor. Kaynak, kaldırma iznini gerçek MESSAGE_ERROR_P iptal sınırına bağlıyor.
+- MAPPING_REVIEW_FINDING: MOD-ENG-022 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam gerçek session hata kapanışını belirtiyor. Bu kapanış START ve SESSION’ın gerçek kabulleriyle ilerleyen iz için geçerli. Kalıcı stall’da teklif, context ve sahipliğin korunacağını ve terminal ya da yeni iş kabulü oluşmayacağını kapsam kaydı göstermiyor.
+- VERIFIABILITY_GAP: MOD-ENG-026 — o_INTERNAL_FAULT_P registered, bir clock'luk diagnostic olaydır; JOB_ERROR ile eşanlamlı değildir, o_JOB_ERROR_P'ye alias edilmez ve cancel veya reset kanalı değildir. Host GET_RAM, GET_REG ve SET_RAM işlerinde Engine'in saptadığı yürütme, mesaj yazıcısı veya native değişmez hatası, defensive pencere ihlali ya da host işindeki TX PSB overflow veya mesaj yazıcısı storage hatası için, bütün yükümlülükler kapandığında JOB_ERROR ile aynı kenarda hata olayı başına bir pulse üretilir; ham TX PSB overflow ayrıca sayılmaz.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-ENG-026 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütündeki “Host GET_RAM, GET_REG ve SET_RAM hatalarında” ifadesi bütün host hatalarını kapsıyor. Kaynak pulse üretimini Engine’in saptadığı sayılı hata sınıflarına ve gerçek kapanışa bağlıyor.
+- MAPPING_REVIEW_FINDING: MOD-ENG-026 — ASSESSMENT_INCOMPLETE: Koşullar boş bırakılmış ve kapsanan kapsam hata olayı başına tek pulse olarak yazılmış. Gerçek hata terminali oluşmadığında sonlu sürede pulse garantisi bulunmadığı kapsam kaydında görünmüyor.
+- VERIFIABILITY_GAP: MOD-ENG-032 — COMMIT teklifi sunulmadan önce native okuma hatası, mesaj yazıcısı hatası, telemetry session veya access değişmezinin ihlali, host GET_RAM, GET_REG veya SET_RAM işinde defensive pencere sınırının ihlali ya da aktif telemetry için JOB_CANCEL isteği görülürse Engine yeni COMMIT ve yeni native access sunmaz; VALID ile sunulmuş veya kabul edilmiş native istek geri çekilmez, sunulmamış istek borç oluşturmaz; kabul edilmiş mantıksal OPEN şu sırayla kapatılır: 1. korunan bekleyen bir PAYLOAD varsa kaynağın ve mesaj yazıcısının onu birlikte kabul etmesi beklenir (gerçek MESSAGE_ERROR_P geldiğinde teklif kaldırma sınırı uygulanır); 2. kalan sunulmuş veya kabul edilmiş native borç, henüz kaydedilmemiş terminaline kadar mesaj yazıcısına verilmeden uygun READY ile atılarak boşaltılır (kaydedilmiş hata terminali yeniden beklenmez; BRAM son byte kabulünden sonra gerçek child DONE beklenir; REG'de hatasız son DATA_LAST handshake'iyle borç ayrı DONE beklenmeden kapanır; REG RD_ERROR_P'de teklif kapandıktan sonra ikinci DATA_LAST veya hata terminali beklenmez); 3. bekleyen teklif ve native borç kapandıktan sonra mesaj yazıcısıyla açık ABORT handshake'i yapılır; 4. gerçek ABORTED_P beklenir. Mantıksal OPEN fiziksel PSB bankı oluşmadan hata verirse açık ABORT handshake'i ve ABORTED_P gerekir; Engine bankın var olup olmadığını tahmin etmez ve ARMED'ı beklemez. Host GET_RAM veya GET_REG işinde OPEN kabul edilmişken ve MESSAGE_ARMED_P gelmeden oluşan defensive pencere ihlalinde (yerel ret) ise ABORT MESSAGE_ARMED_P'den önce istenmez, olay sırası MESSAGE_ARMED_P → ABORT handshake'i → gerçek ABORTED_P → JOB_ERROR'dır ve ARMED beklenmeden kapanış bu yola uygulanmaz. Bütün borçlar gerçek handshake ve terminallerle kapandıktan sonra o_JOB_ERROR_P ve telemetry'de SESSION_ERROR üretilir; OPEN hiç kabul edilmemişse mevcut OPEN teklifi önce kapatılır ve ABORT gönderilmez. i_PSB_OVERFLOW_ERROR_P abort_fire ile aynı kenarda ya da MW_ABORT_DRAIN sırasında gelirse bu durum kapanış garantisinin dışındadır: uydurma bir başarı terminali ve COMMIT öncesi hata terminali üretilmez, ortak reset veya harici recovery hata sınırı geçerlidir.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-ENG-032 — ASSESSMENT_INCOMPLETE: Kapsam özeti erken telemetry iptalinde START ve SESSION yükümlülüklerinin gerçek kapanışını atlıyor. Bu yükümlülükler OPEN hiç oluşmamış olsa da hata terminalinden önce kapanmalıdır.
+- MAPPING_REVIEW_FINDING: MOD-ENG-032 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütünün ilk hükmü, kabul edilmiş OPEN koşulunu belirtmeden o_JOB_ERROR_P için ABORT ve ABORTED_P kapanışı arıyor. İptal için geçerli tetikleme sınırı da COMMIT teklifinin henüz sunulmamış olmasıdır.
+- MAPPING_REVIEW_FINDING: MOD-ENG-036 — ASSESSMENT_INCOMPLETE: Kapsam özetindeki «RD_ERROR_P sonrası kabulün etkisizliği» ifadesi aynı kenardaki kabulü atlıyor ve etkinin sınırını belirsiz bırakıyor. Gerçek kabul bir kez kaydedilir ve hata sonucu korunur. Kabulün etkisizliği başarı muhasebesi ve yeni terminal üretimiyle sınırlıdır.
+- MAPPING_REVIEW_FINDING: MOD-ENG-039 — ASSESSMENT_INCOMPLETE: Kapsam özeti sahte DONE ve sonlu kapanış sınırını veriyor, ancak kalıcı stall sırasında sahipliğin sahte terminal veya yerel timeout ile bırakılmaması kuralını atlıyor.
+- MAPPING_REVIEW_FINDING: MOD-ENG-042 — ASSESSMENT_INCOMPLETE: Açık kapsam, bank yenilemesi sırasında ilgili normal başarı terminalleriyle tamamlanma beklentisini atlıyor. İncelenen kapsam, verilen bölümlerde snapshot davranışının Doğrulama beklentisi olarak yer aldığını ve bağlantı verilen REG_MAP bölümünün metninin kaynak verisine dahil edilmediğini belirtmiyor.
+- VERIFIABILITY_GAP: MOD-ENG-043 — Telemetry JOB_CANCEL ya da GET_REG veya REG kaynaklı telemetry RD_ERROR_P sırasında PAYLOAD teklifi stall'da bekliyorsa (PAYLOAD_VALID=1 ve PAYLOAD_READY=0) ya da bu olaylarla aynı kenarda PAYLOAD_READY=1 iken kabul gerçekleşirse şu kurallar geçerlidir. Korunan teklifin VALID, DATA ve LAST değerleri ile seçili kaynak ve access context'i stall ve faz geçişi boyunca sabit kalır. VALID erken düşürülmez ve bekleyen byte erken atılmaz. Bekleyen byte'ın kabulünden önce atma amaçlı READY ile native ilerleme olmaz. READY açıldığında kaynak ve mesaj yazıcısı byte'ı aynı kenarda tam bir kez kabul eder ve kabul edilmiş byte yeniden sunulmaz. JOB_CANCEL veya hata ile aynı kenarda READY=1 iken gerçekleşen kabul tam bir kez sayılır ve geri alınmaz. Native hatanın açık teklifle çakışması tek başına ihlal değildir. Ortak reset ve gerçek MESSAGE_ERROR_P teklif kaldırma sınırı, sıradan JOB_CANCEL izninden ayrı değerlendirilir.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-ENG-043 — CONDITIONS_OR_SCOPE: Değerlendirme tetikleyicileri kaynakta gösterilen iş ve faz sınırlarından daha geniş yazıyor. JOB_CANCEL kolu aktif telemetry READ ile, RD_ERROR_P kolu GET_REG ve REG kaynaklı telemetry ile sınırlıdır. Aynı kenardaki kabul koşulu da bu iş ve faz sınırlarına tabidir.
+- MAPPING_REVIEW_FINDING: MOD-ENG-043 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü GET_REG için iki son-byte sınırının ayrı sınanacağını söylüyor. Kaynak, GET_REG'de çakışan access sonu ve mesaj sonu sınırlarının birlikte kaydedilmesini öngörüyor.
+- VERIFIABILITY_GAP: MOD-ENG-044 — Mesaj yazıcısı commit'inden önce oluşan telemetry kaynak toplama hatasında wire'a paket verilmez. Fiziksel TX sırasındaki defensive stream ihlalleri bu garantinin kapsamı dışındadır ve TX_PARSER sözleşmesine tabidir.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-ENG-044 — COVERAGE_BASIS: Doğrulama bölümü garantinin kapsamını bildiriyor. SATISFIED_BY ilişkisinin dayanağı olan davranış, hata yolunda mesajın commit edilmemesi ve ancak commit sonrasında okunmak üzere kuyruğa girebilmesi, Commit ve iş sonucu bölümünde tanımlanıyor.
+- MAPPING_REVIEW_FINDING: MOD-ENG-044 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü paket verilmemesi garantisini bütün telemetry kaynak hatalarına yayıyor. Kaynak bu garantiyi mesaj yazıcısı commit'inden önceki kaynak toplama hatalarıyla sınırlıyor.
+- MAPPING_REVIEW_FINDING: MOD-ENG-045 — ASSESSMENT_INCOMPLETE: Koşullar, başlangıç alışverişlerinin tamamlanması için karşı ucun READY açması gerektiğini belirtmiyor. Kapsanan alan da görünür ACCESS teklifinin ACCESS_ERROR ile kapanmasını ve henüz sunulmamış mesaj yazıcısı veya native işinin açılmamasını belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-ENG-045 — ASSESSMENT_INCOMPLETE: Kapsanan alan, Engine kapanışının Telemetry'nin kalan yerel descriptor borçlarından bağımsız olduğunu belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-ENG-046 — ASSESSMENT_INCOMPLETE: Koşul yalnız JOB_CANCEL zamanını belirtiyor. Kapsanan alanda ve doğrulamada yer alan, JOB_CANCEL'ın yarışı kaybetmiş olması koşulu burada eksik.
+- MAPPING_REVIEW_FINDING: MOD-ENG-048 — ASSESSMENT_INCOMPLETE: Açık kapsam boş bırakılmış. Bölüm, bekleme ve kapanış sürelerinin hangi profil girdilerine bağlandığını belirtiyor. Süre garantisi için gereken sayısal profil yeterliliği ise açık kalıyor.
+- VERIFIABILITY_GAP: MOD-ENG-049 — Host hatasında gerçek JOB_ERROR ile birlikte tek INTERNAL_FAULT ve tek slot24 kaydı oluşur; REG_MAP veya mesaj yazıcısı ikinci kayıt üretmez. Telemetry'de SOURCE_ERROR veya önceden kaydedilmiş TIMEOUT için tek sebep politikası uygulanır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-ENG-049 — CONDITIONS_OR_SCOPE: Kapsanan alandaki slot24 kaydı ifadesi, host hatası için tek sayaç artışının güvence altında olduğu anlamına geliyor. Bölümler Engine pulse'unu ve slot24 yönlendirmesini tanımlıyor. REG_MAP'in aynı olay için ikinci kayıt üretmemesi, değerlendirmenin açık kapsamında kalıyor.
+- MAPPING_REVIEW_FINDING: MOD-ENG-049 — VERIFICATION_NOT_FROM_SOURCE: Tek slot24 kaydı ve REG_MAP'in ikinci kayıt üretmemesi ölçütleri, kaynakta bu senaryonun Diagnostic ve Scheduler satırında yer alıyor. Doğrulama bunları tüm host hata yollarına genelliyor.
+- MAPPING_REVIEW_FINDING: MOD-ENG-050 — ASSESSMENT_INCOMPLETE: Koşullar, kapanış davranışını belirleyen OPEN kabul durumunu ayırmıyor. Kaynak, kabul edilmiş mantıksal OPEN için gerçek ABORT ve ABORTED_P kapanışını, kabul edilmemiş OPEN için mevcut teklifin kapanış kuralını tanımlıyor.
+- VERIFIABILITY_GAP: MOD-ENG-051 — GET_RAM veya GET_REG işinde MESSAGE_ARMED_P gelmeden host defensive pencere yerel reti oluştuğunda şu kurallar geçerlidir. OPEN kabul edilmişse ABORT, MESSAGE_ARMED_P'den önce istenmez ve olay sırası şöyledir: MESSAGE_ARMED_P, ABORT handshake'i, gerçek ABORTED_P, JOB_ERROR. Native veya child istek ve native borç oluşmaz. Kuyruk başı tam bir kez PTF_META_FIRE ile serbest bırakılır. Bütün borçlar kapanmadan JOB_ERROR veya yeni iş kabulü oluşmaz. COMMIT, COMMITTED ve wire paketi oluşmaz. OPEN kabul edilmemişse kapanış mevcut teklif kapanış kuralını izler. TAKE öncesi mesaj yazıcısı hatasındaki ARMED beklenmeden kapanış bu yola uygulanmaz.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-ENG-051 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü, MESSAGE_ARMED_P → ABORT → ABORTED_P → JOB_ERROR sırasını OPEN kabulü koşuluna bağlamadan zorunlu tutuyor. Kaynak bu sırayı kabul edilmiş OPEN izine, mevcut teklifin kapanış kuralını ise kabul edilmemiş OPEN izine bağlıyor.
+- MAPPING_REVIEW_FINDING: MOD-ENG-052 — COVERAGE_BASIS: Alıntı Engine'in görev sınırlarını ve borçları ayrı izlediğini bildiriyor. Sahipliğin korunmasına dayanak olan sözleşme, aynı bölümdeki borcun gerçek handshake veya terminal gelene kadar açık kalması hükmüdür.
+- VERIFIABILITY_GAP: MOD-ENG-053 — Telemetry iptalinde bekleyen teklif ve gerçek native yükümlülük kapanmadan ABORT istenmez. Stall'daki teklifin ortak kabulünden sonra kalan native byte'lar mesaj yazıcısına sunulmadan yalnız atılır ve mesaj yazıcısında PAYLOAD kabulü oluşturmaz. Kapanış şu olay sırasını izler: gerçek native terminal, ABORT handshake'i, ABORTED_P, ERROR. Native terminal REG'de son DATA_LAST, BRAM'de child DONE'dır. Başarı muhasebesi yapılmaz. İptal edilmiş mesaj COMMIT, COMMITTED veya wire paketi oluşturmaz. Cleanup sonrasında JOB_ERROR ile SESSION_ERROR sonuç eşliği oluşur; bu ikisi arasında kenar veya sıra şartı yoktur.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-ENG-053 — CONDITIONS_OR_SCOPE: Koşullar ve kapsanan alan, korunan PAYLOAD, ABORT ve ERROR kapanışını genel telemetry iptaline yayıyor. Bu kapanış dizisi, COMMIT teklifi sunulmadan önce aktif READ sırasında bekleyen PAYLOAD ve kabul edilmiş OPEN bulunan yola aittir.
+- MAPPING_REVIEW_FINDING: MOD-ENG-053 — VERIFICATION_NOT_FROM_SOURCE: Doğrulama yükümlülüğü REG native terminalini koşulsuz olarak son DATA_LAST'a bağlıyor. Son DATA_LAST handshake'i hatasız REG okumasının native terminalidir. REG okuma hatasında terminal i_REG_RD_ERROR_P'dir.
+- MAPPING_REVIEW_FINDING: MOD-ENG-054 — COVERAGE_BASIS: REG_MAP'in Native okuma yaşam döngüsü bölümü, RD_ERROR_P ile aynı kenarda veya sonrasında kabul edilen son byte'ın temizleme üretmeyeceğini açıkça tanımlıyor. Bu hüküm, PARTIALLY_COVERED sonucuna dayanak gösterilen tek açık kapsamı karşılıyor.
+- MAPPING_REVIEW_FINDING: MOD-ENG-055 — ASSESSMENT_INCOMPLETE: Kapsam özeti hedefleri RAM ve REG ile sınırlandırıyor, ancak kuralın doğrudan okuma ve yazma isteklerini kapsadığını ve dinamik backend-ID sisteminin bulunmadığını belirtmiyor.
+- VERIFIABILITY_GAP: MOD-REG-004 — Her cell address, size, host_access, okuma ve yazma biçimi (shape), okuma ve yazma etkisi (effect) ve commit_domain niteliklerini taşımalıdır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-REG-004 — RELATION_UNSUPPORTED: VERIFIED_BY ilişkisinin dayandığı satır, belirli yazmalarda `WRITE_MASK` kullanımını ve yazma etkisinin ne zaman oluştuğunu sınar. Her cell'in katalogda sayılan bütün nitelikleri taşıdığını doğrulayan bir kontrol tanımlamaz.
+- MAPPING_REVIEW_FINDING: MOD-REG-004 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü kaynakta bulunan MODE ve ayrılmış alan regresyonlarını kullanıyor. Bu regresyonların geçmesi, her cell'in kaynakta sayılan nitelikleri taşıdığını göstermiyor.
+- MAPPING_REVIEW_FINDING: MOD-REG-023 — COVERAGE_BASIS: Access context'inin değişebilmesi için native terminalin kaydedilmesi gerekir. Hatasız stall sırasında bekleyen byte henüz kabul edilmediğinden başarı terminali oluşmaz ve context kararlı kalır. PARTIALLY_COVERED sonucunun dayandığı açık kapsam, bu davranış sözleşmesinde tanımlanmıştır.
+- MAPPING_REVIEW_FINDING: MOD-REG-025 — ASSESSMENT_INCOMPLETE: Kapsam özeti, geçici bellek sahipliğinin yalnız ortak resetle temizlendiğini ve hata kenarındaki gerçek `DATA_FIRE` ile kabul edilmiş LAST'ın korunduğunu belirtmiyor. Fault yolunda boşaltma, ACK, sonuç, timeout veya sonlu kapanış bulunmadığı da özette eksik.
+- VERIFIABILITY_GAP: MOD-REG-028 — Production'daki garantili SET_REG işlemi, doğrudan REG_MAP yolunda metadata ve payload alımının başlangıcından normal doğrulama ve uygulamanın tamamlanmasına kadar RTL'den ölçülen sonlu bir sınır (TBD) içinde tamamlanmalıdır; bu sınır R_exec üzerinden production kabul kapısının ikinci şartına girmelidir. SET akışında reset bekleten bir değişmez hatası oluşursa SET_REG'in sonlu sürede bitmesi garanti edilmez.: kabul kriteri kaynakta belirtilmemiş; DERIVA kriter icat etmez, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-REG-028 — ASSESSMENT_INCOMPLETE: Koşullar normal servis için geçerli profil varsayımlarını atlıyor. Açık kapsam yalnız sayısal değeri anıyor. Sunulan bölümlerde RTL ölçümünün sonucu ve ölçülen değerin Scheduler R_exec girdisine izlenebilirlik kaydı da gösterilmiyor.
+- MAPPING_REVIEW_FINDING: MOD-REG-028 — COVERAGE_BASIS: Tutarlılık ve kapasite sınırları bölümündeki sayılar Scheduler profil kabulüne aittir. Bu bölüm için kurulan SATISFIED_BY ilişkisi, 64 byte'lık SET_REG işleminin yerel süre sınırını veya ölçümden R_exec girdisine uzanan bağı dayanaklandıramıyor.
+- MAPPING_REVIEW_FINDING: SYS-RXP-001 — ASSESSMENT_INCOMPLETE: Koşullar alanı 100 MHz referansını ve ölçüm 10 ms'nin altında kalmadığında aynı COMM_CONFIG_PKG profilinde artırım yapılacağını kaydetmiyor. Kapsanan kapsam, ölçülen sayısal boşluğun generator girdisi ve ICD alanı dışında tutulması kuralını da atlıyor.
+- MAPPING_REVIEW_FINDING: SYS-RXP-001 — RELATION_UNSUPPORTED: DERIVED_FROM gerekçesi, sistem gereksiniminin tamamını RX_PARSER yapılandırma bölümüne dayandırıyor. Bu bölüm watchdog bağlamasını tanımlarken ölçüm koşulu için communication.md'deki ürün entegrasyon hükmüne atıf yapıyor. Board ve bridge entegrasyonuna verilen yükümlülüğün tamamı bu türetim hedefinde gösterilmiyor.
+- VERIFIABILITY_GAP: MOD-RXP-007 — Final byte (GET'te normalize offset 6'daki son header byte'ı, SET'te son payload byte'ı) CRC ve yapısal kabul tamamlanmadan LAST=1 ile sunulmaz ve commit edilmez; final byte'tan önceki normalize header ve payload byte'ları LAST=0 ile PSB'ye akabilir. CRC doğruysa final byte LAST=1 ile sunulur; paketi bitiren bu terminal byte ikinci kez gönderilmez. Commit, paketin LAST ile ve taşma olmadan bitip okunmak üzere PSB'ye alınmasıdır ve final LAST_FIRE ile tamamlanır. Parser reset sırasında, GET ve SET işlemlerinde, CRC ve CRC güncellemesi işlenirken veya timeout'ta sahte LAST üretmez.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir. Gereksinimin mevcut onayı korunur.
+- MAPPING_REVIEW_FINDING: MOD-RXP-007 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam CRC sonucunu ve LAST_FIRE olayını kaydediyor. Commit için ayrıca yapısal kabulün tamamlanması ve paketin taşma olmadan bitmesi gerektiğini atlıyor.
+- MAPPING_REVIEW_FINDING: MOD-RXP-007 — VERIFICATION_NOT_FROM_SOURCE: Doğrulama yükümlülüğü yapısal kabul şartını final byte'ın LAST=1 ile sunulduğu ana da uyguluyor. Kaynak bu şartı commit için koyuyor ve sunum için ayrı bir yapısal kabul zamanlaması tanımlamıyor.
+- MAPPING_REVIEW_FINDING: MOD-RXP-012 — COVERAGE_BASIS: Normalize çıkış ve PSB yazma bölümü isteklerin PSB'de kapladığı byte sayısını tanımlar. Bu bölüm için kurulan SATISFIED_BY ilişkisi RX bank derinliği alt sınırını dayanaklandıramıyor. Alt sınırı Zamanlama ve fiziksel kısıtlar bölümü açıkça tanımlar.
+- MAPPING_REVIEW_FINDING: MOD-RXP-012 — ASSESSMENT_INCOMPLETE: İncelenen kapsam, dayanak olarak gösterilen boyutlandırma kontrolünün iki profil durumunu kaydetmiyor. Kaynak değer kontrolünü hem varsayılan eşit derinlikte hem de profil sahibinin açıkça tanımladığı daha büyük derinlikte öngörüyor.
+- VERIFIABILITY_GAP: MOD-RXP-013 — Production bağlamada parser generic'leri communication, canonical binding adları ve bağlantı referansı kurallarına uygun olarak şu sabitlere bağlanır: G_INTERBYTE_TIMEOUT_CYCLES → C_RX_INTERBYTE_TIMEOUT_CYCLES, G_CLK_FREQUENCY_HZ → C_CLK_FREQUENCY_HZ, G_UART_BAUD_RATE → C_UART_RX_BAUD_RATE, G_UART_PARITY_MODE → C_UART_RX_PARITY_MODE, G_UART_STOP_BITS → C_UART_RX_STOP_BITS, G_RX_FIFO_DEPTH_BYTES → C_RX_FIFO_DEPTH_BYTES, G_FIFO_RAM_STYLE → C_RX_FIFO_RAM_STYLE. G_INTERBYTE_TIMEOUT_CYCLES'ın default değeri yoktur; bağlandığı C_RX_INTERBYTE_TIMEOUT_CYCLES, ölçülen azami paket içi host boşluğu 10 ms'nin altında olduğu ve büyütme gerekmeyen COMM_CONFIG_PKG production profilinde 1000000 seçilebilir clock'tur; boşluk 10 ms'nin altında değilse sabit ölçüme göre büyütülür ve generic aynı COMM_CONFIG_PKG profilinde seçilen ve entegrasyon raporunda kullanılan watchdog değeri olarak kaydedilen değere bağlanır. Entity'nin yeniden kullanım için verilmiş default'u production binding'in yerine geçmez.: önerilen kabul kriterindeki 1_000_000 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: MOD-RXP-013 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam production sabitlerinden RX_PARSER'a yapılan bağlamayı kaydediyor. Altı generic'in RX_CONTROLLER'a değiştirilmeden aktarılmasını ve G_INTERBYTE_TIMEOUT_CYCLES'ın bu aktarımın dışında kalmasını atlıyor.
+- MAPPING_REVIEW_FINDING: MOD-RXP-013 — ASSESSMENT_INCOMPLETE: Koşullar alanı boş. Kaynak başlangıç profili ile büyütülmüş profili ayrı koşullara bağlıyor ve her durumda G_INTERBYTE_TIMEOUT_CYCLES için beklenen actual değeri tanımlıyor.
+- MAPPING_REVIEW_FINDING: MOD-RXP-013 — VERIFICATION_NOT_FROM_SOURCE: Doğrulama yükümlülüğü, başlangıç ve büyütülmüş profil ayrımında 10 ms eşiğini 100 MHz referansını belirtmeden kullanıyor. Kaynak fiziksel host boşluğu için bu eşiği 100 MHz referansına bağlıyor.
+- VERIFIABILITY_GAP: MOD-TLM-006 — K=0, L=0 geçerli boş sonuç olarak ele alınmalıdır: o_TELEM_START_READY 0 kalmalı; hazırlık bilgisi yalnız i_CANCEL_VALID ve o_CANCEL_READY handshake'i kabul edilip yerel borçlar kapatıldıktan sonra temizlenmeli ve tek RELEASE oluşmalıdır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-TLM-006 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam, temizliği CANCEL sonrasına bağlıyor ancak CANCEL handshake'inin kabul edilmesi ve yerel borçların kapanması koşullarını belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-TLM-006 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü tek RELEASE'i serbest bırakma sonrasına yerleştiriyor. Kaynak, yerel borçlar kapanınca state'in temizlenmesini ve serbest bırakma bildiriminin o aşamada üretilmesini tanımlıyor.
+- MAPPING_REVIEW_FINDING: MOD-TLM-007 — RELATION_UNSUPPORTED: Doğrulama bölümündeki yerel kontroller, o_TELEM_START_READY için summary kabulü, pozitif K ve L, geçerli prepared context ve cancel_pending 0 koşullarının birlikte doğrulandığını göstermiyor.
+- VERIFIABILITY_GAP: MOD-TLM-009 — Execution fazında modül PREPARE'de okunan, dondurulmuş aynı canlı tabloyu ilk slottan başlayarak slot sırasıyla taramalıdır. Disabled slot atlanmalı; enabled descriptor'lar global kaynak adresine göre yeniden sıralanmadan slot sırasıyla ve birer birer o_TELEM_ACCESS_* ile COMM_TRANSACTION_ENGINE'e verilmelidir. o_TELEM_ACCESS_VALID, o_TELEM_ACCESS_ADDR, o_TELEM_ACCESS_LENGTH ve o_TELEM_ACCESS_LAST READY'ye kadar kararlı tutulmalı ve enabled descriptor'ın SOURCE ve LENGTH değerleri değiştirilmeden sunulmalıdır. o_TELEM_ACCESS_LAST yalnız prepared K enabled descriptor'ın sonuncusunda 1 olmalıdır. ACCESS_FIRE'dan sonra i_TELEM_ACCESS_DONE_P veya i_TELEM_ACCESS_ERROR_P beklenmeli ve access bitmeden sonraki descriptor isteği açılmamalıdır. Biten access son değilse tarama sonraki slottan sürmeli, son ise SESSION terminali beklenmelidir; son ACCESS_FIRE veya ACCESS_DONE tek başına session'ı tamamlamamalıdır. Tarama sekiz slot aralığının dışına çıkmamalıdır.: önerilen kabul kriterindeki 1 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: MOD-TLM-009 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam SOURCE ve LENGTH değerlerinin değiştirilmeden sunulmasını özetliyor ancak VALID, ADDR, LENGTH ve LAST sinyallerinin READY'ye kadar kararlı tutulmasını belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-TLM-009 — VERIFICATION_NOT_FROM_SOURCE: Doğrulama yükümlülüğü, ACCESS_DONE ve ACCESS_ERROR terminallerini saydıktan sonra sonuncu olmayan her tamamlanan access için sonraki slotun taranmasını istiyor. ACCESS_ERROR kolunda yeni descriptor isteği durdurulur ve SESSION_ERROR beklenir.
+- VERIFIABILITY_GAP: MOD-TLM-017 — Aktif session'da CANCEL kullanılmamalıdır. Modül i_TELEM_SESSION_DONE_P veya i_TELEM_SESSION_ERROR_P gözlendikten ve bütün yerel descriptor REQ, RSP ve holding borçları kapandıktan sonra session state'ini temizlemeli ve bir clock'luk o_RELEASED_P üretmelidir.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-TLM-017 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü, erken iptal ve REG native hata kontrollerindeki SESSION_ERROR ve sonuç atma koşullarını bütün aktif session kapanışlarına yayıyor. Genel kapanış sözleşmesi SESSION_DONE terminalini de kapsıyor ve iki terminal yolunda yerel borçların kapanmasını gerektiriyor.
+- VERIFIABILITY_GAP: MOD-TLM-018 — o_CANCEL_READY, cancel_pending 0 iken PREP_REQ ve PREP_RSP (REQ teklifi ve son response ile aynı kenar kolları dahil), SUMMARY_OFFER (SUMMARY_FIRE ile aynı kenar kolu dahil) ve PREPARED_WAIT (K=0, L=0 boş sonuç dahil) durumlarında 1 olmalı; IDLE'da, START_FIRE'dan sonra ve SESSION_OFFER, EXEC_REQ, EXEC_RSP, ACCESS_OFFER, ACCESS_RESULT, WAIT_SESSION_TERMINAL durumlarında 0 olmalı; CANCEL kabul edilip cancel_pending 1 olduktan sonra CANCEL_DRAIN ve RELEASE boyunca 0 olmalıdır; böylece en çok bir RELEASE oluşmalıdır. PREPARE_ERROR yolu bu kabul sözleşmesinin dışındadır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-TLM-018 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam, PREPARE_ERROR yolunun o_CANCEL_READY kabul penceresi dışında kaldığını belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-TLM-018 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütündeki «tek RELEASE oluşur» ifadesi karşı uçların ilerlemesi koşulunu atlıyor. Kaynak genel durumda en çok bir RELEASE öngörüyor ve tek gerçek RELEASED beklentisini ilerleyen izle sınırlıyor.
+- MAPPING_REVIEW_FINDING: MOD-TLM-019 — ASSESSMENT_INCOMPLETE: Karşılanan kapsamdaki «borç kapatma» ifadesi, descriptor sonucunun atılmasını ve prepared state'in temizlenmesini belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-TLM-020 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam yasaklanan çıktılardan söz ediyor ancak ihlale özgü diagnostic sayacı ve slotu üzerindeki sınırı ve yeni descriptor isteği açılmaması kuralını belirtmiyor.
+- VERIFIABILITY_GAP: MOD-TLM-021 — İlk tarama admission öncesinde geçen gerçek süre olarak ele alınmalıdır; ikinci tarama ve access ek süresi Q/J bütçesine dahil edilmeli ve ilk tarama bu bütçeye ikinci kez eklenmemelidir.: kabul kriteri kaynakta belirtilmemiş; DERIVA kriter icat etmez, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-TLM-021 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü boş. Kaynak, zamanlama analizinde doğrulanacak ayrımı açıkça veriyor: ilk tarama admission öncesi süredir, ikinci tarama ve access ek süresi Q/J bütçesine girer ve ilk tarama bu bütçede tekrar sayılmaz.
+- MAPPING_REVIEW_FINDING: MOD-TLM-023 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam, borçlar kapatılırken sonuçların atılmasını belirtmiyor ve tek gerçek RELEASED beklentisini karşı ucun ilerlediği izle sınırlamıyor.
+- MAPPING_REVIEW_FINDING: MOD-TLM-024 — COVERAGE_BASIS: Amaç ve sistem konumu bölümü kaynak erişiminin sahipliğini açıklıyor. REG native hata kaydının terminal olarak değerlendirilmesi, cleanup sırası ve DESC inhibit davranışı için bu bölümde karşılayan bir hüküm bulunmuyor.
+- MAPPING_REVIEW_FINDING: MOD-TLM-024 — ASSESSMENT_INCOMPLETE: Koşullar ve karşılanan kapsam, REG native hata değerlendirmesinin gecikmiş descriptor cevabı ve sunulmuş ACCESS durumlarını da kapsadığını belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-TLM-024 — RELATION_UNSUPPORTED: Alıntı, Telemetry'nin REG native hata senaryosundaki arayüz sınırını belirliyor. Bu hükmün SUB-INT-127'nin Communication top düzeyindeki state, READY kapısı, port ve register kısıtının alt gereksinimi olduğu gösterilmiyor.
+- VERIFIABILITY_GAP: MOD-TLM-025 — Eski hazırlık veya cleanup borcu kapanmadan yeni PREPARE sunulmamalıdır; yalnız o_PREPARE_READY'yi 0 tutmak bu koşulu sağlamaz. RELEASED Scheduler'ın son gerekli gözlemiyse due ile çakıştığı kenarda yeni seçim yapılmamalı; sonraki kenardan itibaren yalnız son window'un fırsatı Scheduler matrisindeki koşullarla değerlendirilmelidir. Bu kural Telemetry'nin serbest bırakma zamanına ek gecikme şartı veya kalıcı stall için sonlu kapanış garantisi eklemez.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-TLM-025 — COVERAGE_BASIS: PREPARE ve SUMMARY bölümündeki yerel READY kuralı ve Tamamlanma yolları bölümündeki o_RELEASED_P tanımı, Scheduler'ın yeni PREPARE teklifini engellediğini veya due ile çakışan son gözlemde seçim yapmadığını göstermiyor. Bu davranışlar Doğrulama bölümündeki bileşim sözleşmesinde tanımlanıyor.
+- MAPPING_REVIEW_FINDING: MOD-TLM-025 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam yalnız PREPARE kabulünün engellenmesini belirtiyor. Kapsam ve Scheduler'a atanan yükümlülük, eski borç kapanmadan Scheduler'ın yeni PREPARE teklifini sunmaması kuralını atlıyor.
+- MAPPING_REVIEW_FINDING: MOD-TLM-025 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü, RELEASED'nin Scheduler'ın son gerekli gözlemi olması koşulunu ve sonraki fırsatın Scheduler matrisindeki koşullarla değerlendirilmesini atlıyor. Böylece çakışma kuralını her RELEASED ve due çakışmasına yayıyor.
+- VERIFIABILITY_GAP: MOD-TLM-027 — Execution taraması slotları tükettiğinde Telemetry modülü TBD yasaklanan çıktıları üretmemeli; önceden sunulmuş veya kabul edilmiş descriptor REQ ve RSP borçlarını tamamlamalı ve sonuçlarını atmalıdır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-TLM-027 — CONDITIONS_OR_SCOPE: Koşul ve karşılanan kapsam yalnız slotların tükenmesini belirtiyor. Kaynak, sekiz slot tüketildiğinde remaining_enabled hâlâ pozitifse bu hata davranışını tanımlıyor. Sayaç sıfıra ulaşmışsa taramanın son slota kadar sürmesi bu ihlali oluşturmaz.
+- MAPPING_REVIEW_FINDING: MOD-TLM-027 — VERIFICATION_NOT_FROM_SOURCE: Doğrulama yükümlülüğündeki TBD, kaynakta adı verilen yasak çıktıları belirsiz bırakıyor. Kabul ölçütü yalnız borçların tamamlanıp sonuçların atılmasını denetliyor ve kaynakta açıkça belirtilen yasak çıktı kontrolünü atlıyor.
+- MAPPING_REVIEW_FINDING: MOD-TLM-028 — COVERAGE_BASIS: Amaç ve sistem konumu bölümü Engine'in Writer ve kaynak erişimi sahipliğini gösteriyor. Native ve Writer cleanup'ının SESSION terminalinden önce tamamlanması sırasını tanımlamıyor.
+- MAPPING_REVIEW_FINDING: MOD-TLM-028 — CONDITIONS_OR_SCOPE: Bu dayanak, native ve Writer cleanup sırasını deadline sonrası JOB_CANCEL kontrolünde gösteriyor. Değerlendirme bu sırayı bütün aktif session kapanışlarına yayıyor. Normal SESSION_DONE yolu için Engine tarafındaki aynı cleanup sırası verilen bölümlerde tanımlanmıyor.
+- MAPPING_REVIEW_FINDING: MOD-TLM-029 — ASSESSMENT_INCOMPLETE: Koşullar ve karşılanan kapsam, erken ve SUMMARY_FIRE ile aynı kenardaki CANCEL birleşimlerinin Telemetry'nin yerel kabul davranışını sınadığını ve Scheduler'ın CANCEL üretme penceresini genişletmediğini belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-TLM-029 — RELATION_UNSUPPORTED: Bu sözleşme Telemetry'nin prepared CANCEL kabulü ve borç kapatmasıyla ilgili. SUB-INT-128'deki Scheduler CANCEL ile COMMIT yarışı veya START/SESSION başlangıcındaki erken JOB_CANCEL için bir alt yükümlülük olduğu gösterilmiyor.
+- MAPPING_REVIEW_FINDING: MOD-TLM-030 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam o_CANCEL_READY'yi yalnız durumlara göre özetliyor. İzin verilen durumlarda cancel_pending 0 koşulunu ve PREPARE_ERROR yolunun kabul sözleşmesi dışında kaldığını belirtmiyor.
+- VERIFIABILITY_GAP: MOD-TLM-031 — START/SESSION başlangıcında erken Engine iptali olduğunda, gecikmiş yerel descriptor cevabı, sonradan ilerleyen karşı uç ve kalıcı stall durumlarında Telemetry modülü sunulmuş START ve SESSION tekliflerini değiştirmeden korumalı, her alışverişte tek gerçek kabul gerçekleştirmeli ve SESSION_FIRE öncesinde ACCESS oluşturmamalıdır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-TLM-031 — VERIFICATION_NOT_FROM_SOURCE: Doğrulama yükümlülüğü sunulmuş START teklifini koruma sorumluluğunu Telemetry'ye yüklüyor. START teklifinin üreticisi Engine'dir ve teklifi kararlı tutma yükümlülüğü üreticiye aittir.
+- MAPPING_REVIEW_FINDING: MOD-TLM-031 — VERIFICATION_NOT_FROM_SOURCE: Doğrulama yükümlülüğü kalıcı stall senaryosunu da kapsayacak biçimde her alışverişte gerçek kabul gerçekleşmesini istiyor. Karşı uç ilerlemediğinde açık alışverişin korunması gerekir ve gerçek kabul ancak handshake oluştuğunda sayılabilir.
+- MAPPING_REVIEW_FINDING: MOD-TLM-032 — ASSESSMENT_INCOMPLETE: Doğrulama yükümlülüğü karşı uçların ilerlemesi koşulunu açıkça yalnız Prepared CANCEL ve aktif session için belirtiyor. PREPARE_ERROR yolunda da açık REQ veya RSP borcu varsa tek `o_RELEASED_P` beklentisi bu borcun gerçek handshake ile kapanmasına bağlıdır.
+- MAPPING_REVIEW_FINDING: SYS-PRT-008 — COVERAGE_BASIS: Bu hüküm ortak reset sonrasındaki descriptor durumunu tanımlar. Bu bölüme bağlanan SATISFIED_BY ilişkisi, boş descriptor sonucunun telemetry işi oluşturmasını engelleyen davranışı göstermiyor. Bu davranış Scheduler'ın K=0 ve L=0 dalında tanımlıdır.
+- MAPPING_REVIEW_FINDING: SYS-PRT-008 — COVERAGE_BASIS: Doğrulama bölümü, reset sonrasında host descriptor yazması yapılmadan gelen ilk uygun PREPARE için bir kabul kontrolü tanımlar. SATISFIED_BY ilişkisi bu senaryoya genel davranış kapsamı yüklüyor. Genel boş sonuç kuralı PREPARE, SUMMARY ve CANCEL bölümündeki K=0 ve L=0 dalında tanımlıdır.
+- MAPPING_REVIEW_FINDING: SYS-PRT-014 — ASSESSMENT_INCOMPLETE: MODE=FREE (1) koşulunda davranışın başlangıç sınırı eksik. Scheduler, FREE davranışını canlı MODE değerini izinli poll ve settle noktasında gözledikten sonra uygular.
+- MAPPING_REVIEW_FINDING: SYS-PRT-014 — ASSESSMENT_INCOMPLETE: Kapsam özeti mevcut telemetry işlerinin geçişteki durumunu belirtmiyor. Kabul edilmiş iş sürer. Eski prepared context için CANCEL ancak tamamlanmış SUMMARY kabulünden sonra ve JOB_FIRE öncesinde üretilir. PREPARE_ERROR yolunda gerçek `RELEASED_P` kendiliğinden üretilir.
+- VERIFIABILITY_GAP: SYS-PRT-017 — WINDOWED modunda GET_REG desteklenmeli ve window içinde SET_RAM'den sonra, GET_RAM'den önce, işin Engine'e sunulmasından önce yapılan kabul denetiminin koşullarıyla işlenmelidir. GET_REG sayılan host servis hedefinin kapsamına girmez; GET_REG bulunan window'da hedef garanti edilmez, koşullu kalır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SYS-PRT-017 — ASSESSMENT_INCOMPLETE: Kapsam, GET_REG'in host servis hedefine dahil edilmediğini kaydediyor ancak GET_REG bulunan window'da sayılan diğer işler için de hedefin koşullu kaldığını belirtmiyor.
+- MAPPING_REVIEW_FINDING: SYS-PRT-017 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütü, MODE=WINDOWED iken GET_REG'in işlenmesini admission koşullarına bağlamadan bekliyor. Kaynak işlenmeyi mevcut admission koşullarına bağlıyor.
+- MAPPING_REVIEW_FINDING: SYS-TMI-003 — ASSESSMENT_INCOMPLETE: Kapsam, her periyotta frame tesliminin garanti edilmediğini belirtiyor ancak gap ve sequence bilgilerinin de garanti edilmediğini kaydetmiyor.
+- MAPPING_REVIEW_FINDING: SYS-TMI-003 — ASSESSMENT_INCOMPLETE: Kapsam, 10 ms değerini verirken bunun production zaman tabanındaki 1000000 clock karşılığı olduğunu belirtmiyor.
+- MAPPING_REVIEW_FINDING: SYS-TMI-004 — COVERAGE_BASIS: SATISFIED_BY ilişkisinin gösterdiği Amaç ve sistem konumu bölümü oturumu tanımlıyor. FREE modda yeni oturum başlatmama hükmü Mode geçişleri, FREE turları ve kontrol fazları bölümündedir.
+- MAPPING_REVIEW_FINDING: SYS-TMI-004 — RELATION_UNSUPPORTED: VERIFIED_BY gerekçesindeki genel FREE regresyonu ve periyot denetimi, FREE modda yeni telemetry oturumu başlatılmadığını sınayan bir kabul ölçütü göstermiyor.
+- MAPPING_REVIEW_FINDING: SYS-TMI-006 — COVERAGE_BASIS: Scheduler'ın boş hazırlığı kapatma davranışı K=0 ve L=0 için tanımlı. Sunulan bölümlerde enabled descriptor bulunmadığında Telemetry Module'ün bu değerleri SUMMARY ile vereceğini gösteren bir davranış sözleşmesi yok. i_TELEM_SUMMARY_ENABLED_COUNT port adı tek başına bu bağlantıyı kurmuyor.
+- MAPPING_REVIEW_FINDING: SYS-TMI-006 — RELATION_UNSUPPORTED: VERIFIED_BY gerekçesi, reset senaryosunun K=L=0 yolunda diagnostic, JOB ve START oluşmadığını sınadığını öne sürüyor. Sunulan Doğrulama bölümü reset matrisinin zaman tabanını belirtiyor ancak bu senaryoyu ve beklenen sonuçları göstermiyor.
+- VERIFIABILITY_GAP: SYS-TMI-017 — Telemetry periyodu FREE boyunca ilerlemeli ve mode değişikliği periyodun fazını yeniden başlatmamalıdır. MODE=WINDOWED'a dönüşte ilk telemetry, Scheduler'ın izinli FREE→WINDOWED geçişini gözlediği kenardan (M) kesinlikle sonraki ilk periyodik fırsatta (due) üretilebilmeli; gözlemle aynı anda oluşan veya daha önceki (birikmiş eski) fırsatlar kullanılmamalıdır. Bu fırsat SET gönderiminden itibaren sabit bir bekleme süresi veya ilk frame'in teslim garantisi değildir; iş kabulü ve teslim koşulları yine geçerlidir.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: SYS-TMI-017 — ASSESSMENT_INCOMPLETE: Kapsam ilk uygun due ile fırsat açılmasını içeriyor ancak SET gönderiminden itibaren sabit bir bekleme süresi verilmediğini ve ilk frame'in tesliminin iş kabulü ile teslim koşullarına bağlı kaldığını belirtmiyor.
+- MAPPING_REVIEW_FINDING: SYS-TMI-017 — RELATION_UNSUPPORTED: Sunulan Doğrulama bölümü bir geçiş matrisine değiniyor ancak VERIFIED_BY gerekçesinde sayılan M=D−1, M=D ve M=D+1 senaryolarını göstermiyor.
+- MAPPING_REVIEW_FINDING: SYS-TMI-017 — VERIFICATION_NOT_FROM_SOURCE: Kabul ölçütündeki «üretilir» ifadesi ilk fırsatta telemetry üretimini zorunlu kılıyor. Kaynak ilk fırsatın açılmasını tanımlıyor ve telemetry üretimini iş kabulü ile teslim koşullarına bağlıyor.
+- MAPPING_REVIEW_FINDING: SYS-TMI-019 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam, GET_REG işinin başlatılmasındaki iç sıralamayı kaydediyor. Gereksinimin host tarafından gözlenebilen kısmını, yani etkin FREE cevabının commit edilmiş eski telemetry paketlerinden sonra gelmesini açık bırakıyor.
+- MAPPING_REVIEW_FINDING: SYS-TMI-019 — ASSESSMENT_INCOMPLETE: Kapsam, FREE cevabıyla gözlenen paket sırası bariyerinin sınırını atlıyor. Telemetry temizliği ve serbest bırakma gözlemleri ayrı izlenir.
+- MAPPING_REVIEW_FINDING: SYS-TMI-019 — COVERAGE_BASIS: Descriptor ve MODE commit izinleri bölümü, MODE'un ne zaman commit edildiğini ve gözlendiğini tanımlar. Bu bölüm için verilen SATISFIED_BY ilişkisi, eski telemetry paketinin terminalini GET_REG kabulüne bağlayan bir hükümle desteklenmiyor.
+- MAPPING_REVIEW_FINDING: SYS-TMI-019 — COVERAGE_BASIS: Amaç ve sistem konumu bölümündeki hüküm, iş teklifinin kabulünü ve teklif üreticisinin tekliğini düzenler. Bölüme verilen SATISFIED_BY ilişkisi, FREE cevabının eski telemetry paketlerinden sonraya bırakıldığını gösteren bir hükümle desteklenmiyor.
+- MAPPING_REVIEW_FINDING: SYS-TMI-019 — RELATION_UNSUPPORTED: Scheduler'ın Doğrulama bölümünden sağlanan metin WINDOWED GET_REG regresyonuna işaret ediyor. VERIFIED_BY gerekçesinde adı geçen, commit edilmiş eski telemetry paketleriyle FREE cevabını karşılaştıran kontrol sağlanan metinde gösterilmiyor.
+- MAPPING_REVIEW_FINDING: MOD-ALG-010 — ASSESSMENT_INCOMPLETE: Tam N aktarımın tamamlanması için koşul listesi geçerli ve iptal edilmemiş işlemi kaydediyor. Yazma kaynağının bütün byte'ları sunması ve okuma tüketicisinin her byte'ı kabul etmesi koşulları eksik.
+- MAPPING_REVIEW_FINDING: MOD-ALG-010 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam adres dizisini ve erişim sayısını belirtiyor. Okuma ve yazmada 8-bit byte içeriğinin korunmasını ve endian dönüşümü yapılmamasını kapsam kaydına almıyor.
+- MAPPING_REVIEW_FINDING: MOD-ALG-010 — RELATION_UNSUPPORTED: DERIVED_FROM hedefi olan Doğrulama bölümü, `LENGTH=3` senaryolarının üst protokol kurallarına etkisini açıklar. Bu metin, tek komutun doğrudan adresle, sıralı byte erişimleriyle ve tam N aktarım yaparak yürütülmesi gereksiniminin bu bölümden çıkarıldığı iddiasını desteklemiyor.
+- VERIFIABILITY_GAP: MOD-ALG-011 — `C0` komutun kabul edildiği yükselen kenar olmak üzere, stall ve reset yokken N byte okumada son byte aktarım kenarı `C(3N)`, Engine'in DONE'u örneklediği kenar `C(3N+1)`, en erken sonraki komut `C(3N+2)` kenarıdır; N byte yazmada sırasıyla `C(N)`, `C(N+1)`, `C(N+2)` kenarlarıdır. Okumada sunulan byte'ın tüketici tarafından kabul edilmesinin beklendiği toplam `S_R` çevrim okuma kenar indekslerine, yazmada VALID için beklenen toplam `S_W` çevrim yazma kenar indekslerine eklenir; beklemeler byte sayısını veya adres dizisini değiştirmez. Komut kabulünden DONE örneklemesine kadar konservatif RAM erişim süresi okumada `3N+S_R+1` çevrim, yazmada `N+S_W+1` çevrimdir. Bu süreler komut kabulünden sonraki controller gecikmesidir; Engine'in komut hazırlığı (`JOB_FIRE` ile komut arasındaki süre, ayrıca eklenir) ve TX commit'i hariçtir. İdeal hız okumada üç çevrimde bir byte, yazmada çevrim başına bir byte'tır; hız hesapları post-synthesis frekans veya timing-closure sonucu değildir.: önerilen kabul kriterindeki 1 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: MOD-ALG-011 — ASSESSMENT_INCOMPLETE: Koşul listesi boş. Stall ekleri uygulanmadan verilen kenar indeksleri, stall ve reset olmayan işlemler için geçerlidir.
+- MAPPING_REVIEW_FINDING: MOD-ALG-011 — ASSESSMENT_INCOMPLETE: Okuma kenar indeksleri ve üç çevrimlik byte maliyeti, RAM wrapper'ın sabit bir çevrimlik okuma gecikmesine dayanır. Değerlendirme bu zamanlama önkoşulunu kaydetmiyor.
+- MAPPING_REVIEW_FINDING: MOD-ALG-012 — ASSESSMENT_INCOMPLETE: Koşul listesi, resetin en az bir yükselen kenarda örneklenmesi ve senkron giriş zamanlama koşullarını sağlaması gereğini atlıyor.
+- MAPPING_REVIEW_FINDING: MOD-ALG-012 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam reset kenarında RAM yazmasının bastırılmasını belirtiyor. Aynı kenarda `AC_RD_ISSUE` durumundaki fiziksel RAM okumasının da bastırıldığını kaydetmiyor.
+- MAPPING_REVIEW_FINDING: MOD-ALG-013 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam yerel temizleme ve sinyal davranışını kaydediyor. Fatal hold, hata terminali ve otomatik retry kullanılmaması ile aktif işlemde üst katmanın normal ilerleme garantisinin kalkması kapsam kaydında eksik.
+- MAPPING_REVIEW_FINDING: MOD-ALG-013 — RELATION_UNSUPPORTED: SUB-INT-128, Scheduler'ın CANCEL ile COMMIT yarışında ve erken JOB_CANCEL senaryosunda ürettiği terminalleri kapsar. Controller'ın geçersiz durumda yerel terminal üretmemesi, bu senaryolarla kurulan CHILD_OF ilişkisini desteklemiyor.
+- MAPPING_REVIEW_FINDING: MOD-ALG-014 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam, ilk byte'ta LAST beklentisini okuma yönüyle sınırlamıyor. Doğrulama ölçütü bu ayrımı doğru yansıtıyor.
+- MAPPING_REVIEW_FINDING: MOD-ALG-014 — ASSESSMENT_INCOMPLETE: Kapsamda tek DONE beklentisinin normal tamamlanan komutlara ait olduğu belirtilmemiş.
+- MAPPING_REVIEW_FINDING: MOD-ALG-015 — ASSESSMENT_INCOMPLETE: Üç çevrimde bir byte aktarımının koşulu kesintisiz okuma olarak kaydedilmiş. Zamanlama garantisinin reset yokken geçerli olduğu açıkça belirtilmemiş.
+- MAPPING_REVIEW_FINDING: MOD-ALG-017 — ASSESSMENT_INCOMPLETE: Stall sırasında sayacın sabit kalması hem kapsanan kapsamda hem kabul ölçütünde eksik.
+- MAPPING_REVIEW_FINDING: MOD-ALG-018 — ASSESSMENT_INCOMPLETE: Kapsanan kapsam ve kabul ölçütü RAM erişiminin olmamasını içeriyor. VALID boşluğunda sayacın ilerlememesi her ikisinde de eksik.
+- MAPPING_REVIEW_FINDING: MOD-ALG-019 — ASSESSMENT_INCOMPLETE: Meşgulken komut sunma koşulu yalnız VALID'in tutulmasını kaydediyor. Kaynağın reset dışında REQ_OP, REQ_ADDR ve REQ_LENGTH alanlarını da sabit tutması koşul kaydında eksik.
+- MAPPING_REVIEW_FINDING: MOD-ALG-021 — ASSESSMENT_INCOMPLETE: ADDR=0xFFFF, LENGTH=1 senaryosu fiziksel RAM bu adresi içerdiğinde geçerlidir. Fiziksel kapasitenin sonunda biten senaryonun da 16-bit adres uzayına sığması gerekir. Koşul kaydı bu sınırları belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-ALG-022 — ASSESSMENT_INCOMPLETE: Kapsam, byte hizalı adreslerin ve tek sayılı uzunlukların kabulünü kaydediyor. Bu kabulün geçerli komut koşulları içinde tanımlandığı belirtilmemiş.
+- MAPPING_REVIEW_FINDING: MOD-ALG-022 — COVERAGE_BASIS: Doğrulama bölümü, unit test senaryolarının host kurallarına etkisini açıklıyor. Controller'ın byte hizalı adresleri ve tek sayılı uzunlukları kabul etme davranışını bu bölüm tanımlamadığı için bölüme verilen SATISFIED_BY ilişkisi dayanaksız.
+- MAPPING_REVIEW_FINDING: MOD-ALG-023 — ASSESSMENT_INCOMPLETE: Kapsam 16-bit sayaçla eksiksiz aktarımı kaydediyor. Sayaç ve genişletilmiş aritmetik sınırlarının doğruluğu kapsamda açıkça belirtilmemiş ve kabul ölçütü yalnız eksiksiz aktarımı içeriyor.
+- MAPPING_REVIEW_FINDING: MOD-ALG-023 — ASSESSMENT_INCOMPLETE: Eksiksiz aktarımın koşulları uzunluğu, başlangıç adresini ve RAM kapasitesini içeriyor. Yazma kaynağının tüm byte'ları sunması veya okuma tüketicisinin tüm byte'ları kabul etmesi koşul kaydında eksik.
+- MAPPING_REVIEW_FINDING: MOD-ALG-023 — COVERAGE_BASIS: Tutarlılık ve kapasite sınırları bölümü native okuma tavanını verir. LENGTH=65535 işleminin eksiksiz yürütülme davranışını tanımlamadığı için bu bölüme verilen SATISFIED_BY ilişkisi dayanaksız.
+- MAPPING_REVIEW_FINDING: MOD-ALG-024 — RELATION_UNSUPPORTED: SUB-INT-095, SET payload'ının başka bir kuyruk başının verisiyle karışmamasını kapsar. Kaynağı doğru işleme bağlama Engine'in sorumluluğudur. Ardışık controller komutlarının adres, sayaç ve veri bakımından bağımsızlığı, kuyruk başıyla eşleştirme için kurulan CHILD_OF ilişkisini desteklemiyor.
+- MAPPING_REVIEW_FINDING: MOD-ALG-025 — ASSESSMENT_INCOMPLETE: Açık kapsam, üst katmanın tamamlanmayı kabul etmemesinin test matrisinde açık bir beklenti olarak yer aldığını belirtmiyor. Belgelenmemiş kısım, Engine'in reset ile aynı kenarda sunduğu örnekleme davranışıdır. Test beklentisi bu bağlantı sözleşmesini tanımlamıyor.
+- MAPPING_REVIEW_FINDING: MOD-ALG-025 — COVERAGE_BASIS: Yapılandırma ve entity arayüzü ortak reset kapsamını tanımlar. Engine'in AC_COMPLETE sırasında reset örneklenen kenarda DONE_P'yi nasıl ele aldığını tanımlamadığı için bu bölüme verilen SATISFIED_BY ilişkisi dayanaksız.
+- MAPPING_REVIEW_FINDING: MOD-ALG-025 — RELATION_UNSUPPORTED: SUB-INT-128, Scheduler'ın CANCEL, COMMIT ve erken JOB_CANCEL senaryolarındaki terminallerini kapsar. Controller'ın reset sırasında DONE üretmesi ve Engine'in bu sinyali örneklemesiyle ilgili sözleşme, bu senaryolarla kurulan CHILD_OF ilişkisini desteklemiyor.
+- MAPPING_REVIEW_FINDING: MOD-ALG-027 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam `i_REQ_OP` bitini, tipini ve kodlamasını belirtiyor. İşlem seçiminin yalnız komut handshake'inde örneklendiği koşulu değerlendirmede eksik.
+- MAPPING_REVIEW_FINDING: MOD-ALG-028 — ASSESSMENT_INCOMPLETE: `READ` için 3 ve `WRITE` için 1 cycle/byte değerleri ideal akışta destekleniyor. Koşullar ve karşılanan kapsam, bu değerlerin stall ve reset olmadan geçerli olduğunu belirtmiyor.
+- MAPPING_REVIEW_FINDING: MOD-ALG-029 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam, pasif çıkışları ve reset register atamalarını içeriyor. Tanınmayan state kodu sırasında çıkışların pasif tutulması ile sonraki yükselen kenarda `AC_IDLE`'a dönülmesi arasındaki zamanlama ayrımı eksik.
+- MAPPING_REVIEW_FINDING: MOD-TXW-025 — COVERAGE_BASIS: `Üretim ve bağımlılık sırası` bölümü yazıcının derleme sırasını ve package'lar arasındaki import kuralını tanımlar. Bu bölümde yazıcının gereksinimdeki üç tipi import ettiğini gösteren bir hüküm bulunmadığından, bölüme verilen `SATISFIED_BY` bağı dayanaksızdır.
+- MAPPING_REVIEW_FINDING: MOD-TXW-026 — RELATION_UNSUPPORTED: `SUB-INT-105` ile kurulan `DEPENDS_ON` bağının yönü ters. Gerekçede de belirtildiği gibi bank derinliğinin alt sınırı mesaj tavanına dayanır. Mesaj tavanı başlık ve payload sınırından hesaplanır.
+- MAPPING_REVIEW_FINDING: MOD-TXW-026 — ASSESSMENT_INCOMPLETE: Mesaj tavanının daha büyük bank derinliklerinde sabit kaldığı belgelenmiş. Karşılanan kapsam bu bağımsızlığı belirtirken geçerli bank derinliğinin `C_MAX_MESSAGE_BYTES` alt sınırını ve daha büyük derinlik seçimi koşulunu açık bırakıyor.
+- VERIFIABILITY_GAP: MOD-PSB-026 — C_TX_PSB_BANK_DEPTH_BYTES'ın varsayılan ve asgari değeri 5 + C_MAX_TX_PAYLOAD_BYTES olmalıdır; C_TX_PSB_BANK_DEPTH_BYTES ve RX PSB derinliği communication kapasite kısıtlarına (TBD) tabi olmalıdır.: gereksinim için açık bağımsız eşleştirme incelemesi bulgusu var; kabul kriteri doğrulanmış sayılmadı ve kaydedilmedi, gereken açıklama ayrıca istenir.
+- MAPPING_REVIEW_FINDING: MOD-PSB-026 — ASSESSMENT_INCOMPLETE: Kısmi karşılanma sonucu, `communication` bölümüne yapılan atfın içeriği açısından yerinde. Değerlendirmenin incelenen kapsamı boş ve kapsam açıklaması PSB entity bölümünde doğrulanabilen pozitif derinlik, `integer'high / 2` üst sınırı ve en büyük fiziksel paketin sığması koşullarını kaydetmiyor.
+- MAPPING_REVIEW_FINDING: MOD-PSB-026 — COVERAGE_BASIS: `COMM_ENGINE_CONFIG_PKG ve Scheduler profil bağları` bölümü RX ve TX sabitlerinin adlarını ve sahipliğini gösteriyor. Bu bölümde `SATISFIED_BY` bağına dayanak olacak TX varsayılanı, TX alt sınırı veya atıf yapılan kapasite kısıtları tanımlanmıyor.
+- MAPPING_REVIEW_FINDING: MOD-PSB-026 — COVERAGE_BASIS: `packet_staging_buffer.md` içindeki entity sözleşmesi genel `G_BANK_DEPTH_BYTES` sınırlarını gösteriyor. Üretim profilindeki TX ve RX derinlik bağları ile `communication` kapasite kısıtları bu bölümde gösterilmediği için verilen `SATISFIED_BY` bağı dayanaksızdır.
+- MAPPING_REVIEW_FINDING: MOD-PSB-026 — VERIFICATION_NOT_FROM_SOURCE: Doğrulama yükümlülüğündeki `(TBD)` nitelemesinin kaynakta dayanağı yok. Kaynak, her iki derinlik için `communication` belgesinin belirli bir bölümündeki kapasite kısıtlarına atıf yapıyor.
+- MAPPING_REVIEW_FINDING: SYS-RMI-019 — CONDITIONS_OR_SCOPE: Alıntı üç kataloğun şemasını tanımlıyor. Verilen bölümlerde Region kimlikleri ve Ortak alias listesi için kayıtlar yer alıyor. Telemetry source base değerlerinin generator modelinden yayımlanacağı belirtilse de yayımlanan arayüz belgesinde Region adı, Alias adı ve telemetry source base hex alanlarıyla doldurulmuş Telemetry kaynakları kataloğu gösterilmiyor. `COVERED` sonucu bu kapsam boşluğunu yansıtmıyor.
+- MAPPING_REVIEW_FINDING: SYS-RMI-020 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam kod kurallarını sıralıyor ancak kaynağın bunları production Region ve alias kodları için tanımladığını belirtmiyor.
+- MAPPING_REVIEW_FINDING: SYS-RMI-020 — RELATION_UNSUPPORTED: `SYS-RMI-019` için verilen gerekçe, kodların katalogda yer aldığını gösteriyor. Kodların girilmesinin veya geçerlilik kurallarının kataloğun yayımlanmasına bağlı olduğunu gösteren bir hüküm bulunmadığından `DEPENDS_ON` bağı desteklenmiyor.
+- VERIFIABILITY_GAP: SYS-RMI-021 — Bütün alias'ların 64-bit word count, size bytes, fiziksel yerleşim ve telemetry source base değerleri generator modelinden yayımlanmalıdır; size bytes word_count×8 olarak türetilmeli, fiziksel yerleşim ve telemetry source base girdi olarak alınmamalı ve kod seçimi bu değerleri sabitlememelidir. Kontrol değerleri bağımsız adres girdisi değildir ve başka profiller için sabit değildir.: önerilen kabul kriterindeki 0x0270, 0x0750, 0x0000, 0x04E0 değeri kaynakta yok; kriter kaydedilmedi, DERIVA kriter icat etmez.
+- MAPPING_REVIEW_FINDING: SYS-RMI-021 — ASSESSMENT_INCOMPLETE: Karşılanan kapsam, kontrol değerlerinin profile bağlı olduğunu belirtiyor. Kabul ölçütünde doğru biçimde belirtilen `REGIONS` ve `ALIASES` tanım sırası koşulu ile kod seçiminin yayımlanan değerleri sabitlemediği hükmü kapsam açıklamasında eksik.
+- MAPPING_REVIEW_FINDING: SYS-RMI-021 — RELATION_UNSUPPORTED: `SYS-RMI-019` üç kataloğun yayımlanmasını ve sütunlarını tanımlar. Türetilmiş değerlerin kaynağı katalogdaki bazı alanları besler. Bu veri bağı, katalog gereksiniminin `SYS-RMI-021` altında bir alt gereksinim olduğunu göstermiyor.
+- MAPPING_REVIEW_FINDING: SYS-RMI-021 — COVERAGE_BASIS: `Telemetry kaynak adresi` bölümü yayımlanan taban adresinin descriptor adres hesabında nasıl kullanıldığını gösteriyor. `SATISFIED_BY` bağının gerektirdiği üretim ve yayımlama sözleşmesi bu bölümde gösterilmiyor.
+- MAPPING_REVIEW_FINDING: SYS-RMI-021 — COVERAGE_BASIS: `Garanti sınırları ve içerik kaynakları` bölümü taban adreslerinin değişebilirliğini ve sürüm eşleşmesini tanımlıyor. Alias değerlerinin generator modelinden türetilmesine ve yayımlanmasına ilişkin bir hüküm içermediği için verilen `SATISFIED_BY` bağı desteklenmiyor.
+- PENDING_DECISION: AREA_GROUP:ADR — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:SYS — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:RGI — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:PRT — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:GEN — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:PKG — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:ENG — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:INT — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:TXW — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:DUP — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:PSB — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:PTF — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:REG — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:RXC — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:RXP — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:DSP — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:SCH — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:TLM — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:TXD — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:TXP — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:URX — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:CRC — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:RMI — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:TMI — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: AREA_GROUP:ALG — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-ADR-001 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-ADR-002 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-ADR-003 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-ADR-005 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-ADR-006 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-ADR-007 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-ADR-008 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-ADR-009 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-ADR-010 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-ADR-011 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-ADR-012 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-ADR-015 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-ADR-016 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-ADR-018 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-ADR-020 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-ADR-021 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-SYS-002 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RGI-003 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-SYS-001 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-SYS-006 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-SYS-014 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-SYS-003 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-PRT-004 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-SYS-021 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-SYS-024 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-SYS-025 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-002 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-003 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-004 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-005 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PKG-001 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-008 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-010 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-014 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-015 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-SYS-028 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-SYS-036 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-SYS-040 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-SYS-044 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-019 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-020 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-023 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-026 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-027 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-028 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-030 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-036 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-037 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-038 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-040 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-042 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-043 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-044 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-045 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-046 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-048 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-049 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-050 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-052 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-053 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-054 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-055 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-GEN-002 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-057 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-058 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-059 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-061 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-062 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-063 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-065 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-066 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-071 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-073 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-075 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-007 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-008 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-021 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-022 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-026 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-001 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-003 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-006 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-009 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-013 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-018 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-019 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-020 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-022 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXW-006 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXW-011 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXW-012 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-DUP-002 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-DUP-010 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-PKG-008 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-PKG-016 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-PKG-018 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-PKG-019 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-PKG-027 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-PKG-038 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-PKG-040 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PSB-010 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PSB-013 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PSB-014 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-PTF-001 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-003 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-010 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-REG-004 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-REG-006 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-REG-011 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-REG-012 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-REG-016 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-REG-019 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-REG-021 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-REG-023 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-RXC-004 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RXP-001 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-RXP-009 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-DSP-001 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-002 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-006 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-007 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-010 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-012 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-015 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-016 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-018 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-024 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-027 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TLM-006 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TLM-007 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TLM-009 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXD-004 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXP-002 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXP-005 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-TXP-001 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXP-011 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-URX-008 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-URX-009 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-URX-010 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-CRC-001 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-CRC-002 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-CRC-005 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-CRC-006 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-CRC-007 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-CRC-008 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-CRC-011 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-CRC-014 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-CRC-016 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-CRC-017 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-PRT-005 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-PRT-006 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-PRT-007 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-PRT-012 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-PRT-013 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-PRT-015 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-PRT-017 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RMI-006 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RMI-007 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RMI-008 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RMI-013 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RGI-005 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RGI-008 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RGI-009 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RGI-011 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RGI-016 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RGI-017 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RGI-019 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RGI-023 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RGI-025 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RGI-028 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RGI-029 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RGI-031 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-TMI-007 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-TMI-011 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-TMI-012 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-TMI-015 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-TMI-016 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-TMI-017 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-004 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-005 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-006 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-007 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-008 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-009 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-012 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-013 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-014 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-015 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-018 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-022 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-024 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-025 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-026 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-028 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-029 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-030 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-031 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-032 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-034 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-035 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-036 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-037 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-038 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-040 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-041 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-029 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-027 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-028 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-029 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-030 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-031 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-032 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-034 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-035 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-039 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-040 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-042 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-044 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-045 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-046 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-047 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-048 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-049 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-050 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-INT-001 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-INT-002 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-051 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-INT-002 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-053 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-INT-004 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-INT-005 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-054 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-055 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-056 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-057 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-RXC-009 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-028 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-029 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-030 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-031 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-032 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-033 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXD-008 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-TXD-001 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXD-011 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-016 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-017 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-PTF-002 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-018 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-022 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-060 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-061 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-GEN-003 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PKG-002 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ALG-008 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-062 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-PKG-045 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-ADR-025 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-ADR-026 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-ADR-027 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-ADR-028 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SYS-001 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SYS-002 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SYS-003 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SYS-004 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-SYS-046 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-077 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-078 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-SYS-047 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-SYS-048 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-079 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-080 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PKG-003 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-GEN-082 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ALG-010 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ALG-011 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ALG-012 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ALG-013 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-032 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-033 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-034 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-035 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-036 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-037 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-038 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-039 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-063 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-064 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-065 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-066 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-067 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-068 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-069 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-070 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXW-016 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXW-017 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXW-018 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXW-019 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXW-020 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXW-021 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXW-022 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXW-023 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXW-024 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-DUP-012 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PSB-018 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PSB-019 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PSB-020 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PSB-021 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PSB-022 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PSB-023 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PSB-024 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PSB-025 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-026 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-027 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-028 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-029 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-030 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-REG-024 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-REG-025 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-REG-027 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-RXC-010 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-RXC-011 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-RXC-012 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-RXC-013 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-RXP-013 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-RXP-014 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-RXP-015 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-RXP-016 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-DSP-013 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-DSP-014 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-DSP-015 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-036 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-037 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-040 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TLM-016 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TLM-017 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TLM-018 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TLM-019 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TLM-020 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TLM-021 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXD-012 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXD-013 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXD-014 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXD-015 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-TXD-004 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXP-012 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXP-013 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXP-014 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXP-015 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXP-016 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXP-017 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-URX-017 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-URX-018 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-URX-019 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-URX-020 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-URX-021 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-URX-022 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-URX-023 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-URX-024 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-URX-025 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-PRT-001 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RMI-017 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RMI-018 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RGI-034 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RGI-035 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RGI-036 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RGI-037 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RGI-038 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-TMI-020 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-TMI-021 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-TMI-022 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-044 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-045 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-046 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-047 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-048 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-049 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-040 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-071 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-072 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-073 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-074 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-075 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-076 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-031 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-032 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-033 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-034 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-035 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-036 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-037 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-038 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-039 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-041 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-042 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-043 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-044 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXD-016 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXD-017 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXD-018 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-URX-026 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-URX-027 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-URX-028 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-040 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-041 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PTF-042 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-PKG-046 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TLM-022 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-TXD-005 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-SYS-008 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-SYS-009 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-SYS-010 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-SYS-011 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-SYS-012 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-SYS-013 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-SYS-014 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-SYS-015 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-SYS-016 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-SYS-017 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-SYS-018 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-SYS-019 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-GEN-004 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-GEN-005 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-GEN-006 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-GEN-007 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-PKG-047 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-GEN-009 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-GEN-010 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-GEN-012 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-GEN-013 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-GEN-014 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-GEN-015 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-GEN-016 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-050 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-051 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-052 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-053 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-054 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-055 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-056 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-057 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-058 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-059 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-060 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-061 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-062 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-063 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-064 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-065 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-066 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-GEN-067 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ALG-014 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ALG-015 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ALG-016 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ALG-017 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ALG-018 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ALG-019 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ALG-020 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ALG-021 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ALG-022 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ALG-023 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ALG-024 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ALG-025 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ALG-026 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-041 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-042 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-043 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-044 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-045 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-046 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-048 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-049 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-050 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-051 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-077 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-078 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-079 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-080 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-081 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-INT-010 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-082 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-083 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-085 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-INT-011 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-086 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-087 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-088 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-089 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-090 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-091 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-092 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-093 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-094 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-095 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-096 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-097 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-098 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-099 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-100 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-103 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-104 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-105 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-106 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-107 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-108 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-109 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-110 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-111 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-112 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-114 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-115 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-116 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-117 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-118 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-120 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-121 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-122 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-123 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-125 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-126 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-127 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-128 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PKG-007 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXW-025 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ALG-027 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PKG-008 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PKG-009 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PKG-010 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PKG-011 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-045 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-046 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PKG-012 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-REG-028 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PKG-013 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PSB-026 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TXW-026 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ALG-028 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-PKG-014 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-048 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-049 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-PKG-048 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-050 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-051 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-052 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-053 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-054 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-SCH-002 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-056 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-058 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-059 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-060 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-061 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-062 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-063 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-064 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-065 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-066 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-067 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-068 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-069 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-070 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-071 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-073 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TLM-023 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TLM-024 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TLM-025 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TLM-026 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TLM-027 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RMI-019 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RMI-020 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-RMI-021 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-052 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-130 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TLM-028 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-SYS-020 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-SYS-021 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-SYS-022 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SYS-GEN-020 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ALG-029 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-053 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-054 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-131 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-132 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-133 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-134 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-135 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-136 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-ENG-055 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-075 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-SCH-076 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TLM-029 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TLM-030 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TLM-031 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:MOD-TLM-032 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-INT-137 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+- PENDING_DECISION: CANDIDATE:SUB-PKG-049 — Cevap verilmedi; madde beklemeye ayrıldı ve sonraki koşuya taşınır.
+
+## Önceki teslime göre değişiklikler
+
+- Önceki teslim RUN-20261129T071415Z-f4a8-D01; bu teslimin kayıtlarında 1 değişiklik talebi ve 609 aday veya uygulanmayan öneri var; ayrıntılar CHANGE_REPORT.md içindedir.
+- CR-0001: SUB-PKG-024 R1 → R2 (APPROVED — Onaylı)

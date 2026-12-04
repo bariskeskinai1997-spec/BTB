@@ -1,0 +1,435 @@
+# Fark raporu
+
+## Nasıl okunur
+
+- Bu dosya önceki teslime göre farkları, korunan gereksinim alarmlarını, karar kaydına bağlanamayan değişiklikleri ve kendi yankısı işaretlerini gösterir.
+- Teslim: RUN-20261129T183707Z-d67b-D01.
+- Mimari fotoğrafı: SNAP-RUN-20261129T183707Z-d67b (27 belge; kaynak girdi).
+- Önceki teslime göre: Önceki teslim RUN-20261129T071415Z-f4a8-D01; bu teslimin kayıtlarında 1 değişiklik talebi ve 609 aday veya uygulanmayan öneri var; ayrıntılar CHANGE_REPORT.md içindedir.
+- Durum kodları `KOD — Etiket` biçimindedir; bütün etiketler Sözlük bölümündedir.
+
+## Sözlük
+
+**Alan kodları**
+
+- ADR — Adresleme ve namespace: Adres birimlerini, namespace yapısını, sabit telemetry penceresini, register görünümünü, byte düzenini ve RAM yerleşimini kapsar. Belgeler: 00_GENEL_MIMARI/adresleme_ve_namespace_mimarisi.md.
+- ALG — Algoritma BRAM erişimi: ALGORITHM_BRAM_ACCESS_CONTROLLER modülünün komut kabulünü, RAM okuma ve yazma akışlarını, Engine bağlantısını ve RAM quiescence sınırını kapsar. Belgeler: 02_RTL_MODULES/algorithm_bram_access_controller.md.
+- CRC — CRC ve referans örnekler: CRC parametrelerini ve kapsamını, bağımsız örnek algoritmasını ve ICD'de yer alması gereken byte düzeyindeki DEMO referans frame'lerini kapsar. Belgeler: 03_PROTOCOL_ICD/crc_and_examples_spec.md.
+- DSP — RX transaction dispatcher: RX_TRANSACTION_DISPATCHER modülünün route seçimini, yerel reti, SET_REG iletimini, teklif ve borç korumasını ve SET-stream fault davranışını kapsar. Belgeler: 02_RTL_MODULES/rx_transaction_dispatcher.md.
+- DUP — GET_RAM tekrar koruması: GET_RAM_DUPLICATE_GUARD modülünün alias bazlı GET_RAM key'ini, seen listesini, query işlemeyi ve epoch temizlemeyi kapsar. Belgeler: 02_RTL_MODULES/get_ram_duplicate_guard.md.
+- ENG — Transaction engine: COMM_TRANSACTION_ENGINE modülünün iş kabulünü, SET_RAM, GET_RAM ve GET_REG yollarını, telemetry oturumunu, iptal, commit ve diagnostic sahipliğini kapsar. Belgeler: 02_RTL_MODULES/comm_transaction_engine.md.
+- GEN — Tek kaynak ve artifact üretimi: Tek kaynaklı yapılandırmadan package, host JSON ve ICD çıktılarının deterministik üretimini, statik doğrulamasını ve yayın reddini kapsar. Belgeler: 00_GENEL_MIMARI/source_of_truth_ve_artifact_uretimi.md, 01_GENERATOR/communication_artifact_generator.md.
+- INT — communication entegrasyonu: communication üst entity'sindeki instance'ları, bağlantıları, slot eşlemesini, entegrasyon kurallarını ve uçtan uca kabul koşullarını kapsar. Belgeler: 02_RTL_MODULES/communication.md.
+- PKG — Ortak RTL package'ları: COMM_PKG, REG_MAP_PKG, COMM_ENGINE_PKG ve yapılandırma package'larının sahipliğini, adapter'larını, servis tavanı bağlarını ve bağımlılık sırasını kapsar. Belgeler: 02_RTL_MODULES/ortak_rtl_package_sozlesmesi.md.
+- PRT — Paket ve komut protokolü: Kullanıcıya yönelik paket biçimini, komut kataloğunu, geçerlilik kurallarını, yanıtları, host decoder'ını, timeout ve toparlanma prosedürlerini kapsar. Belgeler: 03_PROTOCOL_ICD/packet_and_command_spec.md.
+- PSB — Paket hazırlama tamponu: PACKET_STAGING_BUFFER modülünün bank modelini, yazma ve okuma yollarını, commit kuyruğunu, taşma ve paket atma davranışını kapsar. Belgeler: 02_RTL_MODULES/packet_staging_buffer.md.
+- PTF — Paket transaction FIFO'su: PACKET_TRANSACTION_FIFO modülünün header doğrulamasını, kaynak rezervasyonunu, SET payload aktarımı ve rollback'ini, metadata FIFO'sunu ve çıkış handshake'lerini kapsar. Belgeler: 02_RTL_MODULES/packet_transaction_fifo.md.
+- REG — Register haritası: REG_MAP modülünün cell kataloğunu, SET alımı ve shadow'dan LIVE'a commit'i, native okuma yaşam döngüsünü, ERROR_STATUS temizlemeyi ve diagnostic snapshot'ını kapsar. Belgeler: 02_RTL_MODULES/reg_map.md.
+- RGI — Register erişim arayüzü: Host açısından register haritasını, MODE ve ERROR_STATUS davranışını, descriptor tablosunu ve diagnostic sayaç snapshot'ını kapsar. Belgeler: 03_PROTOCOL_ICD/register_interface_spec.md.
+- RMI — RAM erişim arayüzü: Host açısından region ve alias kataloglarını, GET_RAM ve SET_RAM işlemlerini, telemetry kaynak adresini ve veri sırasını kapsar. Belgeler: 03_PROTOCOL_ICD/ram_interface_spec.md.
+- RXC — RX kontrolcüsü: RX_CONTROLLER modülünün alım FIFO'sunu, taşma davranışını, okuma yöneticisini ve parser'a yönelik VALID/READY/DATA arayüzünü kapsar. Belgeler: 02_RTL_MODULES/rx_controller.md.
+- RXP — RX parser: RX_PARSER modülünün frame alımını, CRC kontrolünü, normalize çıkış üretimini, RAM ve REG istek kabulünü, ret sınıflarını ve timeout davranışını kapsar. Belgeler: 02_RTL_MODULES/rx_parser.md.
+- SCH — Scheduler: COMM_SCHEDULER modülünün telemetry periyodu ve epoch sayaçlarını, PREPARE, SUMMARY ve CANCEL akışını, mode geçişlerini, RAM korumasını ve admission bütçesini kapsar. Belgeler: 02_RTL_MODULES/scheduler.md.
+- SYS — Sistem mimarisi ve veri akışı: Haberleşme sisteminin sınırını, bileşenlerini, modül hiyerarşisini, modüller arası handshake ve aktarım kurallarını ve genel hata, reset ve tamamlanma davranışını kapsar. Belgeler: 00_GENEL_MIMARI/haberlesme_sistemi_genel_mimarisi.md, 00_GENEL_MIMARI/veri_akisi_ve_modul_iliskileri.md.
+- TLM — Telemetry modülü: TELEMETRY_MODULE modülünün prepare, sıralı descriptor yürütme, tamamlanma yolları ve prepared CANCEL davranışını kapsar. Belgeler: 02_RTL_MODULES/telemetry_module.md.
+- TMI — Telemetry arayüzü: Host açısından telemetry descriptor kurulumunu, yazma geçerliliğini, payload düzenini, profil değiştirme prosedürünü ve mesaj çözümlemeyi kapsar. Belgeler: 03_PROTOCOL_ICD/telemetry_interface_spec.md.
+- TXD — UART verici sürücüsü: TX_DRIVER modülünün kesirli yarım-bit zaman tabanını, byte kabulünü, karakter FSM'ini, parity ve stop üretimini ve fiziksel çıkış kısıtlarını kapsar. Belgeler: 02_RTL_MODULES/tx_driver.md.
+- TXP — TX parser: TX_PARSER modülünün commit edilmiş paketten wire frame üretimini, GET_RAM reverse scan'i, backpressure'ı, CRC'yi ve wire öncesi ve ortasında iptali kapsar. Belgeler: 02_RTL_MODULES/tx_parser.md.
+- TXW — TX mesaj yazıcısı: GENERIC_TX_MESSAGE_WRITER modülünün mesaj açma, başlık serileştirme, payload kabulü, COMMIT ve mesaj iptali davranışını kapsar. Belgeler: 02_RTL_MODULES/generic_tx_message_writer.md.
+- URX — UART alıcı sürücüsü: UART_RX_DRIVER modülünün senkronizer, kesirli 16× örnekleme, çoğunluk kararı, start, data, parity, stop ve framing kurtarma davranışını kapsar. Belgeler: 02_RTL_MODULES/uart_rx_driver.md.
+
+**Kimlik önekleri**
+
+- `SYS-<ALAN>-<NNN>`: Sistem seviyesi gereksinim.
+- `SUB-<ALAN>-<NNN>`: Alt sistem seviyesi gereksinim.
+- `MOD-<ALAN>-<NNN>`: Modül seviyesi gereksinim.
+- `CR-`: Değişiklik talebi.
+- `DEC-`: Karar.
+- `VP-`: Doğrulama prosedürü veya faaliyeti.
+- `EV-`: Kanıt.
+- `FND-`: Diğer araçlara verilen bulgu.
+- `REQ-`: Talep dosyası veya gereksinim belgesi.
+
+**Seviyeler**
+
+- SYS — Sistem
+- SUB — Alt sistem
+- MOD — Modül
+
+**Kısaltmalar**
+
+- RTM: Requirements Traceability Matrix — izlenebilirlik matrisi.
+- RCM: Requirements Compliance Matrix — belgesel karşılama matrisi.
+- RVM: Requirements Verification Matrix — doğrulama matrisi.
+
+**Durum etiketleri**
+
+- COVERED — Karşılanıyor
+- PARTIALLY_COVERED — Kısmen karşılanıyor
+- NOT_COVERED — Karşılanmıyor
+- UNKNOWN — Belirlenemedi
+- NOT_VERIFIED — Henüz doğrulanmadı
+- PASS — Geçti
+- FAIL — Kaldı
+- BLOCKED — Engellendi
+- CURRENT — Güncel
+- STALE — Eskimiş
+- REVIEW_REQUIRED — İnceleme gerekli
+- INVALID — Geçersiz
+- DRAFT — Taslak
+- PROPOSED — Önerildi
+- APPROVED — Onaylı
+- REJECTED — Reddedildi
+- WITHDRAWN — Geri çekildi
+- RETIRED — Emekliye ayrıldı
+- SUPERSEDED — Yerine başkası geçti
+- NOT_REVIEWED — İncelenmedi
+- ACCEPTABLE — Uygun
+- ISSUES_FOUND — Sorun bulundu
+- PROTECTED — Korunan
+- TRACKING — İzleyen
+- DOCUMENTED_SUPPORT — Belgesel dayanak var
+- DOCUMENTED_GAP — Belgesel boşluk
+- EXPLICIT_CONFLICT — Açık çelişki
+- INSUFFICIENT_EVIDENCE — Yetersiz kanıt
+- I — İnceleme
+- A — Analiz
+- D — Gösterim
+- T — Sınama
+- COMPLETED — Tamamlandı
+- PAUSED — Duraklatıldı
+- FAILED — Başarısız
+- CANDIDATE — Aday
+- APPROVED_CHANGE — Onaylı değişiklik
+- ASSESSMENT_ONLY — Yalnız değerlendirme
+- INTERIM — Kısmi teslim
+- NOT_REQUESTED — Yayım istenmedi
+- PREPARED — Hazırlandı
+- PUBLISHED — Yayımlandı
+- CONFLICT — Çakışma
+- COMPLETE_IN_SCOPE — Kapsamda tam
+- PARTIAL — Kısmi
+- NOT_RUN — Çalıştırılmadı
+- PENDING — Beklemede
+- AREA_GROUP — Alan grubu
+- AREA_CODE_TABLE — Alan kodu tablosu
+- AREA_CODE_PROPOSAL — Yeni alan kodu önerisi
+- PROTECTED_ALARM — Korunan gereksinim alarmı
+- CHANGE_REQUEST — Değişiklik talebi
+- IDENTITY_TRANSITION — Kimlik geçişi
+- CLASS_PROMOTION — Sınıf yükseltme
+- CONTENT_REVIEW — İçerik incelemesi
+- INFORMATION — Bilgi sorusu
+- ACCEPT — Kabul et
+- CORRECT — Düzelt
+- REJECT — Reddet
+- APPROVE — Onayla
+- MODIFY — Değiştir
+- INTENTIONAL — Kasıtlı değişiklik
+- REGRESSION — Gerileme
+- ANSWER — Cevapla
+
+## Önceki teslim
+
+- RUN-20261129T071415Z-f4a8-D01
+
+## Değişen gereksinimler
+
+### CR-0001 — SUB-PKG-024 R1 → R2
+
+- Durum: APPROVED — Onaylı
+- Kimlik kararı: SAME_ID
+- Talep: —
+- Karar: —
+- Eski ifade: COMM_SCHEDULER_PKG ve COMM_SCHEDULER_CONFIG_PKG maliyet, guard (admission eşitsizliklerine eklenen negatif olmayan clock payı) ve rezerv sınırlarını Engine süre profilinden ve Scheduler'ın mevcut giderlerinden tek yönlü türetmelidir. Scheduler admission rezervleri bu profil bağıyla türetilmelidir.
+- Yeni ifade: COMM_SCHEDULER_PKG yalnız Scheduler'a özgü tipleri ve saf yardımcı fonksiyonları (genişletilmiş ve denetimli aritmetik, ACCESS_COST ve LIMIT tablo üreticileri) içermelidir.
+- Etki: —
+- Yetki: CLASS_RULE
+- Mimari fark: C177 (SNAP-RUN-20261129T183707Z-d67b)
+- Değişikliği getiren teslim: bilinmiyor
+
+## Sapma özeti
+
+- approved_revisions:
+- baseline_delivery_id: RUN-20261129T071415Z-f4a8-D01
+- baseline_snapshot_id: SNAP-RUN-20261129T071415Z-f4a8
+- carried_checks:
+- evidence_reports:
+- linked_changes:
+- protected_alarms:
+- reassessed:
+  - MOD-RXP-007
+  - MOD-RXP-012
+  - MOD-SCH-001
+  - MOD-SCH-003
+  - MOD-SCH-005
+  - MOD-SCH-008
+  - MOD-SCH-009
+  - MOD-SCH-011
+  - MOD-SCH-014
+  - MOD-SCH-017
+  - MOD-SCH-019
+  - MOD-SCH-020
+  - MOD-SCH-022
+  - MOD-SCH-026
+  - MOD-SCH-035
+  - SUB-INT-005
+  - SUB-INT-012
+  - SUB-INT-017
+  - SUB-INT-021
+  - SUB-INT-023
+  - SUB-INT-024
+  - SUB-INT-025
+  - SUB-SYS-023
+  - SUB-SYS-030
+  - SYS-INT-001
+  - SYS-PRT-008
+  - SYS-PRT-014
+  - SYS-SYS-005
+  - SYS-TMI-003
+  - SYS-TMI-004
+  - SYS-TMI-006
+  - SYS-TMI-019
+- relinked:
+  - SUB-SYS-007
+  - SUB-SYS-018
+  - SYS-SYS-004
+  - SYS-SYS-005
+  - SUB-SYS-019
+  - SUB-SYS-020
+  - SYS-RGI-004
+  - SUB-SYS-023
+  - SUB-SYS-026
+  - SUB-SYS-027
+  - MOD-SCH-001
+  - SUB-GEN-007
+  - SUB-GEN-009
+  - SUB-GEN-011
+  - SUB-GEN-029
+  - SUB-GEN-031
+  - SUB-GEN-032
+  - SUB-GEN-034
+  - SUB-GEN-035
+  - SUB-GEN-039
+  - SUB-GEN-070
+  - MOD-ALG-002
+  - MOD-ALG-003
+  - MOD-ALG-004
+  - MOD-ALG-005
+  - MOD-ALG-006
+  - MOD-ENG-005
+  - MOD-ENG-012
+  - MOD-ENG-019
+  - MOD-ENG-020
+  - MOD-ENG-025
+  - MOD-ENG-027
+  - SUB-INT-058
+  - SYS-INT-007
+  - SYS-INT-008
+  - MOD-REG-003
+  - MOD-REG-005
+  - MOD-REG-008
+  - MOD-REG-009
+  - MOD-REG-010
+  - MOD-REG-013
+  - MOD-REG-014
+  - MOD-REG-015
+  - MOD-REG-017
+  - MOD-REG-020
+  - MOD-REG-022
+  - MOD-SCH-017
+  - MOD-SCH-019
+  - MOD-TLM-005
+  - MOD-TLM-004
+  - MOD-TLM-008
+  - MOD-TLM-010
+  - MOD-TLM-011
+  - MOD-TLM-012
+  - SYS-RMI-003
+  - SYS-RMI-004
+- retire_proposals:
+- section_changes:
+  - CHANGED: 20
+  - UNCHANGED: 559
+- self_echoes:
+- snapshot_id: SNAP-RUN-20261129T183707Z-d67b
+- source_intent_conflicts:
+- support_relinked:
+  - SUB-SYS-039
+  - SYS-PRT-014
+  - SYS-RMI-010
+  - SYS-RGI-013
+  - SYS-RGI-014
+  - SUB-PKG-025
+  - SUB-PKG-026
+  - MOD-GEN-003
+  - SYS-GEN-001
+  - MOD-GEN-039
+  - SUB-GEN-009
+  - MOD-ENG-017
+  - MOD-ENG-018
+  - SYS-INT-006
+  - SUB-SYS-005
+  - MOD-TLM-013
+  - MOD-TLM-014
+- tool_deliveries:
+- tracking_revisions:
+  -
+    - change_id: C177
+    - cr_id: CR-0001
+    - delivery_id: bilinmiyor
+    - id: SUB-PKG-024
+    - previous_revision: R1
+    - revision: R2
+- unlinked_changes:
+  -
+    - change_id: C140
+    - delivery: bilinmiyor
+    - given_deliveries:
+    - label: karar kaydına bağlanamayan değişiklik
+    - reference: haberlesme_mimari/02_RTL_MODULES/communication.md › Scheduler production kapısı, rezerv ve host servis hedefi
+    - requirement_ids:
+      - SUB-INT-059
+  -
+    - change_id: C141
+    - delivery: bilinmiyor
+    - given_deliveries:
+    - label: karar kaydına bağlanamayan değişiklik
+    - reference: haberlesme_mimari/02_RTL_MODULES/communication.md › Doğrulama
+    - requirement_ids:
+      - SUB-SYS-032
+      - SUB-INT-007
+      - SUB-INT-008
+      - SUB-INT-011
+      - SUB-INT-026
+      - SUB-INT-033
+      - SUB-INT-036
+      - SUB-INT-037
+      - SUB-INT-038
+      - SUB-INT-041
+      - SUB-INT-043
+      - SYS-INT-003
+      - SUB-INT-052
+      - SUB-INT-058
+      - SUB-INT-059
+      - SYS-SYS-005
+      - SUB-SYS-023
+      - SYS-INT-001
+      - SUB-SYS-030
+      - SUB-INT-005
+      - SUB-INT-012
+      - SUB-INT-017
+      - SUB-INT-021
+      - SUB-INT-023
+      - SUB-INT-024
+      - SUB-INT-025
+      - MOD-RXP-007
+      - MOD-RXP-012
+  -
+    - change_id: C174
+    - delivery: bilinmiyor
+    - given_deliveries:
+    - label: karar kaydına bağlanamayan değişiklik
+    - reference: haberlesme_mimari/02_RTL_MODULES/ortak_rtl_package_sozlesmesi.md › REG_MAP_PKG ve COMM_ENGINE_PKG
+    - requirement_ids:
+      - SUB-PKG-004
+      - SUB-PKG-012
+      - SUB-PKG-013
+      - SUB-PKG-014
+      - SUB-PKG-015
+  -
+    - change_id: C177
+    - delivery: bilinmiyor
+    - given_deliveries:
+    - label: karar kaydına bağlanamayan değişiklik
+    - reference: haberlesme_mimari/02_RTL_MODULES/ortak_rtl_package_sozlesmesi.md › COMM_ENGINE_CONFIG_PKG ve Scheduler profil bağları
+    - requirement_ids:
+      - SUB-PKG-020
+      - SUB-PKG-022
+      - SUB-PKG-023
+      - SUB-PKG-024
+      - SUB-PKG-025
+      - SUB-PKG-026
+      - SUB-PKG-028
+      - SUB-PKG-029
+  -
+    - change_id: C178
+    - delivery: bilinmiyor
+    - given_deliveries:
+    - label: karar kaydına bağlanamayan değişiklik
+    - reference: haberlesme_mimari/02_RTL_MODULES/ortak_rtl_package_sozlesmesi.md › Tutarlılık ve kapasite sınırları
+    - requirement_ids:
+      - SUB-PKG-030
+      - SUB-PKG-031
+      - SUB-PKG-032
+      - SUB-PKG-033
+      - SUB-PKG-035
+      - SUB-PKG-036
+      - SUB-PKG-037
+  -
+    - change_id: C347
+    - delivery: bilinmiyor
+    - given_deliveries:
+    - label: karar kaydına bağlanamayan değişiklik
+    - reference: haberlesme_mimari/02_RTL_MODULES/scheduler.md › Yapılandırma ve entity arayüzü
+    - requirement_ids:
+      - MOD-SCH-009
+      - MOD-SCH-022
+      - MOD-SCH-025
+      - MOD-SCH-001
+      - MOD-SCH-003
+  -
+    - change_id: C353
+    - delivery: bilinmiyor
+    - given_deliveries:
+    - label: karar kaydına bağlanamayan değişiklik
+    - reference: haberlesme_mimari/02_RTL_MODULES/scheduler.md › Mode geçişleri, FREE turları ve kontrol fazları
+    - requirement_ids:
+      - MOD-SCH-020
+      - MOD-SCH-021
+      - MOD-SCH-014
+      - SYS-TMI-004
+  -
+    - change_id: C362
+    - delivery: bilinmiyor
+    - given_deliveries:
+    - label: karar kaydına bağlanamayan değişiklik
+    - reference: haberlesme_mimari/02_RTL_MODULES/scheduler.md › Zamanlama ve fiziksel kısıtlar
+    - requirement_ids:
+      - MOD-SCH-025
+      - MOD-SCH-001
+      - MOD-SCH-009
+      - SYS-TMI-003
+  -
+    - change_id: C363
+    - delivery: bilinmiyor
+    - given_deliveries:
+    - label: karar kaydına bağlanamayan değişiklik
+    - reference: haberlesme_mimari/02_RTL_MODULES/scheduler.md › Doğrulama
+    - requirement_ids:
+      - MOD-SCH-009
+      - MOD-SCH-013
+      - MOD-SCH-014
+      - MOD-SCH-021
+      - MOD-SCH-023
+      - MOD-SCH-025
+      - MOD-SCH-034
+      - MOD-SCH-005
+      - MOD-SCH-008
+      - MOD-SCH-011
+      - MOD-SCH-017
+      - MOD-SCH-019
+      - MOD-SCH-020
+      - MOD-SCH-022
+      - MOD-SCH-026
+      - SYS-PRT-008
+      - SYS-PRT-014
+      - SYS-TMI-003
+      - SYS-TMI-004
+      - SYS-TMI-006
+      - MOD-SCH-035
+      - SYS-TMI-019
+
+## Korunan gereksinim alarmları
+
+- Yok.
