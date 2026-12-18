@@ -1,6 +1,6 @@
 # BTB — Haberleşme mimarisi gerçekleme çalışması
 
-Bu depo, FPGA haberleşme mimarisinin belge setini, Host–FPGA ICD belgesini (Word ve Excel) ve gereksinimlerini içerir. Kod içermez.
+Bu depo, FPGA haberleşme mimarisinin belge setini, Host–FPGA ICD belgesini (Word ve Excel) ve gereksinimlerini içerir. Mimari belgelerin tanımladığı Python generator'ını ve VHDL kod yazım standardını da içerir; RTL kodu içermez.
 
 ## Beklenen çalışma
 
@@ -15,6 +15,8 @@ Belgelerdeki mimariyi gerçekleyen RTL kodunu ve testbench'leri yazın, testleri
 | `mimari/01_GENERATOR/` | Adres/konfigürasyon paketlerini, host JSON'unu ve ICD'yi üreten Python generator'ının sözleşmesi |
 | `mimari/02_RTL_MODULES/` | Top-level `communication`, ortak RTL package sözleşmesi ve her RTL modülünün sözleşmesi |
 | `mimari/03_PROTOCOL_ICD/` | ICD belgeleri: paket ve komut yapısı, CRC ve örnekler, register, RAM ve telemetry arayüzleri, ICD içerik sözleşmesi, Word ve Excel ICD şablonları |
+| `generator/` | `communication_artifact_generator.py`: dört VHDL package'ını (`comm_address_config_pkg`, `mem_layout_pkg`, `ram_address_map_pkg`, `reg_address_map_pkg`), host JSON'unu ve ICD'yi üreten tek Python generator'ı. Sözleşmesi `mimari/01_GENERATOR/`. Kullanım: `python generator/communication_artifact_generator.py --check` veya `--out <yeni_dizin> --icd both` (Word/Excel için `python-docx` ve `openpyxl` gerekir). |
+| `standartlar/` | `VHDL_KOD_YAZIM_STANDARDI.md`: RTL ve testbench kodunun uyacağı VHDL kod yazım standardı (VHDL-2008). |
 | `icd/` | Host–FPGA arayüz kontrol belgesi (ICD): `Host_FPGA_ICD.docx` (Word) ve `Host_FPGA_ICD.xlsx` (Excel). Profil `HABM_100MHZ_921600_8N1`, harita revizyonu `HABM-MAP-2026-11-01`, protokol sürümü `2.0.0`. Belgeler `mimari/03_PROTOCOL_ICD/` sözleşmelerine göre üretildi. |
 | `gereksinimler/` | Mimariden türetilmiş gereksinim seti ve matrisler. Okumaya `OZET.md` ile başlayın. |
 | `sozluk/TERIMLER.md` | Belgelerde kullanılan terimlerin sözlüğü |
